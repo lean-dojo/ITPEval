@@ -236,7 +236,12 @@ class MetamathCheckTests(unittest.TestCase):
             task_file="selected.mm",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("read selected.mm verify proof * exit", result.stdout)
+        self.assertIn('read "selected.mm" verify proof * exit', result.stdout)
+
+    def test_selected_file_with_spaces_is_quoted_for_metamath(self) -> None:
+        result = self._run_check(files=("a proof.mm",), task_file="a proof.mm")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('read "a proof.mm" verify proof * exit', result.stdout)
 
     def test_parser_error_is_rejected_even_with_zero_exit(self) -> None:
         result = self._run_check(

@@ -1,12 +1,18 @@
 from __future__ import annotations
+import os
 from pathlib import Path
+
+from eval.datasets import data_root
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EVAL_DIR = REPO_ROOT / "eval"
 
-STMTS_JSON  = EVAL_DIR / "data" / "stmts.json"
-PROOFS_JSON = EVAL_DIR / "data" / "proofs.json"
-RESULTS_DIR       = EVAL_DIR / "results"
+DATA_DIR = data_root()
+STMTS_JSON = DATA_DIR / "stmts.json"
+PROOFS_JSON = DATA_DIR / "proofs.json"
+_state_home = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
+_default_results = EVAL_DIR / "results" if (EVAL_DIR / "data/proofs.json").exists() else _state_home / "itpeval/results"
+RESULTS_DIR = Path(os.environ.get("ITPEVAL_RESULTS_DIR", _default_results)).expanduser()
 GENERATED_DIR     = RESULTS_DIR / "generated"
 VERIFIED_DIR      = RESULTS_DIR / "verified"
 BATCH_JOBS_DIR = RESULTS_DIR / "batch_jobs"
@@ -35,45 +41,6 @@ PROVER_DISPLAY = {
     "metamath":  "Metamath",
     "mizar":     "Mizar",
     "pvs":       "PVS",
-}
-
-PROVER_EXTENSIONS = {
-    "lean4": ".lean",
-    "rocq": ".v",
-    "isabelle": ".thy",
-    "hol-light": ".ml",
-    "acl2": ".lsp",
-    "agda": ".agda",
-    "hol4": ".sml",
-    "metamath": ".mm",
-    "mizar": ".miz",
-    "pvs": ".pvs",
-}
-
-SOURCE_FILENAMES = {
-    "lean4": "source.lean",
-    "rocq": "source.v",
-    "isabelle": "Source.thy",
-    "hol-light": "source.ml",
-    "acl2": "source.lsp",
-    "agda": "Source.agda",
-    "hol4": "source.sml",
-    "metamath": "source.mm",
-    "mizar": "source.miz",
-    "pvs": "source.pvs",
-}
-
-TARGET_FILENAMES = {
-    "lean4": "Hello.lean",
-    "rocq": "hello.v",
-    "isabelle": "AgentTarget.thy",
-    "hol-light": "hello.ml",
-    "acl2": "AgentTarget.lsp",
-    "agda": "AgentTarget.agda",
-    "hol4": "AgentTarget.sml",
-    "metamath": "AgentTarget.mm",
-    "mizar": "AgentTarget.miz",
-    "pvs": "AgentTarget.pvs",
 }
 
 STATEMENT_FENCE_ALIASES = {
@@ -141,35 +108,7 @@ STATEMENT_TARGET_INSTRUCTIONS = {
     ),
 }
 
-PROOF_TARGET_INSTRUCTIONS = {
-    "lean4": "Return complete Lean declarations with checked proof terms.",
-    "rocq": "Return complete Rocq declarations ending in checked `Qed` proofs.",
-    "isabelle": "Return a complete Isabelle theory with checked proofs.",
-    "hol-light": "Use `prove` (or an equivalent checked theorem constructor).",
-    "acl2": (
-        "Use checked `defthm` events; do not use `skip-proofs`, `defaxiom`, "
-        "or constrained-event escape hatches."
-    ),
-    "agda": (
-        "Return a complete module with inhabitants for the translated "
-        "propositions; do not use `postulate` or holes."
-    ),
-    "hol4": (
-        "Use checked HOL4 proof commands, but do not call `new_theory` or "
-        "`export_theory`; the verifier owns the theory wrapper."
-    ),
-    "metamath": "Encode translated theorems as `$p` assertions with proofs.",
-    "mizar": (
-        "Return a complete checked article with real proof blocks; do not use "
-        "parser proof-suppression pragmas."
-    ),
-    "pvs": (
-        "Use LEMMA/THEOREM declarations with inline ProofLite `%|-` proof "
-        "scripts so `proveit` can check the file."
-    ),
-}
-
-EXTENDED_STMTS_MANIFEST = EVAL_DIR / "data" / "extended" / "manifest.json"
+EXTENDED_STMTS_MANIFEST = DATA_DIR / "extended" / "manifest.json"
 
 MODELS: list[dict] = [
     {"id": "gpt-5.5",                  "provider": "openai",      "label": "gpt-5.5"},
