@@ -9,6 +9,8 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
+from itpeval.backends.rocq import assumptions as rocq_assumptions
+
 from . import checks
 from .ledger import _needed_by_main, load, locked, main_items, save
 
@@ -83,22 +85,13 @@ _ROCQ_CONDITIONS = re.compile(r"is assumed to be|relies on|unsafe|Section Variab
 def parse_rocq_assumptions(log: str, allowed: set[str]) -> tuple[list[str] | None, list[str]]:
     """Accept either Rocq's closed report or an axiom list; anything else is not evidence."""
     conditions = sorted({line.strip() for line in log.splitlines() if _ROCQ_CONDITIONS.search(line)})
-    closed = log.count("Closed under the global context")
-    if closed:
-        if closed != 1 or "Axioms:" in log or conditions:
-            return None, ["Print Assumptions gave conflicting reports"]
-        return [], []
-    if log.count("Axioms:") != 1:
-        return None, ["Print Assumptions gave no recognizable report"]
-    body = log.split("Axioms:", 1)[1]
-    axioms = re.findall(r"^([\w.']+) :", body, re.M)
-    problems = [f"Print Assumptions reports: {c}" for c in conditions]
-    if not axioms:
-        problems.append("Print Assumptions listed no axiom names under Axioms:")
-    extra = sorted(set(axioms) - allowed)
-    if extra:
-        problems.append(f"rests on {', '.join(extra)}")
-    return axioms, problems
+    if conditions:
+        return None, [f"Print Assumptions reports: {line}" for line in conditions]
+    names = rocq_assumptions.parse_report(log)
+    if names is None:
+        return None, ["Print Assumptions gave no complete, recognizable report"]
+    extra = sorted(names - allowed)
+    return sorted(names), ([f"rests on {', '.join(extra)}"] if extra else [])
 
 
 def _rocq_logical(root: Path, target_file: str) -> str | None:
@@ -121,18 +114,20 @@ def _rocq_axioms(ledger, mains, *, timeout_s, prefix, cancel):
     for m in mains:
         module = _rocq_logical(root, m["target_file"])
         if module is None:
-            problems.append(f"{m['id']}: {m['target_file']} is not under a -Q or -R path in _CoqProject")
+            problems.append(f"{m['id']}: {m['target_file']} is not under a -Q or -R path in the Rocq project")
             continue
         name = m["target_name"] if m["target_name"].startswith(module + ".") else f"{module}.{m['target_name']}"
         with tempfile.TemporaryDirectory(prefix="itpeval-port-") as tmp:
             probe = Path(tmp) / "PortAxioms.v"
-            probe.write_text(f"Require {module}.\nPrint Assumptions {name}.\n", encoding="utf-8")
+            report = Path(tmp) / "assumptions.out"
+            probe.write_text(f"Require {module}.\n{rocq_assumptions.redirect(name, report)}\n", encoding="utf-8")
             result = _probe(ledger, ["rocq", "compile", *checks.coq_flags(root), str(probe)],
                             timeout_s=timeout_s, prefix=prefix, cancel=cancel)
+            text = rocq_assumptions.read_report_text(report, 400000)
         if not result["accepted"]:
             problems.append(f"{m['id']}: Print Assumptions failed:\n" + result["log"][-3000:])
             continue
-        axioms, issues = parse_rocq_assumptions(result["log"], allowed)
+        axioms, issues = parse_rocq_assumptions(text or "", allowed)
         found[m["id"]] = axioms
         problems.extend(f"{m['id']}: {issue}" for issue in issues)
     return found, problems

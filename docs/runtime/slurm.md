@@ -39,6 +39,22 @@ A single Holmake project, Isabelle build, or ACL2 certification graph uses one h
 
 Make the native tools, project and dependencies available at the same paths on every selected node. Concurrent commands need independent writable outputs. Named builds using project units print the path to their `report.json`. It lives under `$XDG_CACHE_HOME/itpeval/fleet/` or `~/.cache/itpeval/fleet/`. Choose a cache on shared storage. Each receipt records the actual checking host and outcome. Named builds use the allocation wall time by default. Add a per-unit `timeout` in seconds to a project plan for a shorter limit. The Lean and Rocq graph drivers stream their native build output and worker trace.
 
+## Use Fleet for a library port
+
+The port ledger stores a target build command. From an allocated CPU node, point an existing ledger at Fleet and run the audit. The target checkout, toolchains, and ITPEval installation must be accessible on the workers. This example requests one compiler task on each of two allocated nodes.
+
+```bash
+itpeval port configure --ledger target/port.json \
+  --build 'itpeval fleet rocq-build --nodes=2 --ntasks-per-node=1 --cpus-per-task=1'
+itpeval port audit --ledger target/port.json
+```
+
+The plugin's `port_configure` tool accepts the same command as a list of arguments. Its `build` and `audit` tools and the Python functions in `itpeval.port.api` all use the same ledger. When the plugin launches Fleet, its MCP server must have the Slurm allocation environment. A terminal on an allocated node can also run the commands above against the same ledger.
+
+Use the source declaration's exact name from the extraction bundle when initializing the port, including its module qualifier. Fleet distributes the target build. The audit also checks the recorded statement review, scans target sources, checks the main files with the native prover, and runs the assumption checks available for that target. A locked candidate can be checked independently with `verify-task` or a Fleet `verify` unit. [Port a library](../agents/index.md#install-the-plugin) · [Locked proof checks](../reference/task-manifests.md)
+
+In Slurm job 8874330, the plugin's `build` tool ran all ten native builders on sample projects in a two-node allocation. The Lean, Rocq and Metamath fixtures had work for both hosts. For Lean 4.36.0 and Rocq 9.3, the test also ran the port workflow in both directions. It extracted the source declaration, opened the ledger from the plugin, read it from Python and the CLI, and audited the target. Both valid ports passed with empty axiom lists. Changing the Lean proof to `sorry` or the Rocq proof to `Admitted` made the audit fail even though the configured build succeeded.
+
 ## Build a Lean project across nodes
 
 Run this from a project that pins `leanprover/lean4:v4.36.0` in `lean-toolchain`. Install that stable toolchain and ITPEval at paths every compute node can reach. The nodes need a shared checkout, shared dependency and build directories, and connectivity between the workers and the first node.
@@ -82,7 +98,7 @@ Use a trusted JSON plan. Each unit has a unique `id`, a `kind`, and optional `ne
 
 | Kind | What one unit checks |
 | --- | --- |
-| `verify` | A candidate against an existing ITPEval environment lock on any of the ten backends. Supply `lock` and a text `candidate` or `candidate_file`. Optional `manifest` selects a completion manifest inside the locked project. The report includes the normal native verification evidence. |
+| `verify` | A candidate against an existing ITPEval environment lock on any of the ten backends or a registered detached-certificate adapter. For an external adapter, make its directory available to every worker through `ITPEVAL_ADAPTER_DIR`. Supply `lock` and a text `candidate` or `candidate_file`. Optional `manifest` selects a completion manifest inside the locked project. The report includes the normal native verification evidence. |
 | `metamath` | A self-contained `.mm` database. Supply `database` and an optional `shards` count. Every shard reads the same snapshot, with its scopes and assumptions intact. ITPEval assigns contiguous ranges of `$p` labels, checks the count against the native parser, and compares each native range receipt with the complete list of labels assigned to that worker. Downstream units wait for every shard. Expand `$[ … $]` includes before using this mode. |
 | `mizar` | An entire article. Supply a `project` directory and relative `.miz` `entrypoint`. The native driver accommodates and verifies a private copy against the installed MML or the supplied project environment. Build any required local `prel` or `dict` first. |
 | `pvs` | A ProofLite theory file. Supply `project`, a relative `.pvs` `entrypoint`, and the expected `obligations`, including relevant TCC names. With `"obligations": "all"`, require the native summary to report at least one proof and complete success on all reported proofs. The worker replays proofs in a private context with oracles disabled and requires complete totals and named completions. |

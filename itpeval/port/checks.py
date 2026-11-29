@@ -166,12 +166,23 @@ def _tail(text: str, limit: int) -> str:
     return text if len(text) <= limit else "...\n" + text[-limit:]
 
 
+def _rocq_project_arguments(root: Path) -> list[str]:
+    """Use the same native load paths as the project's Rocq build."""
+    for name in ("RocqMakefile", "CoqMakefile"):
+        config = root / (name + ".conf")
+        if (root / name).is_file() and config.is_file():
+            # rocq makefile records the effective flags here, including an implicit -R . Top.
+            for line in config.read_text(encoding="utf-8").splitlines():
+                if line.startswith("COQMF_COQLIBS ="):
+                    return shlex.split(line.partition("=")[2])
+    for name in ("_RocqProject", "_CoqProject"):
+        if (root / name).is_file():
+            return shlex.split((root / name).read_text(encoding="utf-8"), comments=True)
+    return []
+
+
 def coq_flags(root: Path) -> list[str]:
-    """Load-path flags from a _CoqProject, which rocq compile does not read by itself."""
-    project = root / "_CoqProject"
-    if not project.is_file():
-        return []
-    words = shlex.split(project.read_text(encoding="utf-8"), comments=True)
+    words = _rocq_project_arguments(root)
     flags, i = [], 0
     while i < len(words):
         if words[i] in {"-Q", "-R"} and i + 2 < len(words):

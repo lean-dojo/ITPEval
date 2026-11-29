@@ -204,6 +204,16 @@ class ScanTests(unittest.TestCase):
             (Path(tmp) / "_CoqProject").write_text('-Q . ""\n# -R old Old\n-R theories "My Lib"\nMain.v\n')
             self.assertEqual(checks.coq_flags(Path(tmp)), ["-Q", ".", "", "-R", "theories", "My Lib"])
 
+    def test_rocq_port_uses_the_fleet_project_and_generated_load_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "_CoqProject").write_text("-R . Legacy\n")
+            (root / "_RocqProject").write_text('-Q theories Current\nMain.v\n')
+            self.assertEqual(checks.coq_flags(root), ["-Q", "theories", "Current"])
+            (root / "RocqMakefile").touch()
+            (root / "RocqMakefile.conf").write_text("COQMF_COQLIBS = -I . -Q theories Current -R . Top\n")
+            self.assertEqual(checks.coq_flags(root), ["-I", ".", "-Q", "theories", "Current", "-R", ".", "Top"])
+
     def test_each_prover_has_rules(self):
         cases = {"rocq": "Lemma a : True.\nAdmitted.\n", "isabelle": "lemma a: True sorry\n",
                  "hol-light": "let t = prove(`T`, CHEAT_TAC);;\n", "hol4": "val _ = mk_thm ([], ``T``);\n",
@@ -310,6 +320,16 @@ class ProbeParserTests(unittest.TestCase):
         report = "Axioms:\nClassical_Prop.classic : forall P : Prop, P \\/ ~ P\n"
         self.assertTrue(parse_rocq_assumptions(report, set())[1])
         self.assertEqual(parse_rocq_assumptions(report, {"Classical_Prop.classic"}), (["Classical_Prop.classic"], []))
+
+    def test_rocq_port_checks_every_name_in_a_wrapped_report(self):
+        from itpeval.port.audit import parse_rocq_assumptions
+        report = "Axioms:\nallowed : True\nLibrary.extra\n  : forall P : Prop, P -> P\n"
+        names, issues = parse_rocq_assumptions(report, {"allowed"})
+        self.assertEqual(set(names), {"allowed", "Library.extra"})
+        self.assertEqual(issues, ["rests on Library.extra"])
+        self.assertEqual(parse_rocq_assumptions(report, set(names))[1], [])
+        for partial in ("unknown trailing line", "Section Variables:\nP : Prop"):
+            self.assertTrue(parse_rocq_assumptions(report + partial, set(names))[1])
 
 
 class AuditRuleTests(AuditTests):

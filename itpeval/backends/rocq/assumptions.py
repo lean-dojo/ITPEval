@@ -2,11 +2,15 @@
 import re
 
 
-def capture(staged_entry, offset, target, report):
+def redirect(target, report):
     # Rocq appends .out to the Redirect stem and doubles embedded quotes in strings.
-    # Insert only into this private copy, at the reviewed observer's module scope.
     stem = str(report.resolve().with_suffix("")).replace('"', '""')
-    command = f'\nRedirect "{stem}" Print Assumptions {target}.\n'.encode()
+    return f'Redirect "{stem}" Print Assumptions {target}.'
+
+
+def capture(staged_entry, offset, target, report):
+    # Insert only into this private copy, at the reviewed observer's module scope.
+    command = f"\n{redirect(target, report)}\n".encode()
     with staged_entry.open("r+b") as entry:
         entry.seek(offset)
         suffix = entry.read()
@@ -15,7 +19,7 @@ def capture(staged_entry, offset, target, report):
         entry.write(suffix)
 
 
-def read_report(report, limit):
+def read_report_text(report, limit):
     if not report.is_file():
         return None
     with report.open("rb") as stream:
@@ -23,9 +27,18 @@ def read_report(report, limit):
     if len(data) > limit:
         return None
     try:
-        lines = data.decode("utf-8").strip().splitlines()
+        return data.decode("utf-8")
     except UnicodeDecodeError:
         return None
+
+
+def read_report(report, limit):
+    text = read_report_text(report, limit)
+    return parse_report(text) if text is not None else None
+
+
+def parse_report(text):
+    lines = text.strip().splitlines()
     if lines == ["Closed under the global context"]:
         return set()
     headers = {"Axioms:", "Section Variables:"}
