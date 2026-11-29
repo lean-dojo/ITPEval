@@ -4,8 +4,13 @@ from __future__ import annotations
 import json
 import shlex
 import sys
+from pathlib import Path
+
+from itpeval.cli.formalize import model_options
+from itpeval.languages import PROVERS
 
 from . import api
+from .all_targets import port_all
 
 
 def _json(value):
@@ -25,6 +30,15 @@ def add_port_commands(subparsers) -> None:
     init.add_argument("--bundle", action="append", dest="bundles", help="extraction bundle of the source (repeatable)")
     init.add_argument("--build", type=shlex.split, help='target build command, e.g. "lake build"')
     init.add_argument("--ledger", help="ledger path (default TARGET/port.json)")
+
+    all_targets = actions.add_parser("all", help="port the named theorem to every other bundled prover")
+    all_targets.add_argument("--from", dest="source_prover", choices=PROVERS, required=True)
+    all_targets.add_argument("--source", dest="source_root", default=".", help="source project (default: current directory)")
+    all_targets.add_argument("--target", dest="target_root", help="parent for target projects (default: SOURCE-ports beside source)")
+    all_targets.add_argument("--main", action="append", required=True, help="main source theorem")
+    all_targets.add_argument("--bundle", action="append", dest="bundles", help="source extraction bundle")
+    all_targets.add_argument("--draft", metavar="FILE", help="generate and check statements from this file inside the source project")
+    model_options(all_targets)
 
     status = actions.add_parser("status", help="show counts and the next declarations")
     status.add_argument("--ledger")
@@ -67,7 +81,12 @@ def add_port_commands(subparsers) -> None:
 
 def command_port(args) -> int:
     action = args.port_command
-    if action == "init":
+    if action == "all":
+        result = port_all(source_prover=args.source_prover, source_root=args.source_root, main=args.main,
+                          target_root=args.target_root, bundles=args.bundles, draft=args.draft,
+                          model=args.model, base_url=args.base_url, max_tokens=args.max_tokens,
+                          prefix=Path(args.prefix).expanduser().resolve())
+    elif action == "init":
         result = api.init(source_prover=args.source_prover, source_root=args.source_root,
                           target_prover=args.target_prover, target_root=args.target_root, main=args.main,
                           build=args.build, bundles=args.bundles, ledger=args.ledger)
@@ -91,6 +110,8 @@ def command_port(args) -> int:
         result = api.toolchain(prover=args.prover)
     json.dump(result, sys.stdout, indent=1, ensure_ascii=False)
     sys.stdout.write("\n")
+    if action == "all":
+        return 0 if result["ok"] else 1
     if action in {"check", "build"}:
         return 0 if result["accepted"] else 1
     if action == "audit":

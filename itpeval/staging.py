@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from itpeval.validation import without_prover_comments
+
 
 # These adapters consume one file with a conventional name in both input modes.
 PLAIN_FILES = {
@@ -34,33 +36,10 @@ def _write_text(path: Path, content: str) -> None:
     path.write_text(content if content.endswith("\n") else content + "\n", encoding="utf-8")
 
 
-def _uncomment_isabelle(code: str) -> str:
-    uncommented: list[str] = []
-    depth = 0
-    index = 0
-    while index < len(code):
-        if code.startswith("(*", index):
-            depth += 1
-            uncommented.extend("  ")
-            index += 2
-            continue
-        if depth and code.startswith("*)", index):
-            depth -= 1
-            uncommented.extend("  ")
-            index += 2
-            continue
-
-        char = code[index]
-        uncommented.append(char if depth == 0 or char == "\n" else " ")
-        index += 1
-
-    return "".join(uncommented)
-
-
 def _isabelle_theory_name(code: str) -> str:
     match = re.search(
         r'(?m)^\s*theory\s+"?([A-Za-z][A-Za-z0-9_\'.-]*)"?\b',
-        _uncomment_isabelle(code),
+        without_prover_comments(code, "isabelle"),
     )
     return match.group(1) if match else "Hello"
 
@@ -68,7 +47,7 @@ def _isabelle_theory_name(code: str) -> str:
 def _isabelle_session_imports(code: str) -> list[str]:
     header = re.search(
         r"(?ms)^\s*theory\b.*?\bimports\b(?P<imports>.*?)^\s*begin\b",
-        _uncomment_isabelle(code),
+        without_prover_comments(code, "isabelle"),
     )
     if header is None:
         return []
@@ -123,6 +102,7 @@ def prepare_task_dir(
     code: str,
     mode: str,
     task_dir: Path,
+    normalize_placeholders: bool = True,
 ) -> Path | None:
     """Stage a raw source file or wrap a snippet for the selected native checker.
 
@@ -159,7 +139,8 @@ def prepare_task_dir(
         else:
             theory_name = _isabelle_theory_name(code)
             session_name = f"ITPEval_{theory_name}"
-            thy = _normalize_isabelle_placeholders(code)
+            # Historical benchmark answers sometimes spell the placeholder as “by sorry”.
+            thy = _normalize_isabelle_placeholders(code) if normalize_placeholders else code
 
         root_lines = [f'session "{session_name}" = HOL +']
         session_imports = _isabelle_session_imports(thy)
@@ -171,7 +152,11 @@ def prepare_task_dir(
             task_dir / "ROOT",
             "\n".join(root_lines),
         )
-        _write_text(task_dir / f"{theory_name}.thy", thy)
+        entry = Path(f"{theory_name}.thy")
+        if not normalize_placeholders:
+            (task_dir / entry).write_text(thy, encoding="utf-8")
+            return entry
+        _write_text(task_dir / entry, thy)
         return None
 
     if prover == "hol4":

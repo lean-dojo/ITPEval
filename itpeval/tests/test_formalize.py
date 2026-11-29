@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from itpeval.backends.registry import prover_ids
-from itpeval.cli.formalize import EXTENSION
+from itpeval.languages import EXTENSION
 from itpeval.cli.main import main
 from itpeval.runtime.process import ProcessResult
 
@@ -46,13 +46,14 @@ BAD_DRAFTS = {
 
 class FormalizeTests(unittest.TestCase):
     def test_every_registered_prover_generates_and_rechecks_without_another_call(self):
+        self.assertEqual(set(prover_ids()), set(EXTENSION))
         self.assertEqual(set(prover_ids()), set(DRAFTS))
         with tempfile.TemporaryDirectory() as tmp:
             claim = Path(tmp) / "Claim.txt"
             claim.write_text("Equality is reflexive.\n")
             for prover, draft in DRAFTS.items():
-                with self.subTest(prover=prover), patch("itpeval.cli.formalize.translate", return_value=draft) as generate, \
-                        patch("itpeval.cli.formalize.execute_checker", return_value=ProcessResult(
+                with self.subTest(prover=prover), patch("itpeval.statements.translate", return_value=draft) as generate, \
+                        patch("itpeval.statements.execute_checker", return_value=ProcessResult(
                             0, "exited", ":ITPEVAL-STATEMENT-CHECKED", "", 0, False)) as check, redirect_stdout(io.StringIO()):
                     self.assertEqual(main(["formalize", prover, str(claim)]), 0)
                     saved = claim.with_suffix(EXTENSION[prover])
@@ -68,8 +69,8 @@ class FormalizeTests(unittest.TestCase):
     def test_inline_claim_uses_the_same_generation_and_check(self):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
             dest = Path(tmp) / "rh.mm"
-            with patch("itpeval.cli.formalize.translate", return_value=DRAFTS["metamath"]) as model, \
-                    patch("itpeval.cli.formalize.execute_checker", return_value=ProcessResult(0, "exited", "", "", 0, False)):
+            with patch("itpeval.statements.translate", return_value=DRAFTS["metamath"]) as model, \
+                    patch("itpeval.statements.execute_checker", return_value=ProcessResult(0, "exited", "", "", 0, False)):
                 self.assertEqual(main(["formalize", "metamath", "--text", "Equality is reflexive.", "--output", str(dest)]), 0)
                 self.assertEqual(model.call_args.kwargs["user_prompt"], "Equality is reflexive.")
                 self.assertEqual(dest.read_text(), DRAFTS["metamath"] + "\n")
@@ -91,7 +92,7 @@ class FormalizeTests(unittest.TestCase):
             with patch.dict(sys.modules, {"anthropic": sdk}), \
                     patch.dict(os.environ, {"ANTHROPIC_API_KEY": "local-test-key", "ITPEVAL_MODEL": ""}), \
                     patch("eval.pipeline.translate._ensure_loaded"), \
-                    patch("itpeval.cli.formalize.execute_checker", return_value=ok) as native:
+                    patch("itpeval.statements.execute_checker", return_value=ok) as native:
                 self.assertEqual(main(args), 0)
             self.assertNotIn("ANTHROPIC_API_KEY", native.call_args.args[2])
 
@@ -104,7 +105,7 @@ class FormalizeTests(unittest.TestCase):
                 self.assertEqual((work / "Claim.thy").read_bytes(), source.read_bytes())
                 return ProcessResult(1, "exited", "", "bad placeholder", 0, False)
 
-            with patch("itpeval.cli.formalize.execute_checker", side_effect=observe):
+            with patch("itpeval.statements.execute_checker", side_effect=observe):
                 self.assertEqual(main(["formalize", "isabelle", "--check", str(source)]), 1)
 
     def test_rejected_draft_is_editable_and_provider_failure_creates_no_file(self):
@@ -113,11 +114,11 @@ class FormalizeTests(unittest.TestCase):
             claim.write_text("Some theorem.")
             output = Path(tmp) / "out/Thm.mm"
             args = ["formalize", "metamath", str(claim), "--output", str(output)]
-            with patch("itpeval.cli.formalize.translate", side_effect=RuntimeError("offline")), self.assertRaises(SystemExit):
+            with patch("itpeval.statements.translate", side_effect=RuntimeError("offline")), self.assertRaises(SystemExit):
                 main(args)
             self.assertFalse(output.exists())
-            with patch("itpeval.cli.formalize.translate", return_value="```mm\n$c a $.\n```"), \
-                    patch("itpeval.cli.formalize.execute_checker") as native:
+            with patch("itpeval.statements.translate", return_value="```mm\n$c a $.\n```"), \
+                    patch("itpeval.statements.execute_checker") as native:
                 self.assertEqual(main(args), 1)
                 self.assertEqual(output.read_text(), "$c a $.\n")
                 native.assert_not_called()
@@ -129,7 +130,7 @@ class FormalizeTests(unittest.TestCase):
             claim = directory / "Claim.txt"
             claim.write_text("Equality is reflexive.")
             for prover, draft in DRAFTS.items():
-                with self.subTest(prover=prover), patch("itpeval.cli.formalize.translate", return_value=draft):
+                with self.subTest(prover=prover), patch("itpeval.statements.translate", return_value=draft):
                     saved = claim.with_suffix(EXTENSION[prover])
                     logs = io.StringIO()
                     with redirect_stderr(logs):

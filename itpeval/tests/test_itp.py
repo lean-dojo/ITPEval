@@ -382,6 +382,22 @@ class Acl2CheckTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("theorem event", result.stderr)
 
+    def test_early_marker_does_not_certify_a_later_declaration(self) -> None:
+        result = self._run_check(files={"hello.lsp": (
+            "(value-triple :itpeval-statement-checked)\n"
+            "(defun self_eq (n : nat) (equal n n))\n"
+        )})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must end with the ITPEval sentinel", result.stderr)
+
+    def test_reader_error_rejects_even_if_acl2_reaches_the_marker(self) -> None:
+        result = self._run_check(
+            files={"hello.lsp": "(defun f (x : nat) x)\n(value-triple :itpeval-statement-checked)\n:q\n"},
+            output="************ ABORTING from raw Lisp ***********\nACL2 !> :ITPEVAL-STATEMENT-CHECKED",
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("reported a rejected event", result.stderr)
+
     def test_statement_mode_allows_system_books_and_defun_sk(self) -> None:
         result = self._run_check(
             files={

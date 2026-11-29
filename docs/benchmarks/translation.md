@@ -91,6 +91,8 @@ python3 -m eval.pipeline.translation.batch_run submit \
 See [eval/README.md](../../eval/README.md) for collection, checkpointing, and filters.
 For verified **Lean 4** statement translations, the BEq runner can look up a reference in either the published corpus or the extended statement shards and try to prove both implications. [Semantic equivalence in Lean](../guides/formalization-and-translation.md#semantic-equivalence-in-lean)
 
+For synchronous runs against a local chat server, add `--base-url http://127.0.0.1:8000/v1 --model MODEL_ID`. Use the ID served by that endpoint and set `--max-tokens` for its context window. The run manifest records the endpoint and model ID. [Translate a file or start a library port](../guides/formalization-and-translation.md#translate-your-own-theorem)
+
 ## Data access and validation
 
 From a checkout, load the released statements in a regular Python session on Windows, macOS or Linux. The dataset reader uses the standard library and checks each shard’s checksum.

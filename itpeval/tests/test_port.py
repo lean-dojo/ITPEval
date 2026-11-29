@@ -483,6 +483,12 @@ class ServerTests(unittest.TestCase):
                     await client.call_tool("port_init", {"source_prover": "lean4", "source_root": tmp,
                                                          "target_prover": "agda", "target_root": tmp,
                                                          "main": ["thm"]})
+                    all_ports = await client.call_tool("port_all", {"source_prover": "metamath", "source_root": tmp,
+                                                                   "target_root": str(Path(tmp) / "ports"),
+                                                                   "main": ["thm"]})
+                    targets = json.loads(all_ports.content[0].text)["targets"]
+                    self.assertEqual(set(targets), set(checks.SOURCE_SUFFIXES) - {"metamath"})
+                    self.assertTrue(all(Path(row["ledger"]).is_file() for row in targets.values()))
                     status = await client.call_tool("port_status", {"ledger": str(Path(tmp) / "port.json")})
                     bad = await client.call_tool("port_update", {"ledger": str(Path(tmp) / "port.json"),
                                                                  "changes": [{"id": "thm", "status": "nope"}]})
@@ -490,7 +496,7 @@ class ServerTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             names, status, bad = asyncio.run(session(tmp))
-        self.assertEqual(names, {"port_init", "port_status", "port_update", "port_configure", "check_file",
+        self.assertEqual(names, {"port_init", "port_all", "port_status", "port_update", "port_configure", "check_file",
                                  "build", "audit", "toolchain"})
         self.assertEqual(status["main"][0]["id"], "thm")
         self.assertTrue(bad)

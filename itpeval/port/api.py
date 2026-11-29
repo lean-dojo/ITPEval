@@ -21,17 +21,34 @@ def _argv(value, what: str) -> list[str]:
 
 
 def init(*, source_prover: str, source_root: str, target_prover: str, target_root: str, main: list[str],
-         build: list[str] | None = None, bundles: list[str] | None = None, ledger: str | None = None) -> dict:
+         build: list[str] | None = None, bundles: list[str] | None = None, ledger: str | None = None,
+         resume: bool = False) -> dict:
     """Start a port. Bundles come from `itpeval dataset` runs on the source project."""
     path = _path(ledger or str(Path(target_root) / DEFAULT_LEDGER))
     with _ledger.locked(path):
         if path.exists():
-            raise ValueError(f"{path} already exists; continue with port_status instead of starting over")
-        record = _ledger.new_ledger(source_prover=source_prover, source_root=Path(source_root),
-                                    target_prover=target_prover, target_root=Path(target_root), main=main,
-                                    build=build, bundles=tuple(Path(b) for b in bundles or ()))
-        Path(target_root).mkdir(parents=True, exist_ok=True)
-        _ledger.save(record, path)
+            if not resume:
+                raise ValueError(f"{path} already exists; continue with port_status instead of starting over")
+            try:
+                record = _ledger.load(path)
+                source = record["source"]
+                target = record["target"]
+                identity = (source["prover"], source["root"], target["prover"], target["root"], record["main"])
+                existing_bundles = [bundle["path"] for bundle in source["bundles"]]
+            except (AttributeError, KeyError, TypeError) as exc:
+                raise ValueError(f"{path} is not a valid port ledger") from exc
+            requested_bundles = [str(Path(b).resolve()) for b in bundles or ()]
+            requested = (source_prover, str(Path(source_root).resolve()), target_prover, str(Path(target_root).resolve()),
+                         list(dict.fromkeys(main)))
+            if (identity != requested or (build is not None and target.get("build") != build)
+                    or (bundles is not None and existing_bundles != requested_bundles)):
+                raise ValueError(f"{path} already belongs to a different port")
+        else:
+            record = _ledger.new_ledger(source_prover=source_prover, source_root=Path(source_root),
+                                        target_prover=target_prover, target_root=Path(target_root), main=main,
+                                        build=build, bundles=tuple(Path(b) for b in bundles or ()))
+            Path(target_root).mkdir(parents=True, exist_ok=True)
+            _ledger.save(record, path)
     return {"ledger": str(path), **_ledger.summary(record)}
 
 

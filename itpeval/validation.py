@@ -17,6 +17,7 @@ _ACL2_INCLUDE_BOOK_HEAD = re.compile(
     r"(?i)\(\s*(?:acl2::)?include-book\b"
 )
 _ACL2_PROVERS = frozenset({"acl2", "acl2r"})
+_ACL2_STATEMENT_END = re.compile(r"\(\s*(?:acl2::)?value-triple\s+:itpeval-statement-checked\s*\)", re.I)
 _AXIOM_PATTERNS: dict[str, tuple[str, str, int]] = {
     "lean4": (
         r"(?m)^\s*(?:@\[[^\]\r\n]*\]\s*)*"
@@ -205,11 +206,10 @@ def validate_statement_only(prover: str, text: str) -> None:
             code,
             "ACL2 statement must define a predicate with `defun` or `defun-sk`",
         )
-        _require(
-            r"(?i):itpeval-statement-checked\b",
-            code,
-            "ACL2 statement is missing the ITPEval sentinel",
-        )
+        # ACL2 reads events in order. A marker before the predicate says nothing about its admission.
+        markers = list(_ACL2_STATEMENT_END.finditer(code))
+        if len(markers) != 1 or not re.fullmatch(r"\s*(?::q\s*)?", code[markers[0].end():], re.I):
+            raise ValueError("ACL2 statement must end with the ITPEval sentinel, followed only by optional :q")
         _reject(
             r"(?i)\(\s*(?:acl2::)?(?:defthm|defthmd)\b",
             code,

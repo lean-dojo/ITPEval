@@ -13,14 +13,10 @@ import re
 import shlex
 from pathlib import Path
 
-from itpeval.itp import _default_prefix
+from itpeval.languages import SOURCE_SUFFIXES
+from itpeval.adapter_paths import default_prefix
 from itpeval.runtime.process import run_process, task_environment
 
-SOURCE_SUFFIXES = {
-    "lean4": (".lean",), "rocq": (".v",), "isabelle": (".thy",), "hol-light": (".ml", ".hl"),
-    "hol4": (".sml",), "acl2": (".lisp", ".lsp", ".acl2"), "agda": (".agda", ".lagda", ".lagda.md"),
-    "metamath": (".mm",), "mizar": (".miz",), "pvs": (".pvs",),
-}
 # Build outputs and dependencies; HOL4 writes generated theories under .hol.
 SKIP_DIRS = frozenset({".git", ".lake", "lake-packages", "_build", "_opam", "node_modules", ".hol",
                        ".itpeval-port", "__pycache__"})
@@ -155,7 +151,7 @@ def source_files(prover: str, root: Path):
 
 def toolchain(prover: str, prefix: Path | None = None) -> dict:
     """Where the prover's native tools live, for writing build commands."""
-    prefix = Path(prefix or _default_prefix()).expanduser().resolve()
+    prefix = Path(prefix or default_prefix()).expanduser().resolve()
     bin_dir = prefix / prover / "bin"
     tools = sorted(p.name for p in bin_dir.iterdir()) if bin_dir.is_dir() else []
     return {"prover": prover, "prefix": str(prefix), "bin": str(bin_dir), "tools": tools, "installed": bool(tools),

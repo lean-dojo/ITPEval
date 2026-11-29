@@ -2,28 +2,56 @@
 
 ## Formalize your own text
 
-This example installs the Python package and the stable Metamath checker on x86-64 Linux in an activated Python environment. On Slurm, run the installer and checker on a CPU node. [Platform setup and toolchain prerequisites](../runtime/toolchains.md)
+On x86-64 Linux, install ITPEval in your Python environment and install the checker for your target. On Slurm, run the installer and native checks on a CPU node. [Platform prerequisites](../runtime/toolchains.md)
 
 ```bash
-python -m pip install 'itpeval[evaluation] @ git+https://github.com/lean-dojo/ITPEval.git@release'
+python -m pip install 'itpeval @ git+https://github.com/lean-dojo/ITPEval.git@release'
 itpeval toolchains install metamath
 ```
 
-Set `ANTHROPIC_API_KEY` in your shell for the default model, `claude-sonnet-4-6`. You can also select a configured model with `--model` or `ITPEVAL_MODEL` and use its provider key. A new draft uses one model call.
+**Using Codex or Claude Code.** Enter the English directly into your agent, or save it in `claim.txt`. For example, ask “Read `claim.txt`, write the assertion in `claim.mm` and run `itpeval formalize metamath --check claim.mm`. Show me how the variables and hypotheses correspond.” The agent uses its own session. The check runs locally and needs no model credentials. You can edit the same native file and rerun the check yourself.
+
+**Using a local model.** Start your model server with an OpenAI-compatible chat completions endpoint. Set its API base URL and the exact model ID it serves. For a server on the same CPU node, a typical setup looks like this.
 
 ```bash
+export ITPEVAL_BASE_URL=http://127.0.0.1:8000/v1
+export ITPEVAL_MODEL=my-served-model
 itpeval formalize metamath --text "Every object is equal to itself."
 ```
 
-Open `statement.mm` in the current directory. This native source file is where you edit the assertion. The command needs no `port.json` or dataset. Check it again after editing without calling a model.
+Open `statement.mm` in the current directory. A longer input such as `itpeval formalize metamath claim.txt` writes `claim.mm` beside the input. The core package can call the local server. Set `ITPEVAL_API_KEY` if your endpoint requires a bearer token. Use `--max-tokens` to fit its context window.
+
+**Using a hosted model directly.** Install the `evaluation` extra and set the provider key. With `ITPEVAL_BASE_URL` unset, the default model is `claude-sonnet-4-6` and its key is `ANTHROPIC_API_KEY`. The `--model` option selects another configured provider model.
+
+All ten targets accept `itpeval formalize PROVER --check FILE`. For Metamath, this checks that the native checker accepts a draft assertion written with `$a`. A proved theorem uses `$p`. Compare the definitions, hypotheses and conclusion with the source before proving the claim. Relative Metamath database includes resolve from the draft's directory. [Check a fixed proof target](../reference/task-manifests.md)
+
+## Translate your own theorem
+
+In Codex or Claude Code, ask “Read `DoubleFlip.lean`, translate the theorem and its proof into Rocq in `DoubleFlip.v`, and run `itpeval port check DoubleFlip.v --prover rocq`.” Install Rocq for this example. Review that the two declarations express the same theorem. For a project port, the plugin records the dependencies, the target build and the statement review. [Install the port plugin](../agents/index.md#install-the-plugin)
+
+For a **statement draft** from your local or hosted model, give the source language, target and file. This example writes `DoubleFlip.v` beside the original and checks it with Rocq. If the file declares several theorems, select one with `--main NAME`.
 
 ```bash
-itpeval formalize metamath --check statement.mm
+itpeval formalize rocq --from lean4 DoubleFlip.lean
 ```
 
-For a longer claim, save the English in a UTF-8 file such as `claim.txt`. Then `itpeval formalize metamath claim.txt` writes `claim.mm` beside the input. For Rocq use `itpeval formalize rocq claim.txt` and open `claim.v`. For PVS use `itpeval formalize pvs claim.txt` and open `claim.pvs`. Install the corresponding toolchain once. The other targets are `lean4`, `isabelle`, `hol-light`, `acl2`, `agda`, `hol4` and `mizar`. Use `--output PATH` to choose a fresh file for another draft. You can also write the native statement yourself or ask your own agent to write it, then use `--check` directly.
+## Port to all nine targets
 
-The checker reports whether it accepts the draft in statement mode. Compare the mathematical definitions, hypotheses and conclusion with the original text. In Metamath the generated claim uses `$a`, which introduces an assertion without a proof. Relative database includes resolve from the draft's directory. A theorem with a proof uses `$p` and needs proof verification. Other targets use their own statement forms, such as a Boolean definition in PVS. The standalone workflow uses the checker's available libraries. A failed native check leaves the draft available for repair. [Work with a library project](work-with-a-library.md) · [Check a fixed proof target](../reference/task-manifests.md)
+From the source project, ask your agent “Port `double_flip` to all nine other provers. Check each proof and tell me which targets still need work.” The plugin tool is `port_all`. Run the same operation in a terminal.
+
+```bash
+itpeval port all --from lean4 --main double_flip
+```
+
+For a project directory named `my-lean`, this creates `my-lean-ports/rocq/port.json`, `my-lean-ports/metamath/port.json` and a ledger for every other target. The agent works in those target directories and runs each native check, build and audit. Run the same command again to resume. Use `--target DIR` to choose the output parent. The launcher accepts any bundled prover as the source.
+
+To generate and check all nine **statement drafts**, install their native tools once with `itpeval toolchains install all`. Configure your local server or hosted provider and add the file containing the named declaration.
+
+```bash
+itpeval port all --from lean4 --main double_flip --draft DoubleFlip.lean
+```
+
+Each target gets an editable `Ported` file with its native extension. The JSON report lists each file, the drafting model, whether it was generated or rechecked, and any checker diagnostic. A failed target leaves the others running. A retry rechecks saved drafts and requests only missing drafts. For a changed source declaration, choose a fresh output directory. The ledger keeps the theorem open for proof and review.
 
 ## Released evaluation workflows
 

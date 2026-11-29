@@ -6,13 +6,13 @@ ITPEval gives ten theorem provers a common Python interface. Check a file, extra
 
 ## Start with an English claim
 
-With the evaluation extra, a model key and the target prover installed, you can start with one sentence.
+In Codex or Claude Code, ask “Write ‘every object is equal to itself’ as a Metamath assertion in `statement.mm` and check it with ITPEval.” Your agent writes the file and runs the installed native checker.
 
 ```bash
-itpeval formalize metamath --text "Every object is equal to itself."
+itpeval formalize metamath --check statement.mm
 ```
 
-Open `statement.mm` to review the generated assertion. Change `metamath` to `rocq` for a `.v` file or `pvs` for a `.pvs` theory. The same command supports all ten provers. It checks the draft with the native prover. Proving the claim is a separate step. [Install, generate and recheck a statement](docs/guides/formalization-and-translation.md#formalize-your-own-text)
+ITPEval can also draft the file using a local model server or a hosted provider. For a local model, set `ITPEVAL_BASE_URL` and `ITPEVAL_MODEL`, then run `itpeval formalize metamath --text "Every object is equal to itself."` The same workflow supports all ten provers. [Install and check a statement](docs/guides/formalization-and-translation.md#formalize-your-own-text)
 
 ## Run on a Slurm cluster
 
@@ -76,7 +76,13 @@ python -m itpeval.learning.example --prover metamath --cache ./cache \
 
 ## Port a library with Codex or Claude Code
 
-The ITPEval plugin helps an agent track a library port, run the target prover, and collect evidence for the main theorems. The agent or contributor maps the definitions and writes the proofs. A separate reviewer checks whether the target theorem statements match the source, and the final audit checks the recorded progress and runs the native build and proof checks. [Install the plugin](docs/agents/index.md#install-the-plugin) · [Port a library](plugins/itpeval/skills/port-a-library/SKILL.md)
+Ask your agent to port a named theorem and its dependencies to another prover, or say “Port this theorem to all nine other provers.” From a Lean project, the agent can open all nine workspaces with one command.
+
+```bash
+itpeval port all --from lean4 --main my_theorem
+```
+
+Each target has its own source files, progress ledger, native checks and final review. The agent maps definitions and writes the proofs. Rerun the command to resume each target. [Install the plugin](docs/agents/index.md#install-the-plugin) · [Use a local model or port to all targets](docs/guides/formalization-and-translation.md#port-to-all-nine-targets)
 
 ## Import the translation benchmark
 

@@ -75,11 +75,7 @@ class RocqHornEvidence(HornEvidence):
     problem: RocqHornProblem
     observation: RocqHornObservation | None = None
 
-    def to_dict(self) -> dict:
-        data = super().to_dict()
-        if self.observation is None:
-            data.pop("observation")
-        return data
+    omit_when_missing = (*HornEvidence.omit_when_missing, "observation")
 
 
 def _parse_observation(messages: list[str]) -> tuple[str, RocqHornProblem | None, tuple[str, ...]]:

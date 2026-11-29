@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import os
 import subprocess
 import sys
 import tempfile
@@ -14,7 +13,7 @@ from typing import TYPE_CHECKING
 if __package__ in (None, ""):  # Support python itpeval/itp.py from a checkout.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from itpeval.adapter_paths import adapter_root
+from itpeval.adapter_paths import adapter_root, default_prefix as _default_prefix
 from itpeval.staging import (
     HOL4_TARGET_MARKER as HOL4_TARGET_MARKER,
     hol4_wrapper_text as hol4_wrapper_text,
@@ -48,23 +47,6 @@ class RunResult:
 
 def _itpeval_root() -> Path:
     return Path(__file__).resolve().parent
-
-
-def _default_prefix() -> Path:
-    root = _itpeval_root()
-    env_prefix = os.environ.get("ITPEVAL_PREFIX")
-    if env_prefix:
-        return Path(env_prefix).expanduser().resolve()
-    if str(root).startswith("/efs/"):
-        return Path("/tmp/itpeval-toolchains").resolve()
-    installed = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "itpeval/toolchains"
-    # A versioned deployment can atomically select a qualified toolchain set.
-    current = installed / "current"
-    if current.is_dir():
-        return current.resolve()
-    if (root.parent / "pyproject.toml").is_file():
-        return (root / "_toolchains").resolve()
-    return installed
 
 
 def _check_script(prover: str) -> Path:

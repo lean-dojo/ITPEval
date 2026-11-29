@@ -10,7 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from itpeval.adapter_paths import BUILTIN as PROVERS_ROOT, PROVER_ID, adapter_root, external_root
-from itpeval.itp import _default_prefix
+from itpeval.languages import PROVERS
+from itpeval.adapter_paths import default_prefix as default_prefix
 from itpeval.runtime.process import run_process, task_environment
 
 
@@ -19,13 +20,7 @@ _cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "itpev
 RUNS_ROOT = Path(os.environ.get("ITPEVAL_RUNS_ROOT", ROOT / ".runs" if (ROOT.parent / "pyproject.toml").is_file() else _cache / "runs"))
 TASKS_ROOT = ROOT / "tasks"
 
-DEFAULT_PROVERS = [
-    "lean4",
-    "rocq",
-    "isabelle",
-    "hol-light",
-    "acl2", "agda", "hol4", "metamath", "mizar", "pvs",
-]
+DEFAULT_PROVERS = list(PROVERS)
 
 
 def log(message: str) -> None:
@@ -42,10 +37,6 @@ def utc_timestamp() -> str:
 
 def utc_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-
-def default_prefix() -> Path:
-    return _default_prefix()
 
 
 def discover_provers() -> list[str]:

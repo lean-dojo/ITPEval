@@ -6,6 +6,12 @@ Run `itpeval --help` for the command list and `itpeval COMMAND --help` for that 
 
 `itpeval formalize PROVER claim.txt` reads one English statement, generates a native source file beside it and checks the draft. Use `--text "English claim"` in place of the input file to write `statement` with the target extension in the current directory. Choose an output file with `--output PATH` and a provider model with `--model LABEL`. Use `itpeval formalize PROVER --check FILE` to check an edited statement with the installed toolchain. This uses the same syntax for all ten bundled provers. [Installation and example](../guides/formalization-and-translation.md#formalize-your-own-text)
 
+For a local server supply `--base-url URL --model ID` or set `ITPEVAL_BASE_URL` and `ITPEVAL_MODEL`. Use `--max-tokens N` to set the output budget. With `--from SOURCE_PROVER`, the input file contains a formal declaration in that prover. The target checker runs on the saved statement.
+
+## Port to every other prover
+
+From the source project, `itpeval port all --from SOURCE_PROVER --main THEOREM` opens or resumes a ledger per target. Add `--source DIR` or `--target DIR` to supply the project or output root. Add `--draft FILE` to generate and check statement translations of the named theorem. Each target reports separately. The process exits nonzero if any target failed or rejected its draft. [Examples with an agent and a local server](../guides/formalization-and-translation.md#port-to-all-nine-targets)
+
 ## Check your own file with `eval`
 
 Use `--file` for a complete source file in the selected prover’s language. This form stages the input using the adapter’s usual file layout. For a self-contained fragment, `--code` accepts source text and `--mode snippet` selects the adapter’s snippet wrapper where available.

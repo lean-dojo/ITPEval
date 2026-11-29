@@ -75,11 +75,7 @@ class LeanHornEvidence(HornEvidence):
     problem: LeanHornProblem
     observation: LeanHornObservation | None = None
 
-    def to_dict(self) -> dict:
-        data = super().to_dict()
-        if self.observation is None:
-            data.pop("observation")
-        return data
+    omit_when_missing = (*HornEvidence.omit_when_missing, "observation")
 
 
 def observe_lean_horn(task: TaskSpec, *, prepared: PreparedProject, prefix: tuple[str, ...] = (),

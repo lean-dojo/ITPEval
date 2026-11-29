@@ -41,6 +41,8 @@ codex plugin add itpeval@itpeval
 
 Install the target prover and the libraries the port imports. For example, ask the agent to “Port the Lean 4 development in `../my-library` to Isabelle/HOL, starting from the dependencies of `my_theorem`.” In Claude Code, `/itpeval:port-a-library` loads the skill directly. [Port a library](../../plugins/itpeval/skills/port-a-library/SKILL.md)
 
+For “port this theorem to every prover,” the plugin's `port_all` tool opens nine target workspaces. Give the agent the source theorem name and let it work through each ledger. It uses its own model session. The standalone CLI can also send a single declaration to a local chat server. [One target or all nine](../guides/formalization-and-translation.md#port-to-all-nine-targets)
+
 For ports built on a Slurm allocation, set the ledger’s target build command to the corresponding Fleet builder. The same audit runs from the plugin, CLI, or Python. [Use Fleet for a library port](../runtime/slurm.md#use-fleet-for-a-library-port)
 
 ITPEval terminates a native command when it times out or the tool call is cancelled. On Linux, the process supervisor also tracks detached child processes and stops them if the supervising process dies.

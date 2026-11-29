@@ -29,7 +29,7 @@ def build_server():
         raise SystemExit("the port tools need the MCP SDK: pip install 'itpeval[agent]'") from exc
 
     server = FastMCP("itpeval", instructions=(
-        "ITPEval checks files with each prover's own tools. Start a port with port_init, read port_status "
+        "ITPEval checks files with each prover's own tools. Start one port with port_init or every other target with port_all. Read port_status "
         "for the next declarations, record progress with port_update, check files with check_file or the "
         "target build with build, and finish with audit. Follow the port-a-library skill."))
 
@@ -45,6 +45,14 @@ def build_server():
         """
         return api.init(source_prover=source_prover, source_root=source_root, target_prover=target_prover,
                         target_root=target_root, main=main, build=build, bundles=bundles, ledger=ledger)
+
+    @server.tool()
+    def port_all(source_prover: str, source_root: str, main: list[str], target_root: str | None = None,
+                 bundles: list[str] | None = None) -> dict[str, Any]:
+        """Create or resume a ledger per target. Write each target in this agent session and audit it separately."""
+        from .all_targets import port_all as prepare_ports
+        return prepare_ports(source_prover=source_prover, source_root=source_root, main=main,
+                             target_root=target_root, bundles=bundles)
 
     @server.tool()
     def port_status(ledger: str | None = None, limit: int = 20) -> dict[str, Any]:

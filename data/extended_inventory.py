@@ -8,6 +8,7 @@ import re
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 
+# These suffixes and their order belong to the frozen corpus manifest.
 EXTENSIONS = {
     "lean4": ".lean", "rocq": ".v", "isabelle": ".thy", "hol-light": ".ml",
     "acl2": ".lsp", "agda": ".agda", "hol4": ".sml", "metamath": ".mm",

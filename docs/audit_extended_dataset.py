@@ -7,71 +7,20 @@ not semantic equivalence or completed proofs.
 """
 
 import json
-import os
-import re
+import sys
 import statistics
 from collections import Counter, defaultdict
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EXTENSIONS = {
-    "lean4": ".lean", "rocq": ".v", "isabelle": ".thy", "hol-light": ".ml",
-    "acl2": ".lsp", "agda": ".agda", "hol4": ".sml", "metamath": ".mm",
-    "mizar": ".miz", "pvs": ".pvs",
-}
-EXPECTED = {
-    "babel-formal": 15, "hundred-theorems": 100, "minif2f": 455,
-    "putnambench": 657, "ntp4vc": 597, "logipedia": 394,
-    "thousand-theorems": 227, "verina": 189,
-}
-# Seven problem identities with differing upstream filenames. These mappings
-# resolve catalogue identity only; they do not certify statement equivalence.
-MINIF2F_ALIASES = {
-    "test/imo_2007_p6": "test/imosl_2007_algebra_p6",
-    "test/imo_2007_a6": "test/imosl_2007_algebra_p6",
-    "test/induction_sumkexp3eqsumksqsq": "test/induction_sumkexp3eqsumksq",
-    "test/numbertheory_notequiv2i2jasqbsqdiv8": "test/numbertheory_notEquiv2i2jasqbsqdiv8",
-    "valid/aimeI_2001_p3": "valid/aimeII_2001_p3",
-    "valid/aime_1997_p12": "valid/aime_1997_p11",
-    "valid/amc12a_2020_p22": "valid/amc12a_2020_p21",
-    "valid/imo_2006_p6": "valid/imo_2006_p3",
-    "valid/imo_2006_a6": "valid/imo_2006_p3",
-}
+# This report also runs as a script from outside the checkout.
+sys.path.insert(0, str(ROOT))
+from data.extended_inventory import EXPECTED, inventory
 
 
 def read_json(relative):
     return json.loads((ROOT / relative).read_text(encoding="utf-8"))
-
-
-def scan(dataset, prover, extension):
-    base = ROOT / "data" / dataset / "data/stmts" / prover
-    result = defaultdict(list)
-    for directory, _, files in os.walk(base, followlinks=True):
-        for filename in sorted(files):
-            path = Path(directory) / filename
-            if path.suffix != extension:
-                continue
-            key = path.relative_to(base).with_suffix("").as_posix()
-            if dataset in {"hundred-theorems", "thousand-theorems"}:
-                pattern = r"(\d{3})_.+" if dataset == "hundred-theorems" else r"(Q\d+[A-Z]*)_.+"
-                match = re.fullmatch(pattern, key)
-                if match is None:
-                    continue
-                key = str(int(match[1])) if dataset == "hundred-theorems" else match[1]
-            elif dataset == "minif2f":
-                key = MINIF2F_ALIASES.get(key, key)
-            elif dataset == "ntp4vc":
-                key = re.sub(r"/X_", "/_", key)
-            result[key].append(path)
-    return result
-
-
-def ntp_key(line):
-    path = PurePosixPath(line.strip())
-    assert path.parts[:2] == ("data", "why3")
-    assert path.parts[-2] == "lean" and path.parts[-3].endswith("_vcg")
-    return PurePosixPath(path.parts[2], *path.parts[3:-3], path.stem).as_posix()
 
 
 def mini_type(key):
@@ -89,15 +38,13 @@ def main():
     report = {}
     included_sets = {}
     indices = {ds: read_json(f"data/{ds}/data/index.json") for ds in EXPECTED}
-    for dataset, expected in EXPECTED.items():
-        maps = {pr: scan(dataset, pr, ext) for pr, ext in EXTENSIONS.items()}
-        pool = set(maps["lean4"])
+    all_maps, pools = inventory(ROOT)
+    for dataset in EXPECTED:
+        maps = all_maps[dataset]
+        pool = set(pools[dataset]["pool"])
+        included = set(pools[dataset]["included"])
         if dataset == "ntp4vc":
-            selection = ROOT / "data/ntp4vc/data/test_set.lean.txt.lst"
-            pool = {ntp_key(line) for line in selection.read_text().splitlines() if line.strip()}
             assert len(pool) == 600
-        included = pool.intersection(*(set(m) for m in maps.values()))
-        assert len(included) == expected, (dataset, len(included), expected)
         included_sets[dataset] = included
         lengths = [len(maps["lean4"][key][0].read_text(encoding="utf-8").splitlines())
                    for key in included]

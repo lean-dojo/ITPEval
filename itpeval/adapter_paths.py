@@ -23,3 +23,20 @@ def adapter_root(prover: str) -> Path:
     if not builtin.exists() and extra and (extra / prover / "check.sh").is_file():
         return extra / prover
     return builtin
+
+
+def default_prefix() -> Path:
+    root = BUILTIN.parent
+    env_prefix = os.environ.get("ITPEVAL_PREFIX")
+    if env_prefix:
+        return Path(env_prefix).expanduser().resolve()
+    if str(root).startswith("/efs/"):
+        return Path("/tmp/itpeval-toolchains").resolve()
+    installed = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "itpeval/toolchains"
+    # A versioned deployment can atomically select a qualified toolchain set.
+    current = installed / "current"
+    if current.is_dir():
+        return current.resolve()
+    if (root.parent / "pyproject.toml").is_file():
+        return (root / "_toolchains").resolve()
+    return installed

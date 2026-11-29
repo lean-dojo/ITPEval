@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 
 from eval.datasets import data_root
+from itpeval.languages import PROVERS as PROVERS
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EVAL_DIR = REPO_ROOT / "eval"
@@ -16,19 +17,6 @@ RESULTS_DIR = Path(os.environ.get("ITPEVAL_RESULTS_DIR", _default_results)).expa
 GENERATED_DIR     = RESULTS_DIR / "generated"
 VERIFIED_DIR      = RESULTS_DIR / "verified"
 BATCH_JOBS_DIR = RESULTS_DIR / "batch_jobs"
-
-PROVERS = (
-    "lean4",
-    "rocq",
-    "isabelle",
-    "hol-light",
-    "acl2",
-    "agda",
-    "hol4",
-    "metamath",
-    "mizar",
-    "pvs",
-)
 
 PROVER_DISPLAY = {
     "lean4":     "Lean 4",

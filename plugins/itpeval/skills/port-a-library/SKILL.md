@@ -9,6 +9,10 @@ Install ITPEval from its checkout with `python -m pip install -e '.[agent]'`. Fo
 
 Map the definitions in the source and target libraries before writing proofs. Record missing definitions and lemmas in the ledger and check their implementations with the target prover.
 
+## Port to all targets
+
+When someone says “port all,” use `port_all` with the source project, prover and main theorem names. This prepares or resumes one working directory and ledger for every other bundled prover. For a library, extract the source once and pass its bundles to the tool. For each returned ledger, set up the native project and configure its build with `port_configure`. Continue at “Port one declaration at a time” using that ledger path. Write the target definitions and proofs in the current agent session. Report the native audit verdict or outstanding work for every target. An existing ledger preserves its progress. If a target is blocked, continue with the others.
+
 ## Set up
 
 1. Install the target prover with `itpeval install PROVER` and confirm it with `toolchain`. Install the source prover too if you want to extract the source. [Install a prover](../../../../docs/runtime/toolchains.md#install-the-stable-releases)

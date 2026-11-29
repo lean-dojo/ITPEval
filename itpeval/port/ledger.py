@@ -19,9 +19,9 @@ from heapq import heapify, heappop, heappush
 from pathlib import Path, PurePosixPath
 
 from itpeval.corpus.storage import read_jsonl
+from itpeval.languages import PROVERS
 
 SCHEMA_VERSION = 1
-PROVERS = ("lean4", "rocq", "isabelle", "hol-light", "acl2", "agda", "hol4", "metamath", "mizar", "pvs")
 STATUSES = ("todo", "stated", "done", "blocked", "skipped")
 # A dependency counts as available once its target statement or definition exists.
 AVAILABLE = frozenset({"stated", "done", "skipped"})

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -13,7 +14,7 @@ from uuid import uuid4
 from eval.pipeline.config import VERIFIED_DIR, GENERATED_DIR
 from eval.pipeline.jsonl import load_jsonl, repair_tail, result_writer
 from eval.pipeline.manifests import translation_manifest
-from eval.pipeline.models import select_models
+from eval.pipeline.models import drafting_model, select_models
 from eval.pipeline.records import make_translation_record, translation_custom_id, translation_record_key
 from itpeval.core.records import digest
 from eval.pipeline.translation.data import load_pairs
@@ -210,6 +211,7 @@ def main(argv=None) -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--model",         help="Model label(s), comma-separated (default: all)")
+    parser.add_argument("--base-url", help="local chat API base URL (or set ITPEVAL_BASE_URL)")
     parser.add_argument("--responses", type=Path, help="generate from a JSON object mapping request IDs to raw text")
     parser.add_argument("--mode",          choices=["stmts", "proofs"], default="stmts",
                         help="Translate statements or full proofs (default: stmts)")
@@ -243,10 +245,13 @@ def main(argv=None) -> None:
     args = parser.parse_args(argv)
 
     responses = json.loads(args.responses.read_bytes()) if args.responses else None
+    local_endpoint = args.base_url or os.getenv("ITPEVAL_BASE_URL")
     if args.responses:
-        if args.model:
+        if args.model or args.base_url:
             parser.error("--responses and --model select different generation transports")
         models = [{"label": "prerecorded", "provider": "prerecorded", "id": digest(responses)}]
+    elif local_endpoint:
+        models = [drafting_model(args.model, local_endpoint)]
     else:
         models = select_models(args.model)
 
@@ -276,6 +281,8 @@ def main(argv=None) -> None:
             out_dir.mkdir(parents=True, exist_ok=True)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         model_tag = args.model.replace(",", "+") if args.model else "all"
+        if local_endpoint and not args.responses:
+            model_tag = "local"  # Server IDs can be filesystem paths. The manifest stores the exact ID.
         results_path = out_dir / f"{model_tag}_{args.mode}_{timestamp}_{uuid4().hex[:8]}.jsonl"
     print(f"Writing results to {results_path}")
     print(

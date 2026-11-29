@@ -92,10 +92,14 @@ class HornEvidence(Record):
     replay: VerificationEvidence | None = None
     suffix: str | None = None
 
+    # Older evidence IDs depend on omitting optional fields that were absent in those records.
+    omit_when_missing: ClassVar[tuple[str, ...]] = ("suffix",)
+
     def to_dict(self) -> dict:
         data = super().to_dict()
-        if self.suffix is None:
-            data.pop("suffix")
+        for key in self.omit_when_missing:
+            if data[key] is None:
+                del data[key]
         return data
 
 

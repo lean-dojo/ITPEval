@@ -77,13 +77,14 @@ cat "${tmp_output}"
 if [[ "${acl2_rc}" -ne 0 ]]; then
   fail "ACL2 exited with status ${acl2_rc}"
 fi
-if grep -Fq -- "ACL2 Error" "${tmp_output}" \
-  || grep -Fq -- "******** FAILED ********" "${tmp_output}"; then
+# A raw Lisp reader error can return to the ACL2 prompt and leave a zero process status.
+if grep -Fq -e "ACL2 Error" -e "******** FAILED ********" -e "ABORTING from raw Lisp" "${tmp_output}"; then
   fail "ACL2 reported a rejected event"
 fi
 
 if [[ "${statement_mode}" -eq 1 ]]; then
-  if [[ "${ITPEVAL_OPERATION:-legacy}" == legacy ]] && ! grep -Fq -- ":ITPEVAL-STATEMENT-CHECKED" "${tmp_output}"; then
+  if grep -Fqi -- ":itpeval-statement-checked" "${TASK_FILE}" \
+    && ! grep -Eq '^[[:space:]]*([^[:space:]]+[[:space:]]+[^[:space:]]*>[[:space:]]*)?:ITPEVAL-STATEMENT-CHECKED[[:space:]]*$' "${tmp_output}"; then
     fail "ACL2 output is missing the statement-check sentinel"
   fi
   log "ACL2 statement script checked successfully"

@@ -4,6 +4,8 @@ import argparse
 import contextlib
 import io
 import json
+import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +18,35 @@ from eval.pipeline.translation.run import _run_single
 
 
 class TranslationReleaseTests(unittest.TestCase):
+    def test_hosted_chat_requests_keep_provider_specific_options(self):
+        from eval.pipeline.translate import translate
+
+        for provider in ("groq", "openai", "openrouter"):
+            with self.subTest(provider=provider):
+                sent = {}
+                def create(**kwargs):
+                    sent.update(kwargs)
+                    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="generated"))])
+
+                def client(**kwargs):
+                    sent["client"] = kwargs
+                    return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+
+                with patch.dict(sys.modules, {"openai": SimpleNamespace(OpenAI=client)}), \
+                        patch.dict(os.environ, {provider.upper() + "_API_KEY": "provider-test"}), \
+                        patch("eval.pipeline.translate._ensure_loaded"):
+                    result = translate(system_prompt="system", user_prompt="source", max_tokens=20,
+                                       model_cfg={"provider": provider, "id": "model"}, temperature=0.2)
+                self.assertEqual(result, "generated")
+                self.assertEqual(sent["client"]["api_key"], "provider-test")
+                self.assertEqual([message["content"] for message in sent["messages"]], ["system", "source"])
+                if provider == "openai":
+                    self.assertEqual(sent["max_completion_tokens"], 20)
+                    self.assertNotIn("temperature", sent)
+                else:
+                    self.assertEqual((sent["max_tokens"], sent["temperature"]), (20, 0.2))
+                    self.assertIn(provider, sent["client"]["base_url"])
+
     @classmethod
     def setUpClass(cls):
         cls.pair = next(p for p in load_pairs("stmts", sources=["babel-formal"], theorem_ids=[1])
