@@ -42,8 +42,9 @@ def _strings(value, name):
     return value
 
 
-def plan(path: Path, run: Path):
-    data = json.loads(path.read_bytes())
+def plan(path: Path, run: Path, *, data=None, default_timeout=600):
+    if data is None:
+        data = json.loads(path.read_bytes())
     if not isinstance(data, dict) or set(data) != {"units"} or not isinstance(data["units"], list) or not data["units"]:
         raise ValueError("expected a manifest with a nonempty units list")
     graph, expanded, units = {}, {}, {}
@@ -69,7 +70,7 @@ def plan(path: Path, run: Path):
             if not isinstance(item.get("manifest", "completion.json"), str) or not isinstance(item.get("candidate", ""), str):
                 raise ValueError(f"{key}: expected a manifest path and a text candidate")
         else:
-            item["timeout"] = _positive(item.get("timeout", 600), "timeout")
+            item["timeout"] = _positive(item["timeout"], "timeout") if "timeout" in item else default_timeout
         if kind == "build" and not _strings(item.get("argv"), "argv"):
             raise ValueError(f"{key}: empty argv")
         if kind in {"mizar", "pvs"}:
@@ -82,7 +83,7 @@ def plan(path: Path, run: Path):
                 raise ValueError(f"{key}: invalid {kind} entrypoint")
             if kind == "mizar":
                 _check_mizar_source(source)
-            if kind == "pvs" and not _strings(item.get("obligations"), "obligations"):
+            if kind == "pvs" and item.get("obligations") != "all" and not _strings(item.get("obligations"), "obligations"):
                 raise ValueError(f"{key}: name the expected PVS obligations")
         if kind == "metamath":
             count = _positive(item.get("shards", 1), "shards")
@@ -169,7 +170,7 @@ def execute(unit, directory, prefix):
         return dict(info, status="error", diagnostic=diagnostic)
     if kind == "pvs":
         from itpeval.backends.pvs.summary import proof_summary
-        summary = proof_summary(proc.stdout, unit["obligations"])
+        summary = proof_summary(proc.stdout, () if unit["obligations"] == "all" else unit["obligations"])
         if proc.truncated or summary is None:
             return dict(info, status="error", diagnostic="missing complete PVS summary\n" + diagnostic)
         if not summary:
@@ -196,7 +197,7 @@ def dispatch(unit, host, run, cpus):
     directory.mkdir()
     spec, receipt = directory / "unit.json", directory / "result.json"
     write_json(spec, unit)
-    command = ["srun", "--exact", "--exclusive", "--mem=0", "--nodes=1", "--ntasks=1", f"--cpus-per-task={cpus}",
+    command = ["srun", "--exact", "--exclusive", "--mem=0", "--nodes=1", "--ntasks=1", "--ntasks-per-node=1", f"--cpus-per-task={cpus}",
                "--nodelist", host, sys.executable, "-m", "itpeval.runtime.fleet", str(spec), str(receipt)]
     with (directory / "slurm.log").open("w") as log:
         result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
@@ -245,7 +246,7 @@ def allocation(args):
     except subprocess.CalledProcessError as exc:
         raise ValueError(f"Slurm could not expand allocation node list {nodelist!r}") from exc
     nodes = _positive(args.nodes if args.nodes is not None else len(hosts), "nodes")
-    cpus = _positive(args.cpus_per_job, "cpus-per-job")
+    cpus = _positive(args.cpus_per_job, "cpus-per-task")
     if nodes > len(hosts):
         raise ValueError(f"requested {nodes} nodes from an allocation with {len(hosts)}")
     layout = os.environ.get("SLURM_JOB_CPUS_PER_NODE", "")
@@ -258,21 +259,27 @@ def allocation(args):
     if len(capacity) != len(hosts):
         raise ValueError(f"cannot resolve allocated CPUs per node ({layout!r})")
     available = min(capacity[:nodes])
-    slots = available // cpus if args.jobs_per_node is None else _positive(args.jobs_per_node, "jobs-per-node")
+    slots = available // cpus if args.jobs_per_node is None else _positive(args.jobs_per_node, "ntasks-per-node")
     if slots < 1 or slots * cpus > available:
         raise ValueError(f"worker shape exceeds allocated CPUs per node ({layout!r})")
     return job, hosts[:nodes], slots, cpus
 
 
 def run_fleet(args):
-    job, hosts, slots, cpus = allocation(args)
-    run = args.output.resolve()
+    return run_plan(args.plan.resolve(), args.output.resolve(), args.prefix, allocation(args))
+
+
+def run_plan(path, run, prefix, shape, *, data=None, trace=False, default_timeout=600):
+    job, hosts, slots, cpus = shape
     run.mkdir(mode=0o700, parents=True, exist_ok=False)
-    units, deps, sorter = plan(args.plan.resolve(), run)
+    units, deps, sorter = plan(path, run, data=data, default_timeout=default_timeout)
     for unit in units.values():
-        unit["prefix"] = str(Path(args.prefix).resolve())
-    rows = schedule(units, deps, sorter, deque(hosts * slots),
-                    lambda u, h: dispatch(u, h, run, cpus))
+        unit["prefix"] = str(Path(prefix).resolve())
+    def launch(unit, host):
+        if trace:
+            print(f"{unit['id']} [{host}]", file=sys.stderr, flush=True)
+        return dispatch(unit, host, run, cpus)
+    rows = schedule(units, deps, sorter, deque(hosts * slots), launch)
     write_json(run / "report.json", {"job_id": job, "nodes": hosts, "jobs_per_node": slots,
                                      "cpus_per_job": cpus, "units": rows})
     print(run / "report.json")
