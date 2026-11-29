@@ -133,3 +133,23 @@ Metamath 0.198 verified all 48,443 proofs in the pinned `set.mm` database. Two w
 | ITPEval, 2 nodes × 1 CPU | 7.90 s | 10.42 s |
 
 The trials ran in opposite orders in the same allocation. Stock ran `read set.mm` and `verify proof *` in a Slurm step. Fleet times include snapshot creation, label enumeration, step launch, native checks and coverage reporting. The two-node run improved on one-node Fleet in both trials. Its wall time fell on either side of stock across the two trials.
+
+## Scaling the same workload from one to four nodes
+
+On November 29, 2026, Slurm job 8871585 used subsets of one four-node CPU allocation. Each task had one CPU. The Lean 4.36.0 and Rocq 9.3.0 projects each contained 24 independent modules and one module importing all 24. Each cold build started with its compiled outputs removed. Metamath 0.198 checked the same 48,443-proof `set.mm` revision listed above, with one proof range per task.
+
+| Nodes × tasks per node | Lean cold build | Rocq cold build | Metamath, trial 1 | Metamath, trial 2 |
+| --- | ---: | ---: | ---: | ---: |
+| 1 × 1 | — | — | 10.59 s | 10.35 s |
+| 1 × 2 | 33.41 s | 12.15 s | 7.85 s | 8.63 s |
+| 2 × 1 | 24.18 s | 12.31 s | 11.32 s | 10.49 s |
+| 4 × 1 | 18.07 s | 7.73 s | 6.56 s | 6.58 s |
+| 4 × 2 | 12.58 s | 7.10 s | 6.08 s | 5.90 s |
+
+All selected hosts performed native work. Every Lean build matched 125 stock Lake artifacts byte for byte. Every Rocq build matched 25 stock Make `.vo` files. All eight warm builds dispatched zero compiler actions. The second Metamath trial reversed the order of configurations. Stock Metamath took 8.89 and 8.53 seconds in one single-CPU Slurm step per trial. The four-node checks were faster in these runs. At two total CPUs, Metamath finished sooner when both tasks shared a host. Lean and Rocq times are single cold runs on small projects.
+
+On a separate allocation with 30 single-CPU compiler slots per node (job 8866005), Rocq compiled 60 independent modules and their one dependent module. The two hosts compiled 31 and 30 modules. The outputs matched stock Make. A warm build skipped all 61 compiles, and after repairing a failed module only that module and its dependent rebuilt. To run this test inside the same-sized allocation, set `ITPEVAL_TEST_ROCQ_CPUS=30` and `ITPEVAL_TEST_SLURM_DIR` to a writable shared directory, then run `python -m unittest itpeval.tests.test_slurm_rocq`.
+
+All ten named project builders also passed with `--nodes=4 --ntasks-per-node=1 --cpus-per-task=1` from their native sample projects. Metamath used all four hosts on a four-proof fixture.
+
+The same job submitted one reviewed good proof and one bad proof for each of the ten provers through `fleet run`. One node with two tasks took 335 s, two nodes with one task each took 305 s, and four nodes with two tasks each took 151 s. All 60 native verdicts matched their expected outcomes. In every layout, the scheduler marked the dependent of a rejected proof as blocked. These times include per-candidate environment validation, native prover startup and Slurm step launch.
