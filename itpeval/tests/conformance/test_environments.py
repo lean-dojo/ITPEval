@@ -98,6 +98,11 @@ class EnvironmentContracts(unittest.TestCase):
     def test_snapshots_bind_contents_and_detect_runtime_drift(self):
         original = self.prepare()
         self.assertEqual(load_project(original.lock_path).spec, original.spec)
+        local_cache = self.root / "worker-cache"
+        reopened = load_project(original.lock_path, cache=local_cache)
+        self.assertEqual(reopened.cache, local_cache)
+        self.assertEqual(reopened.spec, original.spec)
+        self.assertEqual(reopened.project, original.project)
         (self.project / "proof.mm").write_text("second")
         other = self.prepare()
         self.assertNotEqual(original.environment_id, other.environment_id)
@@ -105,6 +110,8 @@ class EnvironmentContracts(unittest.TestCase):
         self.payload.write_text(self.payload.read_text() + "# new build\n")
         with self.assertRaisesRegex(ValueError, "toolchain"):
             original.validate()
+        with self.assertRaisesRegex(ValueError, "toolchain"):
+            reopened.validate()
         self.assertNotEqual(self.prepare().environment_id, other.environment_id)
 
     def test_declared_import_locks_the_exact_library_file(self):

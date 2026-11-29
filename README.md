@@ -4,6 +4,14 @@
 
 ITPEval gives ten theorem provers a common Python interface. Check a file, extract a library, or run an agent that proposes proof edits and learns from the native checker’s feedback. Replay attempts and export them for training. [Quickstart](docs/start/quickstart.md) · [Features](docs/start/features.md)
 
+## Run on a Slurm cluster
+
+In a Slurm allocation with two nodes and four CPUs per node, run `itpeval fleet lean-build --jobs-per-node 2 --cpus-per-job 2` from a Lean 4.36.0 project on shared storage. One Lake process schedules modules across four compiler workers. ITPEval includes the workers.
+
+For all ten provers, `itpeval fleet run` distributes locked proof candidates and checks their native verdicts. It can also split a Metamath database by theorem label, check Mizar articles, and replay PVS theories with their type-correctness conditions. The Slurm guide includes a runnable example and explains how to order dependent units. [Slurm guide](docs/runtime/slurm.md)
+
+For a Lean-only workflow, Lev adds build tracing, recovery options and independent kernel checks. [Lev](https://github.com/Robertboy18/lev)
+
 ## Prepare a project and verify a proof
 
 From a checkout, install the Python package and Metamath. [Platform setup](docs/runtime/toolchains.md)

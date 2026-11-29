@@ -43,9 +43,13 @@ Prepare a project from its JSON environment manifest. [Project configuration](..
 ### `load_project`
 
 <!-- api-signature: itpeval.environments:load_project -->
-<pre class="api-signature"><code>itpeval.environments.load_project(lock_path: Path) -&gt; PreparedProject</code></pre>
+<pre class="api-signature"><code>itpeval.environments.load_project(
+    lock_path: Path,
+    *,
+    cache: Path | None = None,
+) -&gt; PreparedProject</code></pre>
 
-Reopen an existing lock and validate its inputs.
+Reopen an existing lock and validate its inputs. Supply `cache` to store derived data on worker-local storage while validating the same source and toolchain.
 
 ### `get_backend`
 

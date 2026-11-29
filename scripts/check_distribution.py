@@ -40,6 +40,8 @@ assert (ROOT / 'environments/linux-x86_64.json').is_file(), 'pinned Linux toolch
 assert (ROOT / 'environments/project.schema.json').is_file()
 assert (ROOT / 'semantics/CheckDirections.lean').is_file()
 assert (ROOT / 'backends/lean4/_goals.py').is_file()
+for name in ('Build.lean', 'Pipeline.lean', 'fleet.py', 'LICENSE-MIT'):
+    assert (ROOT / 'backends/lean4/lakefleet' / name).is_file()
 assert (ROOT / 'backends/rocq/_pet.py').is_file()
 assert json.loads((ROOT / 'core/schemas.json').read_bytes()) == schemas()
 for name in ('hol4.sml', 'hol_light.ml', 'isabelle.ML', 'lean_horn.lean', 'rocq_horn.v', 'pvs.lisp', 'pvs_commands.lisp'):
@@ -119,7 +121,7 @@ def check(native_report: Path | None = None, cache: Path | None = None, provers=
                 ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
                  "README.md", "LICENSE", "MANIFEST.in", "pyproject.toml", "itpeval", "eval", "benchmarks", "docs",
                  ".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json", "plugins",
-                 "examples/prover-adapters/sprig", "examples/prover-adapters/drat", "scripts",
+                 "examples/prover-adapters/sprig", "examples/prover-adapters/drat", "examples/fleet", "scripts",
                  ":!eval/data", ":!eval/subsets"], cwd=ROOT)
             for name in filter(None, os.fsdecode(paths).split("\0")):
                 original, destination = ROOT / name, source / name
@@ -136,13 +138,16 @@ def check(native_report: Path | None = None, cache: Path | None = None, provers=
         sdist_hash = hashlib.sha256(sdist.read_bytes()).hexdigest()
         with tarfile.open(sdist) as archive:
             names = archive.getnames()
+            relative_paths = {path.split("/", 1)[-1] for path in names}
+            if not {"examples/fleet/plan.json", "examples/fleet/database.mm"} <= relative_paths:
+                raise ValueError("Slurm example is missing from the source distribution")
             plugin_files = {
                 ".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json",
                 "plugins/itpeval/.claude-plugin/plugin.json", "plugins/itpeval/.codex-plugin/plugin.json",
                 "plugins/itpeval/.mcp.json", "plugins/itpeval/agents/statement-auditor.md",
                 "plugins/itpeval/skills/port-a-library/SKILL.md",
             }
-            missing = plugin_files - {path.split("/", 1)[-1] for path in names}
+            missing = plugin_files - relative_paths
             if missing:
                 raise RuntimeError(f"plugin assets missing from source distribution: {', '.join(sorted(missing))}")
             if any("/data/logipedia/data/" in path or "/eval/data/extended/" in path for path in names):
@@ -173,10 +178,11 @@ def check(native_report: Path | None = None, cache: Path | None = None, provers=
             venv = tmp / f"venv-{i}"
             subprocess.run([sys.executable, "-m", "venv", venv], check=True)
             python = venv / "bin/python"
-            subprocess.run([python, "-m", "pip", "install", "--no-index", "--no-deps", package], cwd=tmp, check=True)
             env = os.environ.copy()
             env.pop("PYTHONPATH", None)
             env.pop("ITPEVAL_ADAPTER_DIR", None)
+            subprocess.run([python, "-m", "pip", "install", "--no-index", "--no-deps", package],
+                           cwd=tmp, env=env, check=True)
             env["ITPEVAL_RESULTS_DIR"] = str(tmp / "benchmark-results")
             subprocess.run([python, "-I", "-c", PROBE], cwd=tmp, env=env, check=True)
             adapter = tmp / f"external-{i}" / "sprig"

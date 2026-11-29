@@ -195,8 +195,8 @@ def prepare_project(prover: str, project: Path, *, prefix: Path, cache: Path,
                            tuple((k, p) for k, p, _ in deps), extra, adapter)
 
 
-def load_project(lock_path: Path) -> PreparedProject:
-    """Read a previously produced lock and check its actual local inputs."""
+def load_project(lock_path: Path, *, cache: Path | None = None) -> PreparedProject:
+    """Validate locked inputs, optionally storing derived caches at a worker-local path."""
     path = Path(lock_path).resolve(strict=True)
     lock = json.loads(path.read_text(encoding="utf-8"))
     if lock.get("schema_version") != 1 or digest(lock) != path.stem:
@@ -208,7 +208,7 @@ def load_project(lock_path: Path) -> PreparedProject:
     def pairs(key):
         return tuple((k, Path(v)) for k, v in sorted(locations[key].items()))
     instance = PreparedProject(spec, Path(locations["project"]), Path(locations["prefix"]),
-                               path, Path(locations["cache"]), lock["build"], pairs("libraries"),
+                               path, Path(locations["cache"]) if cache is None else cache.resolve(), lock["build"], pairs("libraries"),
                                pairs("extra_inputs"), _project_adapter(spec.prover))
     instance.validate()
     return instance

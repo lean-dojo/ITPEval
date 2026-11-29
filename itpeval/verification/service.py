@@ -329,11 +329,8 @@ def _verify(task, candidate, submitted, prepared, cancel, retain_dir, metamath_b
         return result("backend_error", process=process)
     if proof:
         if task.prover == "pvs":
-            totals = re.search(r"^Grand Totals:\s+(\d+) proofs?, (\d+) attempted, (\d+) succeeded",
-                               process.stdout, re.MULTILINE)
-            proved = set(re.findall(r"^\s*([\w?'-]+)\.{2,}proved - complete\b", process.stdout, re.MULTILINE))
-            if (totals is None or len(set(totals.groups())) != 1 or not proved
-                    or not set(task.obligations).issubset(proved)):
+            from itpeval.backends.pvs.summary import proof_summary
+            if not proof_summary(process.stdout, task.obligations):
                 return result("backend_error", "insufficient_evidence", process=process,
                               message="\nMissing PVS target or TCC completion summary")
         if task.prover in ("lean4", "rocq"):
