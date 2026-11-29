@@ -230,11 +230,28 @@ class ProjectTaskTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "secondary obligations"):
                     build_task(prepared)
 
-    def test_rocq_mixed_assumption_reports(self):
-        from itpeval.verification.service import _reported_assumptions
-        task = curated_task("rocq", "test")
-        self.assertEqual(_reported_assumptions(task, "Closed under the global context\nAxioms:\nfact : False\n"),
-                         {"fact"})
+    def test_rocq_assumption_receipt(self):
+        from itpeval.backends.rocq.assumptions import read_report
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.out"
+            self.assertIsNone(read_report(path, 1024))
+            cases = [
+                ("Closed under the global context", set()),
+                ("Axioms:\nfact : False\nModule.long_name\n    : forall P : Prop, P -> P", {"fact", "Module.long_name"}),
+                ("Closed under the global context\nAxioms:\nfact : False", None),
+                ("Section Variables:\nP : Prop\nAxioms:\nfact : P", {"P", "fact"}),
+                ("Axioms:\nfact : False\nTheory:\n  unknown option", None),
+                ("Axioms:\nfact", None),
+                ("Axioms:\n", None),
+                ("Axioms:\n  : False", None),
+                ("", None),
+            ]
+            for report, expected in cases:
+                with self.subTest(report=report):
+                    path.write_text(report)
+                    self.assertEqual(read_report(path, 1024), expected)
+            path.write_text("Axioms:\na : False")
+            self.assertIsNone(read_report(path, 8))
 
     def test_schema_bundle_is_current(self):
         from itpeval.core import schema
@@ -277,7 +294,7 @@ class LeanTrustTests(unittest.TestCase):
             self.assertIs(evidence.task_success, False, evidence.to_dict())
             self.assertIn("Unauthorized Metamath axioms: duplicate", evidence.stderr)
 
-    def test_rocq_assumptions_with_unrelated_closed_declaration(self):
+    def test_rocq_assumptions_are_scoped_to_the_reviewed_target(self):
         from itpeval.backends.projects import CompletionManifest, build_task
         from itpeval.environments import prepare_project
         from itpeval.verification.service import verify
@@ -286,8 +303,9 @@ class LeanTrustTests(unittest.TestCase):
             project.mkdir()
             target = "Theorem requested : True. Proof. exact I. Qed."
             (project / "Goal.v").write_text(
-                "Axiom extra : True.\nLemma unrelated : True. Proof. exact I. Qed.\n"
-                "Print Assumptions unrelated.\n" + target + "\n")
+                "Axiom extra : True.\nModule Inner.\nLemma unrelated : True. Proof. exact I. Qed.\n"
+                "Print Assumptions unrelated.\n" + target + "\n"
+                "Check (requested : True).\nAxiom other : True.\nPrint Assumptions other.\nEnd Inner.\n")
             for allowed in [(), ("extra",)]:
                 manifest = CompletionManifest("Goal.v", ("Goal.v",), target, "requested", "True", "exact I.",
                                               ("exact I.", "exact extra."), allowed_assumptions=allowed)

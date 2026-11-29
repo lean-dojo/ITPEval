@@ -64,14 +64,22 @@ def reviewed(task: TaskSpec, prepared) -> bool:
 
 def reviewed_document_template(task: TaskSpec, prepared) -> bytes | None:
     """Return the original entry's fixed bytes for a task with a trusted target witness."""
+    template, _ = reviewed_observation(task, prepared)
+    return template
+
+
+def reviewed_observation(task: TaskSpec, prepared) -> tuple[bytes | None, int | None]:
+    """Return the fixed source and the byte after its trusted observer, with the proof slot empty."""
     if task.manifest_path:
         from itpeval.backends.projects import _build_with_document_template
-        reference, template = _build_with_document_template(prepared, task.manifest_path)
+        reference, template, observer_end = _build_with_document_template(prepared, task.manifest_path)
     else:
         reference = curated_task(task.prover, task.environment_id)
         template = next(item.data for item in reference.artifact.files if item.path == reference.artifact.entrypoint)
+        # The packaged Rocq fixture prints its exported target at file scope.
+        observer_end = len(template) if task.prover == "rocq" else None
     # Resource budgets affect task identity but do not change the proposition.
-    return template if task == replace(reference, budgets=task.budgets) else None
+    return (template, observer_end) if task == replace(reference, budgets=task.budgets) else (None, None)
 
 def validate_inputs(task: TaskSpec, artifact: Artifact) -> None:
     """Keep native build outputs out of the mutable part of an attempt."""

@@ -40,7 +40,31 @@ Binders, imports, local variables and namespaces all remain fixed. For Lean or R
 
 Where the backend supports it, `proof_atoms` allows bounded sequences of reviewed commands or labels. Lean supports `<;>`, Rocq accepts semicolon-separated tactics followed by a period, and HOL tactics use `THEN`. Metamath accepts premise labels, Mizar accepts reviewed statements one per line and PVS accepts `then` with reviewed commands. Native checkers execute with the permissions of the invoking account, so the manifest, allowed edits, source and libraries are trusted inputs.
 
-`allowed_assumptions` records the task's reviewed logical context. Lean and Rocq also inspect the compiler's target assumption report. The HOL constructors require an empty theorem-hypothesis list. ACL2 checks the theorem event in the resulting world. Metamath verifies the proof and disjoint-variable conditions, queries the transitive native axiom list with `show trace_back /axioms`, and rejects every unlisted axiom. PVS requires complete status for the named target and every declared `obligations` entry, as well as matching attempted, succeeded and total counts in its native summary. Use generated TCC names in that list when they must be present. The other profiles check a single named target and reject secondary obligations during task construction. Agda checks the resulting definition and its type. Mizar checks the generated theorem in its accommodated article. Isabelle checks the lemma as part of the selected session.
+After preparing a project, use the same command for a proof completion on any of the ten provers. The lock selects the prover, and the manifest names the target, proof slot and allowed assumptions.
+
+```bash
+itpeval verify-task --lock "$LOCK" --candidate-file proof.txt --summary
+```
+
+Exit code 0 means the candidate passed the task, 1 means it failed, and 2 means ITPEval could not establish a verdict. Omit `--summary` for the JSON evidence, including the native output and diagnostics. The checks depend on the prover.
+
+| Prover | What the strict proof-completion profile checks |
+| --- | --- |
+| Lean 4 | Checks the target against the manifest type and reads `#print axioms`. Rejects `sorryAx` and dependencies outside `allowed_assumptions`. |
+| Rocq | Checks the target type and collects `Print Assumptions` for that target in its own receipt. Rejects unlisted assumptions. Other declarations printed by the project have no bearing on that receipt. |
+| Metamath | Verifies the proof and disjoint-variable conditions. Compares the transitive axiom labels from `show trace_back /axioms` with `allowed_assumptions`. |
+| Isabelle | Checks the named theorem in its session and inspects its derivation for skipped proofs. |
+| HOL4 and HOL Light | Checks the named theorem's conclusion and requires an empty list of local hypotheses. Global axiom dependencies are a separate property. |
+| Agda | Checks a witness referring to the named definition in safe mode, including its imports. |
+| ACL2 | Requires native admission of the named theorem event in the resulting ACL2 world. |
+| Mizar | Verifies the target in the accommodated article against the selected environment. |
+| PVS | Replays ProofLite with oracles disabled. Requires the named target, declared obligations and complete native totals. Include generated TCC names in `obligations` when the task specifically requires them. |
+
+Only Lean, Rocq and Metamath in this table enforce a target-level allowlist of transitive assumptions. The other profiles record the reviewed context and apply their own checks. PVS supports multiple named obligations. The other built-in profiles require a single named target.
+
+For a separately authored Lean challenge and solution, stable Lean 4.36 provides `lake comparator` in a project with a trusted `comparator.json`. It compares the target statements, checks permitted axioms and replays the proof. `lake comparator --paranoid` also runs the bundled external checkers. These are separate Lake commands. [Lean 4.36 comparator reference](https://github.com/leanprover/lean4/blob/v4.36.0/src/lake/Lake/CLI/Help.lean#L416-L514)
+
+In a 4.36.0 CPU-node test, Comparator accepted a valid theorem and rejected both a changed proposition and a proof relying on an extra axiom. The cluster's original Bubblewrap lacked `--clearenv`. We used Bubblewrap 0.11.2 and a standard filesystem layout with a real `/home` directory to exercise Lake's sandbox. With the standard three permitted axioms (`propext`, `Quot.sound`, `Classical.choice`), paranoid replay passed. With an empty allowlist, ordinary Comparator accepted the same axiom-free theorem, while paranoid replay failed because the bundled Nanoda checker reported a missing `propext` declaration. Record the exact policy and checker diagnostic alongside the verdict.
 
 ```python
 # Load the fixed target and evaluate only the proposed edit.

@@ -155,14 +155,15 @@ def _locate(m, source, prover):
 
 def build_task(prepared, manifest_path: str = "completion.json") -> TaskSpec:
     """Load a manifest from the prepared project and bind its fixed bytes to a task."""
-    task, _ = _build_with_document_template(prepared, manifest_path)
+    task, _, _ = _build_with_document_template(prepared, manifest_path)
     return task
 
 
-def _build_with_document_template(prepared, manifest_path: str) -> tuple[TaskSpec, bytes]:
+def _build_with_document_template(prepared, manifest_path: str) -> tuple[TaskSpec, bytes, int | None]:
     if getattr(prepared, "adapter", None) is not None:
         from itpeval.backends.external import build_detached_task
-        return build_detached_task(prepared, manifest_path)
+        task, template = build_detached_task(prepared, manifest_path)
+        return task, template, None
     m = CompletionManifest.from_dict(json.loads(
         project_file(prepared.project, manifest_path).read_text(encoding="utf-8")))
     files = {name: project_file(prepared.project, name).read_bytes() for name in m.files}
@@ -176,6 +177,7 @@ def _build_with_document_template(prepared, manifest_path: str) -> tuple[TaskSpe
     document_template = source[:start] + source[start + size:]
     probe, receipt = _observer(prover, m)
     transforms = [f"removed reference proof bytes [{start},{start + size}) of {m.entrypoint}"]
+    observer_end = None
     if probe:
         anchor = (m.observer_anchor or m.anchor).encode()
         if not anchor or source.count(anchor) != 1:
@@ -183,7 +185,9 @@ def _build_with_document_template(prepared, manifest_path: str) -> tuple[TaskSpe
         at = source.index(anchor) + len(anchor)
         if at < start + size:
             raise ValueError("target observer must follow the proof slot")
-        source = source[:at] + b"\n" + probe.encode() + b"\n" + source[at:]
+        observation = b"\n" + probe.encode() + b"\n"
+        source = source[:at] + observation + source[at:]
+        observer_end = at + len(observation) - size
         transforms.append(f"inserted native target observer after source byte {at}")
     files[m.entrypoint] = source[:start] + source[start + size:]
     artifact = Artifact.from_files(m.entrypoint, files, tuple(transforms))
@@ -193,4 +197,4 @@ def _build_with_document_template(prepared, manifest_path: str) -> tuple[TaskSpe
                     obligations=tuple(dict.fromkeys((m.target, *m.obligations))),
                     manifest_path=manifest_path, proof_atoms=m.proof_atoms, native_receipt=receipt,
                     budgets=m.budgets, dependency_sources=m.dependency_sources)
-    return task, document_template
+    return task, document_template, observer_end

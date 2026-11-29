@@ -11,6 +11,7 @@ from threading import Event
 from time import monotonic
 from typing import TYPE_CHECKING
 
+from itpeval.backends.rocq import assumptions as rocq_assumptions
 from itpeval.backends.registry import ROOT, get_backend
 from itpeval.core.records import digest
 from itpeval.core.types import Artifact, TaskSpec, VerificationEvidence
@@ -18,7 +19,7 @@ from itpeval.runtime.checker import execute_checker
 from itpeval.runtime.process import run_process
 from itpeval.runtime.workspace import attempt_workspace
 
-from .policies import assemble, candidate_from_bytes, reviewed_document_template, validate_inputs
+from .policies import assemble, candidate_from_bytes, reviewed_observation, validate_inputs
 
 if TYPE_CHECKING:
     from itpeval.environments import PreparedProject
@@ -46,26 +47,13 @@ _OPEN_PROOF = re.compile(
     r"the following \$p statement\(s\) were not proved", re.I | re.M)
 
 
-def _reported_assumptions(task, stdout):
-    if task.prover == "lean4":
-        name = re.escape(task.targets[0])
-        matches = re.findall(r"^'" + name
-                             + r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",
-                             stdout, re.M)
-        if matches:
-            return {atom for axiom_list in matches for atom in axiom_list.split(", ") if atom}
-    elif re.search(r"^Axioms:\s*$", stdout, re.M):
-        # A file may print assumptions for more than one declaration. Check every
-        # reported dependency so an unrelated closed theorem cannot mask an axiom.
-        names = set()
-        for section in re.split(r"^Axioms:\s*$", stdout, flags=re.M)[1:]:
-            found = re.findall(r"^([\w.']+)(?: :|$)", section, re.M)
-            if not found:
-                return None
-            names.update(found)
-        return names
-    elif re.search(r"^Closed under the global context\s*$", stdout, re.M):
-        return set()
+def _reported_lean_assumptions(task, stdout):
+    name = re.escape(task.targets[0])
+    matches = re.findall(r"^'" + name
+                         + r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",
+                         stdout, re.M)
+    if matches:
+        return {atom for axiom_list in matches for atom in axiom_list.split(", ") if atom}
     return None
 
 
@@ -167,7 +155,7 @@ def _verify(task, candidate, submitted, prepared, cancel, retain_dir, metamath_b
     original_template = None
     if proof:
         try:
-            original_template = reviewed_document_template(task, prepared)
+            original_template, observer_end = reviewed_observation(task, prepared)
             if original_template is None:
                 return result("unsupported_operation", message="no reviewed target witness for this proof task")
         except (OSError, ValueError, TypeError, KeyError) as exc:
@@ -205,6 +193,11 @@ def _verify(task, candidate, submitted, prepared, cancel, retain_dir, metamath_b
             workspace = str(attempt) if retain_dir is not None else None
             source = attempt / "source"
             artifact.materialize(source)
+            rocq_proof = proof and task.prover == "rocq" and adapter is None
+            if rocq_proof:
+                report = attempt / "tmp/rocq-assumptions.out"
+                rocq_assumptions.capture(source / artifact.entrypoint, observer_end + len(candidate.encode()),
+                                         task.targets[0], report)
             if adapter is not None:
                 from .external import run_detached_checker
 
@@ -278,6 +271,8 @@ def _verify(task, candidate, submitted, prepared, cancel, retain_dir, metamath_b
                 ROOT / "provers" / task.prover / "check.sh", source, env, timeout_s=task.budgets.timeout_s, cancel=cancel,
                 max_log_bytes=task.budgets.max_log_bytes, memory_bytes=task.budgets.memory_bytes,
                 cpu_seconds=task.budgets.cpu_seconds)
+            if rocq_proof and process.outcome == "exited" and process.returncode == 0:
+                assumptions = rocq_assumptions.read_report(report, task.budgets.max_log_bytes)
             if proof and task.prover == "metamath" and process.outcome == "exited" and not process.returncode:
                 target = task.targets[0]
                 remaining = max(.001, task.budgets.timeout_s - (monotonic() - started))
@@ -334,7 +329,8 @@ def _verify(task, candidate, submitted, prepared, cancel, retain_dir, metamath_b
                 return result("backend_error", "insufficient_evidence", process=process,
                               message="\nMissing PVS target or TCC completion summary")
         if task.prover in ("lean4", "rocq"):
-            assumptions = _reported_assumptions(task, process.stdout)
+            if task.prover == "lean4":
+                assumptions = _reported_lean_assumptions(task, process.stdout)
             if assumptions is None:
                 return result("backend_error", "insufficient_evidence", process=process,
                               message="\nMissing native assumptions report")
