@@ -188,9 +188,16 @@ def on_files(files, config):
             rel = path.relative_to(ROOT)
             if not path.exists():
                 raise FileNotFoundError(f"{doc.src_uri} links to missing {rel}")
-            if rel.parts[0] in {"data", "corpus-extension", "eval"}:
+            # The published corpus predates benchmarks/paper. Its pinned Git tree uses the original paths.
+            paper = Path("benchmarks/paper")
+            archive_path = rel.relative_to(paper) if rel.is_relative_to(paper) else rel
+            if archive_path.parts and (archive_path.parts[0] in {"data", "corpus-extension"}
+                                       or archive_path.parts[:2] in {("eval", "data"), ("eval", "subsets")}):
                 kind = "tree" if path.is_dir() else "blob"
-                target = f"{config.repo_url}/{kind}/{frozen}/{quote(rel.as_posix())}"
+                target = f"{config.repo_url}/{kind}/{frozen}/{quote(archive_path.as_posix())}"
+            elif rel.is_relative_to(paper) and path.suffix != ".jpg":
+                kind = "tree" if path.is_dir() else "blob"
+                target = f"{config.repo_url}/{kind}/release/{quote(rel.as_posix())}"
             else:
                 if path not in assets:
                     uri, raw = source_asset(path)

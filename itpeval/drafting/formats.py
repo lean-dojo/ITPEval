@@ -1,22 +1,4 @@
-from __future__ import annotations
-import os
-from pathlib import Path
-
-from eval.datasets import data_root
-from itpeval.languages import PROVERS as PROVERS
-
-REPO_ROOT = Path(__file__).resolve().parents[2]
-EVAL_DIR = REPO_ROOT / "eval"
-
-DATA_DIR = data_root()
-STMTS_JSON = DATA_DIR / "stmts.json"
-PROOFS_JSON = DATA_DIR / "proofs.json"
-_state_home = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
-_default_results = EVAL_DIR / "results" if (EVAL_DIR / "data/proofs.json").exists() else _state_home / "itpeval/results"
-RESULTS_DIR = Path(os.environ.get("ITPEVAL_RESULTS_DIR", _default_results)).expanduser()
-GENERATED_DIR     = RESULTS_DIR / "generated"
-VERIFIED_DIR      = RESULTS_DIR / "verified"
-BATCH_JOBS_DIR = RESULTS_DIR / "batch_jobs"
+"""Native statement formats, prompt instructions, and checker budgets."""
 
 PROVER_DISPLAY = {
     "lean4":     "Lean 4",
@@ -95,13 +77,3 @@ STATEMENT_TARGET_INSTRUCTIONS = {
         "THEOREM, AXIOM, or POSTULATE."
     ),
 }
-
-EXTENDED_STMTS_MANIFEST = DATA_DIR / "extended" / "manifest.json"
-
-MODELS: list[dict] = [
-    {"id": "gpt-5.5",                  "provider": "openai",      "label": "gpt-5.5"},
-    {"id": "claude-sonnet-4-6",        "provider": "anthropic",   "label": "claude-sonnet-4-6"},
-    {"id": "gemini-3.1-pro-preview",   "provider": "gemini",      "label": "gemini-3.1-pro-preview"},
-    {"id": "deepseek/deepseek-v4-pro", "provider": "openrouter",  "label": "deepseek-v4-pro"},
-    {"id": "qwen/qwen3-235b-a22b",     "provider": "openrouter",  "label": "qwen3-235b-a22b"},
-]

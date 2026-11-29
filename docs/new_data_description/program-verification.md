@@ -25,7 +25,7 @@ These counts cover the original 600. The local metadata lacks a complete mapping
 
 ### Exact local source-project breakdown
 
-Local counts match the pinned manifest against the available files. The paper’s Table 3 combines `klibc_stdio` and `klibc_string`. [600-item manifest](../../data/ntp4vc/data/test_set.lean.txt.lst)
+Local counts match the pinned manifest against the available files. The paper’s Table 3 combines `klibc_stdio` and `klibc_string`. [600-item manifest](../../benchmarks/paper/data/ntp4vc/data/test_set.lean.txt.lst)
 
 | Source project / local path group | Imported VCs | Ten-prover VCs | What it contributes |
 |---|---:|---:|---|
@@ -72,7 +72,7 @@ Examples include `pearl/binomial_heap_BinomialHeap_mergeqtvc`,
 `pearl/imp/imp_SymbolicInterpreter_symbolic_interp_whileqtvc`, and
 `pearl/verifythis_2024_challenge1_Top_smart_array_copy_0qtvc`. Each retains its program definitions and assumptions.
 
-The index pins revision `3ff8817c0fb04a5ef472a62a0fa5cd7a7934afe3`. Canonical keys drop the `_vcg/<language>/` layer. Rocq or Isabelle may use `X_` where Lean uses `_`. Original `.mlw` files and reviewed corrections govern the extension, with exports as secondary references. [Source index](../../data/ntp4vc/data/index.json) · [Why3 path mapping](https://github.com/xqyww123/NTP4VC#the-benchmark)
+The index pins revision `3ff8817c0fb04a5ef472a62a0fa5cd7a7934afe3`. Canonical keys drop the `_vcg/<language>/` layer. Rocq or Isabelle may use `X_` where Lean uses `_`. Original `.mlw` files and reviewed corrections govern the extension, with exports as secondary references. [Source index](../../benchmarks/paper/data/ntp4vc/data/index.json) · [Why3 path mapping](https://github.com/xqyww123/NTP4VC#the-benchmark)
 
 The release materializes the three original prover representations as statement files for the pinned selection.
 
@@ -84,7 +84,7 @@ VERINA asks models to write Lean programs, specifications and proofs separately 
 
 ### Exact origin and difficulty-group breakdown
 
-All 189 tasks appear in the ten-prover statement export. [Task index](../../data/verina/data/index.json)
+All 189 tasks appear in the ten-prover statement export. [Task index](../../benchmarks/paper/data/verina/data/index.json)
 
 | Paper subset | Upstream source | Exact local task IDs | Tasks | What these data are |
 |---|---|---|---:|---|
@@ -110,11 +110,11 @@ These measurements cover program and specification sections only.
 Each translation item includes helpers, precondition, executable program, postcondition and correctness statement. The goal is to preserve computation and contract. The 189 imported tasks count statements, and VERINA’s code-generation and specification-generation experiments remain separate.
 
 **Pinned import.** The source revision is
-`66b3ce5014edafb20cb26b87c681e7f31847249f`. The [local import notes](../../data/verina/README.md)
+`66b3ce5014edafb20cb26b87c681e7f31847249f`. The [local import notes](../../benchmarks/paper/data/verina/README.md)
 document proof-body removal and six compatibility-normalized statements:
 constructor renames in basic 22 and advanced 28/55/74; omission of unused,
 proof-only Float axioms in basic 25/63. The original Lean files are retained.
 
 **Files:** `data/verina/data/stmts/<prover>/<task-id>.<ext>`;
-[descriptions](../../data/verina/data/descriptions) and
-[metadata](../../data/verina/data/metadata) retain the informal tasks and signatures.
+[descriptions](../../benchmarks/paper/data/verina/data/descriptions) and
+[metadata](../../benchmarks/paper/data/verina/data/metadata) retain the informal tasks and signatures.

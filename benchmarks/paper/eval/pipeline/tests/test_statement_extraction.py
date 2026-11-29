@@ -31,13 +31,6 @@ class StatementExtractionTests(unittest.TestCase):
             "theorem example : True := by sorry\n",
         )
 
-    def test_accepts_common_target_alias(self) -> None:
-        response = "```coq\nTheorem example : True. Admitted.\n```\n"
-        self.assertEqual(
-            extract_statement_response("rocq", response),
-            "Theorem example : True. Admitted.\n",
-        )
-
     def test_accepts_every_configured_fence_alias(self) -> None:
         for prover, aliases in STATEMENT_FENCE_ALIASES.items():
             for alias in aliases:

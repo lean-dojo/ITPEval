@@ -10,7 +10,7 @@ def _load_keys() -> None:
     try:
         from dotenv import load_dotenv
         from pathlib import Path
-        load_dotenv(Path(__file__).parent.parent / ".env")
+        load_dotenv(Path(__file__).resolve().parents[2] / "eval" / ".env")
     except ImportError:
         pass
 

@@ -3,7 +3,7 @@
 The primary statement corpus has 2,634 dataset-scoped items represented in all
 ten provers, across Babel-formal, Hundred Theorems, miniF2F, PutnamBench, nTP4VC,
 Logipedia, Thousand Theorems, and VERINA. See
-[the exact coverage description](../docs/new_data_description.md).
+[the exact coverage description](../../../docs/new_data_description.md).
 
 ## Source layout
 

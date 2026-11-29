@@ -3,8 +3,8 @@ import shlex
 import sys
 from pathlib import Path
 
-from eval.pipeline.config import PROVER_DISPLAY
-from eval.pipeline.models import drafting_model
+from itpeval.drafting.formats import PROVER_DISPLAY
+from itpeval.drafting.models import drafting_model
 from itpeval.languages import EXTENSION, PROVERS
 from itpeval.statements import statement_error, write_draft
 

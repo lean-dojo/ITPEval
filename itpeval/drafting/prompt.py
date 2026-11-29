@@ -1,5 +1,5 @@
 from __future__ import annotations
-from eval.pipeline.config import PROVER_DISPLAY, STATEMENT_TARGET_INSTRUCTIONS
+from itpeval.drafting.formats import PROVER_DISPLAY, STATEMENT_TARGET_INSTRUCTIONS
 
 
 def build_prompt(

@@ -3,27 +3,10 @@ from __future__ import annotations
 import json
 import os
 from datetime import datetime, timezone
-from pathlib import Path
+
+from itpeval.drafting.transport import _ensure_loaded
 
 _GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
-
-
-def _load_env() -> None:
-    try:
-        from dotenv import load_dotenv
-        load_dotenv(Path(__file__).parent.parent / ".env")
-    except ImportError:
-        pass
-
-
-_loaded = False
-
-
-def _ensure_loaded() -> None:
-    global _loaded
-    if not _loaded:
-        _load_env()
-        _loaded = True
 
 
 def openai_submit(

@@ -6,7 +6,7 @@ Check which datasets include proofs, how statement alignment was reviewed, and h
 
 ## Proof data availability
 
-The proof export uses evaluation `theorem_id` 1–74, with one record per item in **Lean 4, Rocq, Isabelle/HOL and HOL Light**. Membership comes only from the export. [Proof records](../../eval/data/proofs.json)
+The proof export uses evaluation `theorem_id` 1–74, with one record per item in **Lean 4, Rocq, Isabelle/HOL and HOL Light**. Membership comes only from the export. [Proof records](../../benchmarks/paper/eval/data/proofs.json)
 
 | Source | Aligned proof items | Proof records | Overlap with ten-prover statement items |
 |---|---:|---:|---:|
@@ -22,7 +22,7 @@ The export includes all 16 Babel topics, including `supinf`, and the 58 catalogu
 
 ### What the ten-prover extension changes
 
-The extension imports formal representations, fills missing statements and records reviewed resolutions where sources disagree. [Extension specification](../../corpus-extension/statement_translation_prompt.md)
+The extension imports formal representations, fills missing statements and records reviewed resolutions where sources disagree. [Extension specification](../../benchmarks/paper/corpus-extension/statement_translation_prompt.md)
 
 | Source | Authority for the extended statement |
 |---|---|
@@ -35,7 +35,7 @@ The extension imports formal representations, fills missing statements and recor
 | Thousand Theorems | Indexed prover declarations and pinned source files, not just theorem titles |
 | VERINA | Official Lean program, helpers, contract and correctness proposition |
 
-The reviewed Why3 changes include arithmetic and string-model axioms and a missing distinct-index premise. [Semantic resolutions](../../corpus-extension/semantic_canonical_resolutions.json) · [Why3 corrections](../../data/ntp4vc/data/corrected_why3_sources/README.md)
+The reviewed Why3 changes include arithmetic and string-model axioms and a missing distinct-index premise. [Semantic resolutions](../../benchmarks/paper/corpus-extension/semantic_canonical_resolutions.json) · [Why3 corrections](../../benchmarks/paper/data/ntp4vc/data/corrected_why3_sources/README.md)
 
 Statement records can carry definitions, assumptions, imports and a proof placeholder. The inventory checks membership and metadata. Native checks assess typechecking or proof completion, and equivalence checks compare statements’ meaning. [Evaluation checks](../guides/formalization-and-translation.md)
 
@@ -79,7 +79,7 @@ Long Hundred Theorems and nTP4VC files often carry library definitions or standa
 
 ## Reproducing the local counts
 
-Run the accompanying standard-library-only [audit script](../audit_extended_dataset.py)
+Run the accompanying standard-library-only [audit script](../../benchmarks/paper/audit_extended_dataset.py)
 from the repository root:
 
 ```bash

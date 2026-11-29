@@ -91,7 +91,7 @@ class FormalizeTests(unittest.TestCase):
             ok = ProcessResult(0, "exited", "", "", 0, False)
             with patch.dict(sys.modules, {"anthropic": sdk}), \
                     patch.dict(os.environ, {"ANTHROPIC_API_KEY": "local-test-key", "ITPEVAL_MODEL": ""}), \
-                    patch("eval.pipeline.translate._ensure_loaded"), \
+                    patch("itpeval.drafting.transport._ensure_loaded"), \
                     patch("itpeval.statements.execute_checker", return_value=ok) as native:
                 self.assertEqual(main(args), 0)
             self.assertNotIn("ANTHROPIC_API_KEY", native.call_args.args[2])

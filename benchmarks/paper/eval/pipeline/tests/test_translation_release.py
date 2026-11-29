@@ -19,7 +19,7 @@ from eval.pipeline.translation.run import _run_single
 
 class TranslationReleaseTests(unittest.TestCase):
     def test_hosted_chat_requests_keep_provider_specific_options(self):
-        from eval.pipeline.translate import translate
+        from itpeval.drafting.transport import translate
 
         for provider in ("groq", "openai", "openrouter"):
             with self.subTest(provider=provider):
@@ -34,7 +34,7 @@ class TranslationReleaseTests(unittest.TestCase):
 
                 with patch.dict(sys.modules, {"openai": SimpleNamespace(OpenAI=client)}), \
                         patch.dict(os.environ, {provider.upper() + "_API_KEY": "provider-test"}), \
-                        patch("eval.pipeline.translate._ensure_loaded"):
+                        patch("itpeval.drafting.transport._ensure_loaded"):
                     result = translate(system_prompt="system", user_prompt="source", max_tokens=20,
                                        model_cfg={"provider": provider, "id": "model"}, temperature=0.2)
                 self.assertEqual(result, "generated")

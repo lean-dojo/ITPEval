@@ -7,10 +7,10 @@ import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
-from eval.pipeline.config import PROVER_DISPLAY, PROVER_TIMEOUTS, STATEMENT_TARGET_INSTRUCTIONS
-from eval.pipeline.translate import translate
-from eval.pipeline.translation.prompt import build_prompt
-from eval.pipeline.translation.scaffold import extract_statement_response
+from itpeval.drafting.formats import PROVER_DISPLAY, PROVER_TIMEOUTS, STATEMENT_TARGET_INSTRUCTIONS
+from itpeval.drafting.transport import translate
+from itpeval.drafting.prompt import build_prompt
+from itpeval.drafting.response import extract_statement_response
 from itpeval.adapter_paths import adapter_root
 from itpeval.environments.toolchains import LAUNCHERS
 from itpeval.runtime.checker import execute_checker

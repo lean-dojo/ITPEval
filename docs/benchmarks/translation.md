@@ -1,6 +1,6 @@
 # Translation benchmark
 
-![ITPEval overview](../../images/overview.jpg)
+![ITPEval overview](../../benchmarks/paper/images/overview.jpg)
 
 A translation task asks a model to write a statement or proof from one prover in another prover’s language. ITPEval runs the destination prover on the result. [Run a translation task](../guides/formalization-and-translation.md)
 
@@ -88,7 +88,7 @@ python3 -m eval.pipeline.translation.batch_run submit \
   --models gpt-5.5 --dry-run
 ```
 
-See [eval/README.md](../../eval/README.md) for collection, checkpointing, and filters.
+See [eval/README.md](../../benchmarks/paper/eval/README.md) for collection, checkpointing, and filters.
 For verified **Lean 4** statement translations, the BEq runner can look up a reference in either the published corpus or the extended statement shards and try to prove both implications. [Semantic equivalence in Lean](../guides/formalization-and-translation.md#semantic-equivalence-in-lean)
 
 For synchronous runs against a local chat server, add `--base-url http://127.0.0.1:8000/v1 --model MODEL_ID`. Use the ID served by that endpoint and set `--max-tokens` for its context window. The run manifest records the endpoint and model ID. [Translate a file or start a library port](../guides/formalization-and-translation.md#translate-your-own-theorem)
@@ -127,4 +127,4 @@ The build check compares exports with source bytes. The audit counts item IDs an
 - `docs/`: detailed dataset scope and a standalone inventory audit.
 
 The root [LICENSE](../../LICENSE) covers original repository material. Third-party
-source notices are indexed in [data/third_party_licenses/README.md](../../data/third_party_licenses/README.md).
+source notices are indexed in [data/third_party_licenses/README.md](../../benchmarks/paper/data/third_party_licenses/README.md).

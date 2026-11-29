@@ -261,7 +261,7 @@ def _succeeded(prover: str, result, required: str | None) -> bool:
     if prover == "metamath":
         ok = ok and "?Error" not in result.stdout
     if prover == "acl2":
-        ok = ok and re.search(r"ACL2 Error|\*\*\*\* FAILED \*\*\*\*", result.stdout) is None
+        ok = ok and re.search(r"ACL2 Error|\*\*\*\* FAILED \*\*\*\*|ABORTING from raw Lisp", result.stdout) is None
     return ok
 
 

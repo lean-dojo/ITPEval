@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from eval.pipeline.models import drafting_model
+from itpeval.drafting.models import drafting_model
 from itpeval.adapter_paths import default_prefix
 from itpeval.languages import EXTENSION, PROVERS, SOURCE_SUFFIXES
 from itpeval.statements import statement_error, write_draft

@@ -11,8 +11,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-from eval.pipeline.config import PROVER_DISPLAY
-from eval.pipeline.models import drafting_model
+from itpeval.drafting.formats import PROVER_DISPLAY
+from itpeval.drafting.models import drafting_model
 from itpeval.cli.main import main
 from itpeval.languages import EXTENSION, PROVERS
 from itpeval.port.all_targets import port_all

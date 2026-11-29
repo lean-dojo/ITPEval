@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import subprocess
-import sys
 import time
 import json
 import hashlib
@@ -24,12 +23,7 @@ from eval.pipeline.translation.scaffold import (
     validate_ungrounded_proof_output,
 )
 
-try:
-    from itpeval.itp import run_itp, RunResult
-except ModuleNotFoundError:
-    repo_root = Path(__file__).resolve().parents[2]
-    sys.path.insert(0, str(repo_root))
-    from itpeval.itp import run_itp, RunResult
+from itpeval.itp import run_itp, RunResult
 
 
 @dataclass

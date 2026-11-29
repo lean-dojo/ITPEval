@@ -8,9 +8,7 @@ ITPEval gives ten theorem provers a common Python interface. Check a file, extra
 
 In Codex or Claude Code, ask “Write ‘every object is equal to itself’ as a Metamath assertion in `statement.mm` and check it with ITPEval.” Your agent writes the file and runs the installed native checker.
 
-```bash
-itpeval formalize metamath --check statement.mm
-```
+Once the agent has written the file, you can rerun `itpeval formalize metamath --check statement.mm` yourself.
 
 ITPEval can also draft the file using a local model server or a hosted provider. For a local model, set `ITPEVAL_BASE_URL` and `ITPEVAL_MODEL`, then run `itpeval formalize metamath --text "Every object is equal to itself."` The same workflow supports all ten provers. [Install and check a statement](docs/guides/formalization-and-translation.md#formalize-your-own-text)
 
@@ -86,7 +84,7 @@ Each target has its own source files, progress ledger, native checks and final r
 
 ## Import the translation benchmark
 
-The benchmark has **2,634 aligned statement items across ten provers** and **74 proof items across four**. A release checkout can import the corpus with its original IDs and provenance. [Benchmark and paper](docs/benchmarks/translation.md) · [Dataset inventory](docs/new_data_description.md)
+The benchmark has **2,634 aligned statement items across ten provers** and **74 proof items across four**. The paper’s experiments, source data, and reproduction commands live under [benchmarks/paper](benchmarks/paper/README.md). A release checkout can import the corpus with its original IDs and provenance. [Benchmark and paper](docs/benchmarks/translation.md) · [Dataset inventory](docs/new_data_description.md)
 
 ```bash
 # Import the released data into a fresh directory.
@@ -104,4 +102,4 @@ python -m eval.pipeline.translation.run --sources babel-formal --ids 1 \
 
 [Python API](docs/reference/python.md) · [Agent skills](docs/agents/index.md) · [Backend capabilities](docs/reference/capabilities.md) · [Documentation preview](website/README.md)
 
-The MIT license covers the original repository material. The dataset notices identify upstream licenses. [Repository license](LICENSE) · [Third-party notices](data/third_party_licenses/README.md)
+The MIT license covers the original repository material. The dataset notices identify upstream licenses. [Repository license](LICENSE) · [Third-party notices](benchmarks/paper/data/third_party_licenses/README.md)
