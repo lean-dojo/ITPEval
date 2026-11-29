@@ -2,6 +2,10 @@
 
 Run `itpeval --help` for the command list and `itpeval COMMAND --help` for that command’s options. To use a specific toolchain directory, place `--prefix PATH` before the command.
 
+## Formalize a statement
+
+`itpeval formalize PROVER claim.txt` reads one English statement, generates a native source file beside it and checks the draft. Use `--text "English claim"` in place of the input file to write `statement` with the target extension in the current directory. Choose an output file with `--output PATH` and a provider model with `--model LABEL`. Use `itpeval formalize PROVER --check FILE` to check an edited statement with the installed toolchain. This uses the same syntax for all ten bundled provers. [Installation and example](../guides/formalization-and-translation.md#formalize-your-own-text)
+
 ## Check your own file with `eval`
 
 Use `--file` for a complete source file in the selected prover’s language. This form stages the input using the adapter’s usual file layout. For a self-contained fragment, `--code` accepts source text and `--mode snippet` selects the adapter’s snippet wrapper where available.

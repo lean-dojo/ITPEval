@@ -30,13 +30,14 @@ def translate(
     user_prompt: str,
     model_cfg: dict,
     max_tokens: int = 16000,
-    temperature: float = 0.0,
+    temperature: float | None = 0.0,
 ) -> str:
     """Call the appropriate LLM API and return the generated proof string."""
     _ensure_loaded()
 
     provider = model_cfg["provider"]
     model_id = model_cfg["id"]
+    sampling = {} if temperature is None else {"temperature": temperature}
 
     # Provider branches normalize each SDK response to a single text string
     if provider == "anthropic":
@@ -46,7 +47,7 @@ def translate(
         message = client.messages.create(
             model=model_id,
             max_tokens=max_tokens,
-            temperature=temperature,
+            **sampling,
             system=system_prompt,
             messages=[{"role": "user", "content": user_prompt}],
         )
@@ -82,7 +83,7 @@ def translate(
         response = client.chat.completions.create(
             model=model_id,
             max_tokens=max_tokens,
-            temperature=temperature,
+            **sampling,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
@@ -104,7 +105,7 @@ def translate(
         response = client.chat.completions.create(
             model=model_id,
             max_tokens=max_tokens,
-            temperature=temperature,
+            **sampling,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
@@ -128,7 +129,7 @@ def translate(
             config=genai_types.GenerateContentConfig(
                 system_instruction=system_prompt,
                 max_output_tokens=max_tokens,
-                temperature=temperature,
+                **sampling,
             ),
         )
         text = response.text

@@ -23,7 +23,7 @@ Bring a proof, a library, or a collection of attempts. ITPEval gives you a Pytho
 
 ## Formalize, explain, and translate
 
-- **Go between English and a formal statement.** Use your configured model for autoformalization or auto-informalization. The released round trips use Lean 4 alone or Lean 4, Rocq, Isabelle/HOL, and HOL Light together. [Formalization and round-trip evaluation](../guides/formalization-and-translation.md)
+- **Go between English and a formal statement.** Run `itpeval formalize PROVER claim.txt` on your English statement for any of the ten provers. The released round trips use Lean 4 alone or Lean 4, Rocq, Isabelle/HOL, and HOL Light together. [Formalization and round-trip evaluation](../guides/formalization-and-translation.md)
 - **Translate between provers.** The released benchmark covers statement translation across ten provers and proof translation across four. [Translation benchmark](../benchmarks/translation.md#dataset-scope)
 - **Compare Lean statements.** Try to prove both directions between a generated statement and a reference within a fixed budget. [Semantic equivalence in Lean](../guides/formalization-and-translation.md#semantic-equivalence-in-lean)
 

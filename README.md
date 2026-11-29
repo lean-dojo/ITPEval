@@ -4,6 +4,16 @@
 
 ITPEval gives ten theorem provers a common Python interface. Check a file, extract a library, or run an agent that proposes proof edits and learns from the native checker’s feedback. Replay attempts and export them for training. [Quickstart](docs/start/quickstart.md) · [Features](docs/start/features.md)
 
+## Start with an English claim
+
+With the evaluation extra, a model key and the target prover installed, you can start with one sentence.
+
+```bash
+itpeval formalize metamath --text "Every object is equal to itself."
+```
+
+Open `statement.mm` to review the generated assertion. Change `metamath` to `rocq` for a `.v` file or `pvs` for a `.pvs` theory. The same command supports all ten provers. It checks the draft with the native prover. Proving the claim is a separate step. [Install, generate and recheck a statement](docs/guides/formalization-and-translation.md#formalize-your-own-text)
+
 ## Run on a Slurm cluster
 
 From a project on shared storage, run `itpeval fleet lean-build --nodes=2 --ntasks-per-node=30 --cpus-per-task=1` inside a Slurm allocation. For Rocq, change `lean-build` to `rocq-build`. For PVS, use `pvs-build`. All ten provers take the same resource flags. This example allows up to 30 single-CPU tasks per node.

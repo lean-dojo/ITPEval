@@ -12,6 +12,7 @@ from itpeval.port.cli import add_port_commands
 
 from . import lib
 from .fleet import add_commands as add_fleet_commands
+from .formalize import add_commands as add_formalize_commands
 from .projects import add_commands
 from .toolchains import add_commands as add_toolchain_commands
 
@@ -219,6 +220,7 @@ def build_parser() -> argparse.ArgumentParser:
                              help="file inside --task-dir selected for the prover adapter")
     eval_parser.set_defaults(func=command_eval)
 
+    add_formalize_commands(subparsers)
     add_fleet_commands(subparsers)
     add_commands(subparsers)
     add_toolchain_commands(subparsers)
@@ -236,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
         return int(args.func(args))
     except (OSError, ValueError, NotImplementedError) as exc:
         if args.command in {"prepare", "prepare-project", "extract", "verify-task", "dataset", "practice",
-                            "training-data", "toolchains", "atp", "port", "fleet"}:
+                            "training-data", "toolchains", "atp", "port", "fleet", "formalize"}:
             parser.exit(2, f"itpeval {args.command}: {exc}\n")
         raise
 

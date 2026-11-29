@@ -1,6 +1,31 @@
 # Formalization and translation
 
-ITPEval saves the configured model's response. Check formal outputs with the target prover and its libraries.
+## Formalize your own text
+
+This example installs the Python package and the stable Metamath checker on x86-64 Linux in an activated Python environment. On Slurm, run the installer and checker on a CPU node. [Platform setup and toolchain prerequisites](../runtime/toolchains.md)
+
+```bash
+python -m pip install 'itpeval[evaluation] @ git+https://github.com/lean-dojo/ITPEval.git@release'
+itpeval toolchains install metamath
+```
+
+Set `ANTHROPIC_API_KEY` in your shell for the default model, `claude-sonnet-4-6`. You can also select a configured model with `--model` or `ITPEVAL_MODEL` and use its provider key. A new draft uses one model call.
+
+```bash
+itpeval formalize metamath --text "Every object is equal to itself."
+```
+
+Open `statement.mm` in the current directory. This native source file is where you edit the assertion. The command needs no `port.json` or dataset. Check it again after editing without calling a model.
+
+```bash
+itpeval formalize metamath --check statement.mm
+```
+
+For a longer claim, save the English in a UTF-8 file such as `claim.txt`. Then `itpeval formalize metamath claim.txt` writes `claim.mm` beside the input. For Rocq use `itpeval formalize rocq claim.txt` and open `claim.v`. For PVS use `itpeval formalize pvs claim.txt` and open `claim.pvs`. Install the corresponding toolchain once. The other targets are `lean4`, `isabelle`, `hol-light`, `acl2`, `agda`, `hol4` and `mizar`. Use `--output PATH` to choose a fresh file for another draft. You can also write the native statement yourself or ask your own agent to write it, then use `--check` directly.
+
+The checker reports whether it accepts the draft in statement mode. Compare the mathematical definitions, hypotheses and conclusion with the original text. In Metamath the generated claim uses `$a`, which introduces an assertion without a proof. Relative database includes resolve from the draft's directory. A theorem with a proof uses `$p` and needs proof verification. Other targets use their own statement forms, such as a Boolean definition in PVS. The standalone workflow uses the checker's available libraries. A failed native check leaves the draft available for repair. [Work with a library project](work-with-a-library.md) · [Check a fixed proof target](../reference/task-manifests.md)
+
+## Released evaluation workflows
 
 | Task | Input | Output | Released benchmark scope |
 |---|---|---|---|
