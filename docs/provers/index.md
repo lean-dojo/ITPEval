@@ -2,6 +2,8 @@
 
 Pick a prover you use, or one you’ve always wanted to try. The worked proof shows what a theorem looks like in its own language. If you’ve brought a project, the library examples show which dependencies to build and how to check your files. [Try a proof in VS Code](../start/proof-completion.md#choose-your-prover)
 
+<!-- prover-directory -->
+
 | Prover | Worked proof | Logical foundation | Library examples |
 |---|---|---|---|
 | [ACL2](acl2.md) | [Read the proof](acl2.md#read-a-proof) | [First-order logic with recursive functions](acl2.md#how-proof-checking-works) | [Community Books, Standard Library, Arithmetic-5](acl2.md#libraries) |
@@ -14,6 +16,8 @@ Pick a prover you use, or one you’ve always wanted to try. The worked proof sh
 | [Mizar](mizar.md) | [Read the proof](mizar.md#read-a-proof) | [Classical first-order logic and set theory](mizar.md#how-proof-checking-works) | [Mizar Mathematical Library, REAL_1, GROUP_1](mizar.md#libraries) |
 | [PVS](pvs.md) | [Read the proof](pvs.md#read-a-proof) | [Classical higher-order logic with dependent types](pvs.md#how-proof-checking-works) | [Prelude, PVS libraries, NASA PVS Library](pvs.md#libraries) |
 | [Rocq](rocq.md) | [Read the proof](rocq.md#read-a-proof) | [Calculus of Inductive Constructions](rocq.md#how-proof-checking-works) | [Corelib, Stdlib, Mathematical Components, Iris](rocq.md#libraries) |
+
+<!-- end-prover-directory -->
 
 ## Bring your own files
 

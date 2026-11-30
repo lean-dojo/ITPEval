@@ -237,6 +237,14 @@ def interaction_records(directory):
                 yield from records(warm.name, {"prover": "hol-light", **native}, ("warm_proof_session",))
 
 
+def update_table(path, marker, rows):
+    """Keep the guide's prose and replace the table between its Markdown comments."""
+    begin, end = f"<!-- {marker} -->", f"<!-- end-{marker} -->"
+    before, table = path.read_text(encoding="utf-8").split(begin)
+    _, after = table.split(end)
+    path.write_text(before + begin + "\n\n" + "\n".join(rows) + "\n\n" + end + after, encoding="utf-8")
+
+
 def generate(destination, report, interaction_report=None):
     rows = [json.loads(line) for line in report.read_text().splitlines() if line] if report.is_file() else []
     reports = {(row["prover"], row["operation"]): row for row in rows}
@@ -331,31 +339,16 @@ def generate(destination, report, interaction_report=None):
             notes += ["", "[HOL tactic and PVS sequent observations](../runtime/hol-and-pvs-interaction.md)"]
         notes += ["", "[Compare supported operations](../reference/capabilities.md) · " + f"[Native adapter sources and version script](../../itpeval/provers/{prover})"]
         (destination / "provers" / f"{prover}.md").write_text("\n".join(notes) + "\n")
-    practice = destination / "start/proof-completion.md"
-    begin, end = "<!-- completion-examples -->", "<!-- end-completion-examples -->"
-    before, table = practice.read_text(encoding="utf-8").split(begin)
-    _, after = table.split(end)
     exercise_table = ["| Prover | File to edit | Starting fragment | One accepted completion |", "|---|---|---|---|", *exercises]
-    practice.write_text(before + begin + "\n\n" + "\n".join(exercise_table) + "\n\n" + end + after, encoding="utf-8")
+    update_table(destination / "start/proof-completion.md", "completion-examples", exercise_table)
 
-    directory = ["# Provers and libraries", "",
-                 "Choose a prover to read a native proof and load your own project. Each library section explains "
-                 "what to build or install, what can be reused, and how to check a file, session, or database with ITPEval. "
-                 "[VS Code exercises](../start/proof-completion.md#choose-your-prover)", "",
-                 "| Prover | Worked proof | Logical foundation | Library examples |", "|---|---|---|---|"]
+    directory = ["| Prover | Worked proof | Logical foundation | Library examples |", "|---|---|---|---|"]
     for key in sorted(profiles, key=lambda k: titles[k].casefold()):
         profile = profiles[key]
         examples = ", ".join(lib["name"] for lib in profile["libraries"])
         directory.append(f"| [{titles[key]}]({key}.md) | [Read the proof]({key}.md#read-a-proof) | "
                          f"[{profile['theory']}]({key}.md#how-proof-checking-works) | [{examples}]({key}.md#libraries) |")
-    directory += ["", "## Bring your own files", "",
-                  "The examples use small bundled projects so you can read the whole proof. You can also point ITPEval "
-                  "at a file you already have. For example, Lean loads compiled dependencies, Rocq maps logical names "
-                  "to compiled modules, and Metamath follows the database’s include paths. For a proof-completion "
-                  "exercise, choose the theorem and the region a candidate can edit. "
-                  "[Check your own files](../guides/work-with-a-library.md)", "",
-                  "[Proof checking in ten provers](../agents/proof-checks.md) · [Compare proof and extraction features](../reference/capabilities.md) · [Install a prover](../runtime/toolchains.md)"]
-    (destination / "provers/index.md").write_text("\n".join(directory) + "\n")
+    update_table(destination / "provers/index.md", "prover-directory", directory)
 
     def table(title, columns, rows):
         matrix.extend(["", "## " + title, "", "| Feature | Availability by prover |", "|---|---|"])

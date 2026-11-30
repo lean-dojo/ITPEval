@@ -1,6 +1,6 @@
 # Translation benchmark
 
-![ITPEval overview](../../paper/images/overview.jpg)
+![How ITPEval translates statements across ten provers and checks full proof translations in the four paper provers](../../paper/images/overview.jpg)
 
 Take a theorem from one prover and ask a model to write it in another. We keep the source, the proposed translation and the destination prover’s verdict so we can go back and see what changed. For a closer look at meaning, we can also take a formal statement back through English and see which assumptions survive the trip. [Try a translation](../guides/formalization-and-translation.md) · [Read the round-trip example](../guides/formalization-and-translation.md#round-trip-evaluation)
 
@@ -9,6 +9,10 @@ The extended corpus has **2,634 items from eight datasets** and **26,340 stateme
 ## Published evaluation
 
 In the paper we tried five models on all 12 translation directions between Lean 4, Rocq, Isabelle/HOL and HOL Light. The best first-candidate acceptance rates (pass@1) were **29.1% for statements** and **10.5% for proofs**. On 100 miniF2F items we also took the statements back through English and used Lean’s BEq to test whether the result implied the reference and whether the reference implied the result. [ITPEval paper, §§2–4](https://arxiv.org/html/2607.19407v1)
+
+## Citation
+
+Jiayi Wu, Robert Joseph George, and Anima Anandkumar. *ITPEval: Benchmarking Formal Translation Across Interactive Theorem Provers*. arXiv:2607.19407, 2026. [Read the paper](https://arxiv.org/abs/2607.19407) · [BibTeX](https://arxiv.org/bibtex/2607.19407)
 
 ## How ITPEval compares
 

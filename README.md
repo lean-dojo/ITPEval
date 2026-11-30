@@ -1,8 +1,12 @@
-# ITPEval
+# <img src="website/theme/assets/brand.svg" width="44" height="36" alt=""> ITPEval
+
+[Paper](https://arxiv.org/abs/2607.19407) · [Documentation](https://lean-dojo.github.io/ITPEval/) · [Citation](#citation)
 
 When we translate a theorem from Lean to Rocq, we’d like to know whether Rocq accepts the proof and whether the translation still says what we meant. Consider one of the AIME problems in our benchmark. Both formal statements ask us to prove that a logarithm equals 60. In the Lean file, `x` is a natural number, so the hypothesis `1 < x` tells us that `x` is at least two. In the Rocq file, `x` is real, and even `3/2` satisfies that same bound. It’s the sort of detail we’d miss if we only compared the conclusions. [Read the two statements for `aime_1983_p1`](paper/eval/data/minif2f_nl4itp.jsonl#L243)
 
 ITPEval gives us a common Python interface to ten proof assistants. We use it to read statements side by side, try proofs in the prover they were written for, and save what the checker said about each attempt. You can start with a single file. When you have a library of proofs to check or collect for training, Fleet can share that work across CPU nodes on Slurm. [Quickstart](docs/start/quickstart.md) · [Features](docs/start/features.md)
+
+[![ITPEval overview. Statement translation spans ten provers. Full-proof translation and the English round trip cover the four paper provers. The target prover checks the translated file.](paper/images/overview.jpg)](paper/images/overview.jpg)
 
 > **Review branch.** This is a development snapshot. Full release qualification for the newer proof-session and ATP features is pending. [Release checks](docs/runtime/release.md)
 
@@ -109,3 +113,9 @@ python -m eval.pipeline.translation.run --sources babel-formal --ids 1 \
 [Python API](docs/reference/python.md) · [Agent skills](docs/agents/index.md) · [Backend capabilities](docs/reference/capabilities.md) · [Documentation preview](website/README.md)
 
 The MIT license covers the original repository material. The dataset notices identify upstream licenses. [Repository license](LICENSE) · [Third-party notices](paper/data/third_party_licenses/README.md)
+
+## Citation
+
+If you use ITPEval in your research, please cite our paper.
+
+Jiayi Wu, Robert Joseph George, and Anima Anandkumar. *ITPEval: Benchmarking Formal Translation Across Interactive Theorem Provers*. arXiv:2607.19407, 2026. [Paper](https://arxiv.org/abs/2607.19407) · [BibTeX](https://arxiv.org/bibtex/2607.19407)

@@ -1,6 +1,6 @@
 # Reproduce the ITPEval paper
 
-The translation experiments compare the same theorem across provers. The published study covers four provers. The extended statement benchmark covers all ten.
+Our paper follows the same theorem through Lean, Rocq, Isabelle/HOL and HOL Light. The extended statement benchmark covers all ten provers. [Read the paper](https://arxiv.org/abs/2607.19407) · [Cite ITPEval](../README.md#citation)
 
 | Directory | What it contains |
 |---|---|
