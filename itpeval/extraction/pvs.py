@@ -5,6 +5,7 @@ from pathlib import Path
 from itpeval.corpus.storage import encode
 
 from .native_io import NATIVE, evidence, line_span, observations, probe_environment
+from .pvs_proofs import collect as collect_library_proofs
 
 
 def extract(ctx, entrypoint):
@@ -21,6 +22,7 @@ def extract(ctx, entrypoint):
              "-E", "(progn (itpeval-extract) (bye))"], env=env)
     paths, ids, references = {}, {}, []
     parameters = defaultdict(list)
+    formulas, obligations = defaultdict(lambda: defaultdict(list)), defaultdict(set)
     for row in observations(out):
         if row[0] == "theory":
             _, theory, filename, *bindings = row
@@ -68,9 +70,12 @@ def extract(ctx, entrypoint):
                           context, status, evidence=[evidence(ctx, row)])
         ids[theory, name, position] = key
         if owner:
+            obligations[theory].add(name)
             references.append(((theory, owner, owner_position), "generated_obligation", (theory, name, position)))
         else:
             own.append(key)
+            if kind.lower() == "formula-decl" and spelling.upper() in {"LEMMA", "THEOREM", "COROLLARY", "PROPOSITION", "FORMULA", "CONJECTURE", "CLAIM"}:
+                formulas[theory][name].append((key, start, end))
         ctx.structures[key] = ctx.evidence(encode({"format": "pvs.declaration.v1", "theory_parameters": formals,
                                                   "declaration_parameters": arguments, "formula_kind": spelling}))
     for source_key, relation, target_key in references:
@@ -82,3 +87,4 @@ def extract(ctx, entrypoint):
     ctx.availability.update(dict.fromkeys(("names", "kinds", "source_mapping", "statements", "parameters",
                            "imports", "generated_obligations", "declaration_references"), "observed"))
     ctx.availability["context"] = "reconstructed"
+    collect_library_proofs(ctx, paths, formulas, obligations)

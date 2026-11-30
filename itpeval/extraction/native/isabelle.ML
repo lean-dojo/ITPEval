@@ -16,6 +16,22 @@ local
       val path = Path.append (Resources.master_directory thy)
         (Path.basic (Context.theory_base_name thy ^ ".thy")) |> File.platform_path
       val _ = row ("theory" :: name :: path :: map Context.theory_long_name parents)
+      val text = File.read (Path.explode path)
+      val keywords = Thy_Header.get_keywords thy
+      (* Isabelle positions count symbols, including multi-byte cartouches and named symbols. *)
+      val offsets = Vector.fromList (rev (fold (fn sym => fn bytes =>
+        (size sym + hd bytes) :: bytes) (Symbol.explode text) [0]))
+      fun byte pos = Int.toString (Vector.sub (offsets, the (Position.offset_of pos) - 1))
+      fun emit [] = ()
+        | emit (cmd :: args) = row ["command", name, Token.content_of cmd,
+            (case args of first :: _ => Token.content_of first | _ => ""),
+            line (Token.pos_of cmd), byte (Token.pos_of cmd), byte (#2 (Token.range_of (cmd :: args)))]
+      fun commands active [] = emit (rev active)
+        | commands active (tok :: rest) =
+          if Token.is_command tok then (emit (rev active); commands [tok] rest)
+          else if Token.is_proper tok andalso not (null active) then commands (tok :: active) rest
+          else commands active rest
+      val _ = commands [] (Token.explode keywords Position.start text)
       val const_space = Sign.const_space thy
       fun const (c, (T, _)) =
         if exists (fn t => Name_Space.declared (Sign.const_space t) c) parents then ()

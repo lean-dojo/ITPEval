@@ -5,6 +5,7 @@ Choose the view with the columns your trainer expects. [TRL dataset formats](htt
 | Training task | Export | Main columns |
 |---|---|---|
 | Continued pretraining | `pretraining` | `text` with native source and provenance |
+| Whole-proof generation from libraries | `full_proofs` | `prompt` with the statement, `completion` with the authored proof, and prover-specific metadata |
 | Supervised fine-tuning | `sft` | `prompt`, `completion` for an accepted edit |
 | Proof repair | `repair` | `prompt` with the unsuccessful edit and checker feedback, plus `completion` with the accepted revision |
 | Paired preferences for DPO or reward modeling | `preference` | `prompt`, `chosen`, `rejected` for the same locked theorem |

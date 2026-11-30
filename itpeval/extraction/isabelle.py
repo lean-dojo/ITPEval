@@ -1,4 +1,5 @@
 """Read global facts and constant signatures from a freshly loaded HOL theory."""
+from collections import defaultdict
 from itertools import groupby
 from pathlib import Path
 import re
@@ -12,6 +13,36 @@ from .native_io import NATIVE, evidence, line_span, observations, probe_environm
 
 def _quote(value):
     return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _proof_ranges(commands):
+    """Pair named outer goals with their complete terminal proof command."""
+    active = None
+    depth, start = 0, None
+    for command, arg, line, first, stop in commands:
+        if command in {"lemma", "theorem", "corollary", "proposition"}:
+            active, depth, start = (arg, int(line), int(first)), 0, None
+            continue
+        if active is None:
+            continue
+        # A subgoal block has its own terminal command. Skip unfamiliar
+        # outer proof modes instead of cutting the answer at that inner 'by'.
+        if depth == 0 and command not in {"by", "proof", "using", "unfolding", "apply", "supply", ".", "..", "done"}:
+            active = None
+            continue
+        if start is None:
+            start = int(first)
+        if command == "proof":
+            depth += 1
+        elif command == "qed":
+            depth -= 1
+        elif command in {"oops", "sorry", "end"}:
+            active = None
+            continue
+        if depth == 0 and command in {"qed", "by", "done", ".", ".."}:
+            name, line, first = active
+            yield (name, line), (first, start, int(stop), int(stop))
+            active = None
 
 
 def extract(ctx, entrypoint):
@@ -48,12 +79,14 @@ def extract(ctx, entrypoint):
     else:
         ctx.run([binary, "process", "-l", "HOL", "-o", "quick_and_dirty=false",
                  "-f", NATIVE / "isabelle.legacy.ML", "-f", NATIVE / "isabelle.ML"], env=env)
-    groups = {}
+    groups, commands = {}, defaultdict(list)
     for row in observations(out):
         if row[0] == "theory":
             _, name, filename, *parents = row
             path = Path(filename).relative_to(ctx.root).as_posix()
             groups[name] = (path, parents, [])
+        elif row[0] == "command":
+            commands[row[1]].append(row[2:])
         else:
             groups[row[1]][2].append(row)
 
@@ -63,6 +96,7 @@ def extract(ctx, entrypoint):
             return exported[name]
         path, parents, declarations = groups[name]
         source = ctx.source(path)
+        proofs = dict(_proof_ranges(commands[name]))
         prior = []
         for parent in parents:
             if parent in groups:
@@ -79,6 +113,11 @@ def extract(ctx, entrypoint):
                                       hypotheses=hyps.split("\x00") if hyps else ())
                 key = ctx.declare(path, decl, kind, statement, start, end, context, status,
                                   evidence=[evidence(ctx, row[:9])])
+                bounds = proofs.get((decl.rsplit(".", 1)[-1], line))
+                if bounds and kind == "fact" and status == "kernel_checked":
+                    ctx.library_proof(key, path, *bounds, kind="isar_proof",
+                                      details={"hypotheses": hyps.split("\x00") if hyps else [],
+                                               "dependencies": deps.split("\x00") if deps else []})
                 (constants if kind == "constant" else facts)[decl] = key
                 ctx.structures[key] = ctx.evidence(encode({
                     "format": "isabelle.term_xml.v1", "encoding": "yxml",

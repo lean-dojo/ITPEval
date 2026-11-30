@@ -55,6 +55,25 @@ let itp_capture () =
   let rows = Env.fold_values itp_binding None !Toploop.toplevel_env [] in
   List.iter (fun (_,r) -> itp_row r) (List.sort compare rows);;
 let itp_capture_loader = !file_loader;;
+(* Match the compiler's binding position to the parsed OCaml right-hand side.
+   A theorem binding may contain any number of nested tactics or local lets. *)
+let itp_proof_ranges file path =
+  let input = open_in_bin file in
+  Fun.protect ~finally:(fun () -> close_in input) (fun () ->
+    let lexbuf = Lexing.from_channel input in
+    Location.init lexbuf file;
+    let binding vb = match vb.Parsetree.pvb_pat.ppat_desc with
+      | Parsetree.Ppat_var id ->
+          let pos loc = string_of_int loc.Lexing.pos_cnum in
+          let rhs = vb.Parsetree.pvb_expr.pexp_loc in
+          itp_row ["binding";path;id.txt;pos id.loc.loc_start;
+            pos vb.pvb_loc.loc_start;pos rhs.loc_start;pos rhs.loc_end]
+      | _ -> () in
+    let item s = match s.Parsetree.pstr_desc with
+      | Parsetree.Pstr_value (_, [vb]) -> binding vb
+      | _ -> () in
+    List.iter (function Parsetree.Ptop_def defs -> List.iter item defs | _ -> ())
+      (!Toploop.parse_use_file lexbuf));;
 let itp_stack = ref [];;
 file_loader := (fun file ->
   match itp_relative file with
@@ -67,6 +86,8 @@ file_loader := (fun file ->
       itp_stack := path::before;
       Fun.protect ~finally:(fun () -> itp_stack := before) (fun () ->
         let result = itp_capture_loader file in
+        (try itp_proof_ranges file path with
+         | Syntaxerr.Error _ | Location.Error _ -> itp_row ["unmapped";path]);
         itp_capture (); result));;
 Sys.chdir itp_root;;
 load_path := itp_root :: !load_path;;

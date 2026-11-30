@@ -2,6 +2,8 @@
 
 Extraction bundles share declaration, context and dependency files. Use the run's `report.json` to find evidence produced by the native adapter.
 
+When an adapter can identify a complete checked library proof, the training exporter pairs its statement with the original proof text. For the nine provers beyond Lean, look up the declaration ID followed by `#full-proof` in `report.json` under `structures`. The referenced blob identifies the statement and proof files, byte intervals, and native checking evidence. [Whole-proof fields and supported forms](../training-data/export-a-dataset.md#train-a-whole-proof-generator)
+
 ## Lean 4
 
 For an authored theorem that Lean can reparse, the structure keyed by declaration ID holds a half-open UTF-8 byte interval for its proof. It includes equation branches and trailing local helpers when present. Slice the stored source bytes at that interval to recover the original text. Generated declarations and syntax the inspector cannot resolve may have no proof-region entry. When goal tracing is enabled, the structure keyed by the source path followed by `#infoview` holds the source hash, tactic spans and goal text. [Export complete proofs](../training-data/export-a-dataset.md#train-a-whole-proof-generator)

@@ -64,7 +64,8 @@ def _arrow_schemas(chat):
                         ("before", text), ("after", text)])
     proof_metadata = pa.struct([
         *[(name, text) for name in ("name", "type", "context_id", "source_path", "source_sha256", "checking_status")],
-        *[(name, integer) for name in ("start_byte", "proof_start_byte", "end_byte")],
+        *[(name, integer) for name in ("start_byte", "proof_start_byte", "proof_end_byte", "end_byte")],
+        ("completion_kind", text), ("native_evidence_json", text), ("proof_source_path", text), ("proof_source_sha256", text),
         ("imports", pa.list_(text)), ("axioms", pa.list_(text)), ("used_constants", pa.list_(text)),
         ("infoview", pa.list_(tactic))])
     schemas = {

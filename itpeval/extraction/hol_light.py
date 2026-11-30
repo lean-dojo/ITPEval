@@ -12,7 +12,7 @@ def extract(ctx, entrypoint):
     env = probe_environment(ctx, ITPEVAL_PROJECT=ctx.root, ITPEVAL_ENTRY=entrypoint,
                             ITPEVAL_OUTPUT=out)
     ctx.run([ctx.prepared.prefix / "hol-light/bin/hollight-run", NATIVE / "hol_light.ml"], env=env)
-    imports, visible = defaultdict(list), {}
+    imports, visible, bindings = defaultdict(list), {}, {}
     # File-loader entry and exit snapshots preserve the actual sequence of
     # loaded bindings, including imports in the middle of an OCaml file.
     for row in observations(out):
@@ -24,6 +24,11 @@ def extract(ctx, entrypoint):
         elif row[0] == "import":
             imports[row[1]].append(row[2])
             ctx.edge(row[1], "import", row[2], ctx.sources[row[2]])
+        elif row[0] == "binding":
+            _, path, name, position, first, start, stop = row
+            bindings[path, name, int(position)] = (int(first), int(start), int(stop))
+        elif row[0] == "unmapped":
+            ctx.notes["skipped"].append(f"{row[1]}: OCaml source could not be parsed for proof spans")
         else:
             _, path, name, kind, conclusion, begin, end, constant, *hypotheses = row
             prior = [d for n, d in visible.items() if n != name]
@@ -36,6 +41,11 @@ def extract(ctx, entrypoint):
                 status = "kernel_theorem_value"
             key = ctx.declare(path, name, kind, conclusion, int(begin), int(end), context, status,
                               evidence=[evidence(ctx, row)])
+            bounds = bindings.get((path, name, int(begin)))
+            if kind == "theorem" and status == "kernel_theorem_value" and bounds:
+                first, start, stop = bounds
+                ctx.library_proof(key, path, first, start, stop, stop, kind="theorem_expression",
+                                  use_type=True, details={"hypotheses": hypotheses})
             if constant:
                 ctx.edge(key, "defines_constant", constant)
             visible[name] = key

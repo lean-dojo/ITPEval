@@ -33,9 +33,24 @@ Retrieval labels use resolved, in-scope premises observed in the proof. An accep
 
 ## Train a whole-proof generator
 
-For Lean 4, use `full_proofs.jsonl` or `full_proofs.parquet`. Feed the model `prompt`, the original declaration with its proof replaced by `<PROOF>`. Train on `completion`, the complete original proof text. This includes single-term proofs, tactic blocks, and proofs by equations. Rows come from kernel-checked theorems with a complete native source range. The exporter skips declarations that depend on `sorryAx` and deduplicates repeated declarations in the same locked environment.
+All ten built-in provers can produce `full_proofs.jsonl` or `full_proofs.parquet` from supported library declarations. Feed the model `prompt` and train it to generate `completion` in one go. Every answer is the complete authored proof unit copied from the locked project. The prompt shows the declaration with `<PROOF>` in the gap. For ACL2, HOL Light and PVS, it gives the name and native statement, since the proof is a whole event, a theorem-valued expression, or a strategy stored separately.
 
-`metadata` keeps the qualified name, printed type, module imports, source path and SHA-256, UTF-8 byte offsets, context ID, axioms, and constants used by the proof. Use the environment and source prefix to recover surrounding namespaces and local notation when replaying a theorem. Keep the metadata separate from the model input when evaluating proof generation.
+`metadata` gives the name, native statement, imports, context ID, checking status, and completion kind. To retrieve the exact answer, read the bytes at `[proof_start_byte, proof_end_byte)` from `proof_source_path` and verify the file against `proof_source_sha256`. The declaration has its own file, hash and range. The exporter deduplicates declarations within a locked environment and honors a source-hash holdout on either file. Keep proof-derived metadata out of the model prompt when measuring generation accuracy.
+
+| Prover | What the model generates | Evidence available alongside it |
+|---|---|---|
+| Lean 4 | A term, tactic block or equation proof | Kernel type, axioms and referenced constants. The exporter skips `sorryAx` dependencies. Optional infoview gives goals before and after tactics. |
+| Rocq | The sentences of a named proof through `Qed.` or `Defined.` | Compiler locations, `Print Assumptions` and RocqIDE goals by sentence, including shelved goals. The export requires closure under the global context. |
+| Isabelle/HOL | A named Isar proof, such as `using … by …` or `proof … qed` | Checked fact, hypotheses and theorem dependencies. Skipped proofs and facts with oracle dependencies are excluded. |
+| HOL4 | The tactic expression between `Proof` and `QED` in a named `Theorem` declaration | Exported theorem, hypotheses, axiom and oracle tags. |
+| HOL Light | The OCaml right-hand side of a single named theorem binding | Compiler binding and closed kernel theorem value. |
+| Agda | Consecutive top-level defining clauses for a theorem returning built-in equality | Safe-mode recheck, module goals and constraints. The collector currently handles direct clauses and skips `with` and `rewrite` forms. |
+| ACL2 | The original top-level `defthm` or `defthmd` event, including any hints | Event replay with proof checking enabled, used runes and a reference to the enabled theory in the bundle. |
+| Metamath | The original compressed or uncompressed label sequence of a `$p` proof | Database verification and a reconstructed stack trace, mandatory hypotheses and disjoint-variable pairs. |
+| Mizar | An explicit `proof … end`, `by` or `from` justification | Checked article and references from the verifier's justification tree. |
+| PVS | An inline ProofLite block, a named block in a `.prl`, or the strategy from an unambiguous saved `.prf` | Fresh replay with external oracles disabled. The named formula and the theory's generated type-correctness conditions must close. |
+
+For the nine provers beyond Lean, decode `metadata.native_evidence_json` to read the fields in the last column. They are attached automatically. For example, the bundled Metamath theorem `pair-rule` has the prompt `pair-rule $p |- pair x y $= <PROOF> $.` and completion `( pair-dv ) ABC`. Its stack trace ends with `|- pair x y`. A library declaration can still supply source or retrieval data when its proof form has no supported boundary.
 
 With Fleet's `--infoview`, `metadata.infoview` lists observed tactics, their source spans, and Lean's goals before and after. Nested rewrites can have their own observations. The field is `null` if tracing was off and an empty list if the tracer recorded no goal changes inside the proof. Goal text includes local hypotheses when Lean reports them. [Collect on Slurm](../../runtime/slurm.md#collect-complete-lean-proofs)
 

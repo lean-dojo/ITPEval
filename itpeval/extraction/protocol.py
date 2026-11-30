@@ -8,7 +8,7 @@ from pathlib import Path
 from itpeval.core.declarations import Context, DependencyEdge, FormalObject
 from itpeval.core.records import Record
 from itpeval.corpus.contexts import METAMATH_PREFIX
-from itpeval.corpus.storage import object_id, project_file, store_blob
+from itpeval.corpus.storage import encode, object_id, project_file, store_blob
 
 
 @dataclass(frozen=True)
@@ -35,6 +35,7 @@ class Extraction:
         self.contexts = {}
         self.edges = []
         self.sources = {}
+        self._source_sizes = {}
         self.structures = {}
         self.notes = defaultdict(list)
         self.availability = dict.fromkeys(
@@ -46,6 +47,7 @@ class Extraction:
     def source(self, path: str) -> bytes:
         raw = project_file(self.prepared.project, path).read_bytes()
         self.sources[path] = store_blob(self.blob_dir, raw)
+        self._source_sizes[path] = len(raw)
         return raw
 
     def context(self, path, *, visible=(), imports=(), hypotheses=(), disjoint=()):
@@ -69,7 +71,7 @@ class Extraction:
             raise ValueError("declaration context was not recorded")
         if path not in self.sources:
             self.source(path)
-        if not 0 <= start_byte <= end_byte <= project_file(self.prepared.project, path).stat().st_size:
+        if not 0 <= start_byte <= end_byte <= self._source_sizes[path]:
             raise ValueError(f"invalid source offsets for {name}")
         env = self.prepared.environment_id
         key = object_id("declaration", env, path, self.sources[path], name, start_byte)
@@ -85,7 +87,23 @@ class Extraction:
     def evidence(self, data: bytes):
         return store_blob(self.blob_dir, data)
 
-    def run(self, cmd, *, env=None, stdin_path=None):
+    def library_proof(self, key, path, first, start, stop, last, *, kind, details=None, observations=None,
+                      use_type=False, proof_path=None, checking_status=None):
+        """Bind a replayed proof to exact UTF-8 source bytes and its native declaration."""
+        proof_path = proof_path or path
+        if (not 0 <= first < last <= self._source_sizes[path]
+                or not 0 <= start < stop <= self._source_sizes[proof_path]
+                or not use_type and not (path == proof_path and first <= start < stop <= last)):
+            raise ValueError(f"invalid library proof interval for {path}")
+        self.structures[key + "#full-proof"] = self.evidence(encode({
+            "format": "itpeval.library-proof.v1", "declaration_id": key, "source_sha256": self.sources[path],
+            "proof_source": proof_path, "proof_sha256": self.sources[proof_path],
+            "start": first, "proof_start": start, "proof_end": stop, "end": last,
+            "kind": kind, "details": details or {}, "observations": observations, "use_type": use_type,
+            "checking_status": checking_status}))
+        self.availability["proof_regions"] = "observed"
+
+    def run(self, cmd, *, env=None, stdin_path=None, exit_codes=(0,)):
         """Run the native command with the same process supervision as verification."""
         from itpeval.runtime.process import run_process
         settings = {k: os.environ[k] for k in ("HOME", "USER", "LANG", "PATH", "LC_ALL")
@@ -95,7 +113,7 @@ class Extraction:
             settings.update(env)
         result = run_process([str(s) for s in cmd], cwd=self.root, env=settings, stdin_path=stdin_path,
                              timeout_s=self.timeout_s, max_log_bytes=16 * 1024 * 1024)
-        if result.returncode or result.outcome != "exited" or result.truncated:
+        if result.returncode not in exit_codes or result.outcome != "exited" or result.truncated:
             raise ValueError(f"{Path(str(cmd[0])).name} failed ({result.outcome}, "
                              f"{result.returncode}): {(result.stderr + result.stdout)[-2400:]}")
         return result.stdout, result.stderr

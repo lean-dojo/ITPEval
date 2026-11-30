@@ -5,6 +5,8 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
 
+_TERMINATOR = re.compile(rb"\s*;")
+
 
 def extract(ctx, entrypoint):
     if ctx.prepared.spec.options:
@@ -117,6 +119,19 @@ def extract(ctx, entrypoint):
                                   start, end, ctx.context(path, imports=imports, visible=visible),
                                   "statement_only" if incomplete else "article_checked",
                                   evidence=[ctx.evidence(ET.tostring(evidence))])
+                if role == "theorems" and not incomplete and len(locus) == 2:
+                    justification = locus[1]
+                    keyword = {"Block": b"proof", "Straightforward-Justification": b"by",
+                               "Scheme-Justification": b"from"}.get(justification.tag)
+                    if keyword and (justification.tag != "Block" or justification.get("kind") == "Proof"):
+                        edge = starts[int(justification.attrib["line"]) - 1] + int(justification.attrib["col"])
+                        proof_start = edge - len(keyword)
+                        # Implicit justifications have no authored proof text.
+                        if raw[proof_start:edge].lower() == keyword:
+                            terminator = _TERMINATOR.match(raw, end)
+                            stop = terminator.end() if terminator else end
+                            ctx.library_proof(key, path, start, proof_start, stop, stop, kind="justification",
+                                              details={"references": [r.attrib for r in evidence.iter("Ref")]})
                 for ref in evidence.iter("Ref"):
                     number = ref.get("nr"), ref.get("vid")
                     if ref.get("articlenr") is None:

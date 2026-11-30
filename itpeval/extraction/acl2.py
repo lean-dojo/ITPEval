@@ -64,6 +64,7 @@ def extract(ctx, entrypoint):
         position = 0
         for i, event in enumerate(local):
             annotated.write(raw[position:event.start])
+            annotated.write((f'\n(cw "ITP_SKIP_{i}~%~x0~%ITP_SKIP_END~%" (ld-skip-proofsp state))\n').encode())
             annotated.write((f'\n(cw "ITP_THEORY_{i}~%~x0~%ITP_THEORY_END~%" '
                              '(current-theory-fn :here (w state)))\n').encode())
             annotated.write(raw[event.start:event.end])
@@ -107,11 +108,18 @@ def extract(ctx, entrypoint):
             before = output("THEORY", i - len(imported))
             detail["enabled_theory_blob"] = ctx.evidence(before.encode())
             detail["used_runes"] = output("RULES", i - len(imported))
+            detail["ld_skip_proofs"] = output("SKIP", i - len(imported)).strip()
         visible = [key for previous, key in known.values() if previous.path == event.path or
                    (previous.path.removeprefix("books/").removesuffix(".lisp") in event.imports)]
         key = ctx.declare(event.path, event.name, kind[1].lower(), form if formula == "NIL" else formula,
                           event.start, event.end, ctx.context(event.path, visible=visible, imports=event.imports),
                           "admitted_event", evidence=[ctx.evidence(encode(detail))])
+        if kind[1].upper() in {"DEFTHM", "DEFTHMD"} and detail.get("ld_skip_proofs") == "NIL":
+            # ACL2 can prove a theorem with its default theory and no hints.
+            # The replayable answer in both cases is the authored book event.
+            ctx.library_proof(key, event.path, event.start, event.start, event.end, event.end,
+                              kind="theorem_event", use_type=True, details={
+                                  "used_runes": detail["used_runes"], "enabled_theory_blob": detail["enabled_theory_blob"]})
         for rule, symbol in re.findall(r"\(:(REWRITE|DEFINITION|LINEAR|TYPE-PRESCRIPTION)\s+([\w+:*/.-]+)",
                                        detail.get("used_runes", "")):
             relation = "rewrite_rule_used" if rule == "REWRITE" else "proof_used_premise"

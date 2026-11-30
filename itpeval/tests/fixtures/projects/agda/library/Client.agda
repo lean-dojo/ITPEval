@@ -10,3 +10,8 @@ open import Algebra using (idNat)
 
 first : Nat
 first = idNat zero
+
+open import Agda.Builtin.Equality using (_≡_; refl)
+
+first-is-zero : first ≡ zero
+first-is-zero = refl

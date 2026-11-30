@@ -8,10 +8,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from itpeval.backends.registry import prover_ids
+from itpeval.corpus.contexts import read_contexts
 from itpeval.corpus.example import ENTRY, LIBRARY, export
 from itpeval.corpus.storage import read_jsonl
 from itpeval.environments import prepare_project
 from itpeval.extraction import extract_project
+from itpeval.learning.library_proofs import full_proof_rows
 from itpeval.learning.qualification import _record
 from itpeval.retrieval import CorpusIndex
 
@@ -30,7 +32,7 @@ def check_fixture(prover, bundle):
     """Known answers grounded in each fixture's source and native proof model."""
     decls = {row["name"]: row for row in read_jsonl(bundle / "declarations.jsonl")}
     report = json.loads((bundle / "report.json").read_bytes())
-    contexts = {r["context_id"]: r for r in read_jsonl(bundle / "contexts.jsonl")}
+    contexts = {r.context_id: r.to_dict() for r in read_contexts(bundle)}
     edges = list(read_jsonl(bundle / "dependencies.jsonl"))
     if len(decls) < 2:
         raise ValueError("fixture did not produce multiple declarations")
@@ -145,6 +147,25 @@ def check_fixture(prover, bundle):
         tree = _structure(bundle, report, opened["declaration_id"])
         checks["typed native term trees"] = tree["format"] == "hol4.kernel-term.v1" and all(
             node["type"] for component in tree["terms"].values() for node in component) and bool(tree["terms"])
+    proofs = {row["metadata"]["name"]: row for row in full_proof_rows([bundle], set())}
+    examples = {
+        "lean4": ("first_successor", "Counts.next_index_zero"),
+        "rocq": ("ITPProject.Library.M.identity_eq", "Proof. reflexivity. Qed."),
+        "metamath": ("pair-rule", "( pair-dv ) ABC"),
+        "agda": ("Client.first-is-zero", "first-is-zero = refl"),
+        "acl2": ("MY-ID-ID", "(defthm my-id-id (equal (my-id x) x))"),
+        "mizar": ("SAMPLE.Th2", "by Th1;"),
+        "pvs": ("sample.step", "  %|- step : PROOF\n  %|- (grind)\n  %|- QED"),
+        "isabelle": ("Sample.bounded.twice_positive", "using positive by (simp add: twice_def)"),
+        "hol4": ("sample.twice_zero", "simp[twice_def]"),
+        "hol-light": ("base_refl", "REFL `x:bool`"),
+    }
+    name, answer = examples[prover]
+    checks["complete authored library proof"] = name in proofs and proofs[name]["completion"].strip() == answer.strip()
+    if prover == "hol-light":
+        checks["definitions excluded from proofs"] = "itpeval_neg_def" not in proofs
+    if prover == "agda":
+        checks["data-valued definitions excluded from proofs"] = "Client.first" not in proofs
     available = next((d for d in decls.values() if contexts[d["context_id"]]["visible"]), None)
     if available:
         hits = CorpusIndex(bundle / "index.sqlite").search(

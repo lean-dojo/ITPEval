@@ -132,9 +132,14 @@ def extract(ctx, entrypoint):
             if word not in {"$v", "$c", "$d"}:
                 label, word = word, next(tokens)[0]
             terms = []
-            for token, _, end in tokens:
+            proof_start = proof_end = None
+            for token, token_start, end in tokens:
                 if token == "$.":
                     break
+                if word == "$p" and (terms and terms[-1] == "$=" or proof_start is not None):
+                    if proof_start is None:
+                        proof_start = token_start
+                    proof_end = end
                 terms.append(token)
             else:
                 raise ValueError("unterminated Metamath statement")
@@ -183,6 +188,8 @@ def extract(ctx, entrypoint):
                         ctx.edge(key, "proof_used_premise", ref, labels[ref][1])
                     proofs[key] = ctx.evidence(encode({"mandatory": mandatory, "disjoint": constraints,
                                                        "transitions": trace}))
+                    ctx.library_proof(key, path, start, proof_start, proof_end, end, kind="label_sequence",
+                                      observations=proofs[key])
                 if word in {"$f", "$e"}:
                     hypotheses.append(label)
                 elif compact:

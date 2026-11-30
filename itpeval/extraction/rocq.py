@@ -3,6 +3,8 @@
 import json
 import re
 import sys
+from bisect import bisect_right
+from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -11,6 +13,29 @@ from itpeval.corpus.storage import encode
 _DECL = re.compile(r"^(\w+) (\d+):(\d+) (\S+) (\S+)$")
 _REF = re.compile(r"^R(\d+):(\d+) (\S+) (\S+) (\S+) (\w+)$")
 _EXPORTED = {"def", "prf", "ax", "ind", "constr", "class", "proj", "inst", "rec", "meth", "coind", "fix", "cofix"}
+
+
+def _library_proof(ctx, key, path, raw, trace, index, name_end, assumptions):
+    if index < 0:
+        return
+    header = trace[index]
+    if (name_end > header["end_byte"] or header["goals"] is None
+            or (index > 0 and trace[index - 1]["goals"] is not None)):
+        return
+    commands = []
+    for i in range(index + 1, len(trace)):
+        command = trace[i]
+        start, stop = command["start_byte"], command["end_byte"]
+        text = raw[start:stop].strip()
+        if command["goals"] is None:
+            if re.fullmatch(rb"(?:Qed|Defined)\s*\.", text):
+                ctx.library_proof(key, path, header["start_byte"], trace[index + 1]["start_byte"], stop, stop,
+                                  kind="vernacular_proof", details={"assumptions": assumptions, "initial_goals": header["goals"],
+                                                                   "commands": [*commands, command]})
+            return
+        if re.fullmatch(rb"(?:Qed|Defined|Abort|Admitted)\s*\.", text):
+            return  # This interval contains a nested proof.
+        commands.append(command)
 
 
 def extract(ctx, entrypoint):
@@ -43,7 +68,7 @@ def extract(ctx, entrypoint):
         imported = graph[path]
         for dep in imported:
             visit(dep)
-        ctx.source(path)
+        raw = ctx.source(path)
         glob = Path(path).with_suffix(".glob")
         timing = ctx.root.parent / "rocq-timings"
         ctx.run([rocq, "compile", *load_path, "-time-file", timing, "-dump-glob", glob, path])
@@ -56,7 +81,9 @@ def extract(ctx, entrypoint):
         output = ctx.root.parent / "rocq-goals"
         inspector = Path(__file__).with_name("native") / "rocq.py"
         ctx.run([sys.executable, inspector, ide.resolve(), path, timing, output, *load_path])
-        ctx.structures[path + "#goals"] = ctx.evidence(encode(json.loads(output.read_bytes())))
+        trace = json.loads(output.read_bytes())
+        ctx.structures[path + "#goals"] = ctx.evidence(encode(trace))
+        positions = [cmd["start_byte"] for cmd in trace]
         native = (ctx.root / glob).read_text()
         module = next(line[1:] for line in native.splitlines() if line.startswith("F"))
         if not re.fullmatch(r"[\w.]+", module):
@@ -105,6 +132,7 @@ def extract(ctx, entrypoint):
             else:
                 checked_rows.append(row)
         rows = checked_rows
+        theorem_headers = Counter(bisect_right(positions, start) - 1 for kind, start, *_ in rows if kind == "prf")
         output = []
         driver = [f"Require {module}.", "Set Printing Width 100000."]
         for idx, (_, _, _, name, _, _) in enumerate(rows):
@@ -147,6 +175,10 @@ def extract(ctx, entrypoint):
                 status = "assumption"
             evidence = ctx.evidence(encode({"type": statement, "assumptions": axioms, "glob_kind": kind}))
             key = ctx.declare(path, name, native_kind, statement, start, end, context, status, evidence=[evidence])
+            if native_kind == "prf" and status == "kernel_checked":
+                header = bisect_right(positions, start) - 1
+                if theorem_headers[header] == 1:
+                    _library_proof(ctx, key, path, raw, trace, header, end, axioms)
             own.append(key)
         ctx.structures[path] = ctx.evidence(native.encode())
         visible[path] = list(dict.fromkeys(key for dep in imported for key in visible[dep])) + own

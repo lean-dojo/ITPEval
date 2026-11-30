@@ -20,12 +20,14 @@ def extract(ctx, entrypoint):
     tools = ctx.prepared.prefix / "hol4/bin"
     ctx.run([tools / "Holmake", f"{theory}Theory.uo"], env=env)
     ctx.run([tools / "hol", "run", NATIVE / "hol4.sml"], env=env)
-    groups, exported = {}, {}
+    groups, exported, proofs = {}, {}, {}
     trees = defaultdict(lambda: defaultdict(list))
     for row in observations(out):
         if row[0] == "theory":
             _, name, *parents = row
             groups[name] = (parents, [])
+        elif row[0] == "proof":
+            proofs[row[1], row[2]] = tuple(map(int, row[3:]))
         elif row[0] == "term":
             _, theory_name, name, component, path, typ, kind, *ident = row
             trees[theory_name, name][component].append(
@@ -60,6 +62,13 @@ def extract(ctx, entrypoint):
                                   status, evidence=[evidence(ctx, row)])
                 ctx.structures[key] = ctx.evidence(encode({"format": "hol4.kernel-term.v1",
                                                           "terms": trees[name, decl]}))
+                bounds = proofs.get((name, decl))
+                oracles = set(filter(None, row[7].split("\x00")))
+                if (kind == "theorem" and bounds and row[6] == "true" and start <= bounds[0] < end
+                        and not oracles.difference({"DISK_THM"})):
+                    ctx.library_proof(key, path, *bounds, kind="tactic_expression",
+                                      details={"hypotheses": hyps, "tags": sorted(oracles),
+                                               "axioms": row[8].split("\x00") if row[8] else []})
                 if private == "false":
                     introduced.append(key)
             public.extend(introduced)

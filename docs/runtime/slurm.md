@@ -13,6 +13,8 @@ sbatch --nodes=2 --ntasks-per-node=1 --cpus-per-task=1 --time=00:15:00 \
 
 The two entrypoints share a source file. Their native extractors may revisit that dependency on both nodes. The export records both origins and writes its text once. Read `build/mm-training/data/pretraining.jsonl` for source text and `retrieval.jsonl` for premise pairs when the prover observed proof dependencies. The manifest gives the count for each view. For a whole source tree, pass a quoted pattern such as `--entrypoint 'src/**/*.v'` for Rocq. Fleet expands it relative to the project and schedules each matching file once. A single entrypoint occupies one worker. Use `--lock PATH` for projects with prepared dependencies. Place the output outside the source project.
 
+Open `build/mm-training/data/full_proofs.jsonl` for one row per supported, verified proof. Both entrypoints see `base.mm`, so each of its theorems occurs once in this view. The same command works with another prover name, project and native entrypoints. For example, use `fleet collect rocq` with `--entrypoint 'src/**/*.v'`. The supported proof syntax and the evidence available for each of the ten provers are listed in the [whole-proof dataset guide](../guides/training-data/export-a-dataset.md#train-a-whole-proof-generator).
+
 ### Collect complete Lean proofs
 
 Inside a CPU allocation, select independent entrypoints. This example uses two FloatLib modules on stable Lean 4.36.0. Their local imports are collected automatically.

@@ -1,6 +1,7 @@
 """Read Agda's definition anchors, inferred types and interaction goal diagnostics."""
 
 import json
+from itertools import groupby
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -34,6 +35,43 @@ class _Anchors(HTMLParser):
             self.data.append((self.anchor, data))
 
 
+def _equality_proofs(src, anchors, document):
+    """Read top-level equality signatures and consecutive clauses from Agda's resolved anchors."""
+    offsets = [0]
+    for char in src:
+        offsets.append(offsets[-1] + len(char.encode()))
+    blocks = []
+    for anchor, spelling in anchors:
+        ident, cls = anchor.get("id", ""), anchor.get("class", "")
+        if not ident.isdigit() or not spelling.strip() or cls == "Comment":
+            continue
+        pos = int(ident) - 1
+        if src[pos:pos + len(spelling)] != spelling:
+            return {}
+        if pos == 0 or src[pos - 1] == "\n":
+            blocks.append([])
+        if blocks:
+            blocks[-1].append((anchor, spelling, offsets[pos], offsets[pos + len(spelling)]))
+    proofs = {}
+    def binding(block):
+        return block[0][0].get("href") if block[0][0].get("class") == "Function" else None
+    for name, group in groupby(blocks, binding):
+        if not name:
+            continue
+        signature, *clauses = group
+        if (not clauses or name != document + "#" + signature[0][0]["id"] or len(signature) < 3
+                or signature[1][1] != ":" or not any(
+                    attrs.get("href", "").startswith("Agda.Builtin.Equality.html#")
+                    and "Datatype" in attrs.get("class", "").split() for attrs, *_ in signature)):
+            continue
+        if any(not any(tok[1] == "=" for tok in block)
+               or any(tok[1] in {";", "with", "rewrite", "..."} for tok in block) for block in clauses):
+            continue
+        first = signature[0][2]
+        proofs[first] = (first, clauses[0][0][2], clauses[-1][-1][3], clauses[-1][-1][3])
+    return proofs
+
+
 def extract(ctx, entrypoint):
     agda = ctx.prepared.prefix / "agda/bin/agda"
     flags = ["--no-libraries", "--no-write-interfaces", "-i", str(ctx.root)]
@@ -57,6 +95,13 @@ def extract(ctx, entrypoint):
             document = module + ".html"
             parser = _Anchors()
             parser.feed((html / document).read_text())
+            proofs = _equality_proofs(src, parser.data, document)
+            if proofs:
+                try:
+                    ctx.run([agda, *flags, "--safe", "--ignore-interfaces", path])
+                except ValueError as exc:
+                    proofs = {}
+                    ctx.notes["skipped"].append(f"{path}: full-proof safe-mode check failed: {exc}")
             imports, rows = {}, []
             last = ""
             for anchor, spelling in parser.data:
@@ -131,6 +176,9 @@ def extract(ctx, entrypoint):
                                   ctx.context(path, imports=active, visible=earlier + local),
                                   "incomplete_module" if incomplete else "postulate" if kind == "Postulate" else "typechecked",
                                   evidence=[ctx.evidence(encode({"type": typ, "goals": goals[-1]})), diagnostic_id])
+                if (start in proofs and kind == "Function" and not incomplete and " ≡ " in typ.rsplit("→", 1)[-1]):
+                    ctx.library_proof(key, path, *proofs[start], kind="definition_clauses",
+                                      observations=diagnostic_id)
                 local.append(key)
             visible[path] = local
             ctx.notes["succeeded"].append(path)

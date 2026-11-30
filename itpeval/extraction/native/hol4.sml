@@ -38,7 +38,18 @@ fun inspect name =
       in row (["decl", name, id, kind, Parse.term_to_string (Thm.concl th), line, exact,
                String.concatWith "\000" oracles, String.concatWith "\000" axioms,
                Bool.toString private] @ map Parse.term_to_string (Thm.hyp th)) end
-  in List.app entry (DB.thy name) end;
+    val filename = name ^ "Script.sml"
+    val stream = TextIO.openIn filename
+    val {parseDec,...} = HOLSourceParser.parseSML filename (fn n => TextIO.inputN (stream,n))
+      (fn _ => fn _ => fn msg => raise Fail msg) HOLSourceParser.initialScope
+    fun source () = case parseDec () of NONE => () | SOME dec =>
+      (case dec of
+         HOLSourceAST.HOLTheoremDecl {theorem_,id=(_,id),tac,proof_=SOME _,qed_=SOME _,stop,...} =>
+           let val (first,last) = HOLSourceAST.expSpan tac
+           in row (["proof",name,id] @ map Int.toString [theorem_,first,last,stop]) end
+       | _ => ();
+       source ())
+  in source (); TextIO.closeIn stream; List.app entry (DB.thy name) end;
 val _ = List.app inspect (List.filter
   (fn name => OS.FileSys.access (name ^ "Script.sml", [OS.FileSys.A_READ]))
   (target :: Theory.ancestry target));

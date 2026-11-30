@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from itpeval.core.types import TaskSpec
 from itpeval.corpus.storage import encode, jsonl, read_jsonl, store_blob
+from itpeval.extraction.pvs_proofs import _prooflite, _saved
 from itpeval.learning.library_proofs import full_proof_rows
 from itpeval.learning.training_data import export_training_data
 from itpeval.verification.service import assemble
@@ -184,6 +185,50 @@ class TrainingDataTest(unittest.TestCase):
             report["structures"] = {"d": shortened}
             (bundle / "report.json").write_bytes(encode(report))
             self.assertEqual(list(full_proof_rows([bundle], set())), [])
+
+    def test_pvs_maps_only_complete_unambiguous_named_strategies(self):
+        script = b"  %|- foo : PROOF\n  %|- (grind)\n  %|- QED foo"
+        self.assertEqual(_prooflite(script, True), {"foo": (0, len(script))})
+        self.assertEqual(_prooflite(script + b"\n" + script, True), {})
+        self.assertEqual(_prooflite(script.replace(b"QED foo", b"QED bar"), True), {})
+
+        alternative = b'(|foo-1| NIL 0 ("" (GRIND) NIL))'
+        entry = b"(|foo| 0 " + alternative + b")"
+        saved = b"(|sample| " + entry + b")"
+        self.assertEqual(saved[slice(*_saved(saved, "sample")["foo"])], b'("" (GRIND) NIL)')
+        self.assertEqual(_saved(saved, "different"), {})
+        self.assertEqual(_saved(saved[:-1] + b" (|foo| 1 " + alternative + b"))", "sample"), {})
+
+    def test_whole_proof_in_separate_strategy_file(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            blobs = root / "blobs"
+            statement, strategy = b"step: LEMMA TRUE", b'step : PROOF\n(grind)\nQED step'
+            sha = store_blob(blobs, statement)
+            answer_sha = store_blob(blobs, strategy)
+            decl = {"prover": "pvs", "environment_id": "env", "declaration_id": "d", "context_id": "ctx",
+                    "source_path": "A.pvs", "source_hash": sha, "name": "A.step", "statement": "TRUE",
+                    "checking_status": "typechecked", "start_byte": 0, "end_byte": len(statement)}
+            jsonl(root / "declarations.jsonl", [decl])
+            jsonl(root / "dependencies.jsonl", [])
+            proof = {"format": "itpeval.library-proof.v1", "declaration_id": "d", "source_sha256": sha,
+                     "proof_source": "A.prl", "proof_sha256": answer_sha, "kind": "prooflite",
+                     "start": 0, "end": len(statement), "proof_start": 0, "proof_end": len(strategy),
+                     "details": {"proved_tccs": []}, "use_type": True, "checking_status": "proof_replayed"}
+            report = {"prover": "pvs", "environment_id": "env", "succeeded": ["A.pvs"],
+                      "sources": {"A.pvs": sha, "A.prl": answer_sha},
+                      "structures": {"d#full-proof": store_blob(blobs, encode(proof))}}
+            (root / "report.json").write_bytes(encode(report))
+            row, = full_proof_rows([root, root], set())
+            self.assertEqual((row["prompt"], row["completion"]), ("A.step\nTRUE", strategy.decode()))
+            self.assertEqual(row["metadata"]["checking_status"], "proof_replayed")
+            self.assertEqual(json.loads(row["metadata"]["native_evidence_json"]), {"proved_tccs": []})
+            for held_out in (sha, answer_sha):
+                self.assertEqual(list(full_proof_rows([root], {held_out})), [])
+            report["sources"]["A.prl"] = sha
+            (root / "report.json").write_bytes(encode(report))
+            with self.assertRaisesRegex(ValueError, "proof source"):
+                list(full_proof_rows([root], set()))
 
     @unittest.skipUnless((EVIDENCE / "conformance.json").is_file(), "requires repository evidence")
     def test_offline_fleet_export_matches_the_receipt_and_keeps_the_live_binding(self):
