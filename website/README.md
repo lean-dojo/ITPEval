@@ -69,7 +69,7 @@ python website/tour/render.py
 
 Run `python -m mkdocs build --strict` and `python website/check.py`. With Lean installed, set `ITPEVAL_PREFIX` and run `python website/check.py --native-quickstart` to check the tutorial’s output.
 
-In GitHub, select **Settings → Pages → Build and deployment → GitHub Actions**. From **Actions → Documentation → Run workflow**, choose the revision to publish. Pull requests and pushes build a static artifact for review. [Documentation workflow](../.github/workflows/documentation.yml)
+In GitHub, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. Each push to `release` builds the site with MkDocs, checks its links, and publishes `website/dist/` to GitHub Pages. Pull requests and pushes to other branches produce a downloadable preview. [Documentation workflow](../.github/workflows/documentation.yml) · [Public site](https://lean-dojo.github.io/ITPEval/)
 
 Set `ITPEVAL_DOCS_DIST` to include the qualified wheel and source archive on the quickstart. The build checks their hashes against the installation receipts.
 

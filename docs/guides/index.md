@@ -32,6 +32,7 @@
 <span id="add-a-prover"></span>
 
 - [Project configuration](environment-manifest.md) covers locking sources, dependencies, and toolchains.
+- [Build on Slurm](../runtime/slurm.md) to distribute project builds or batches of proof checks across CPU nodes.
 - [Execution and caching](../runtime/execution.md) covers batching, reusing work, and sharing proof checkpoints. See [runtime measurements](../runtime/measurements.md) for results by workload.
 - [Backend capabilities](../reference/capabilities.md) lists available operations and their evidence.
 - [Add a backend](../reference/extending-a-backend.md) or follow the [Sprig example](../agents/sprig.md) to integrate a checker.

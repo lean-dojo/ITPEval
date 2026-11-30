@@ -8,6 +8,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish_pages: ${{ steps.pages.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,18 +19,19 @@ jobs:
       - run: python -m scripts.generate_api_reference --check
       - run: python -m mkdocs build --strict
       - run: python website/check.py
+      - uses: actions/upload-pages-artifact@v4
+        id: pages
+        if: github.ref == 'refs/heads/release' && github.event_name != 'pull_request'
+        with:
+          path: website/dist
       - uses: actions/upload-artifact@v4
-        if: github.event_name != 'workflow_dispatch'
+        if: steps.pages.outcome == 'skipped'
         with:
           name: documentation-site
           path: website/dist
-      - uses: actions/upload-pages-artifact@v4
-        if: github.event_name == 'workflow_dispatch'
-        with:
-          path: website/dist
 
   publish:
-    if: github.event_name == 'workflow_dispatch'
+    if: needs.build.outputs.publish_pages == 'true'
     needs: build
     runs-on: ubuntu-latest
     permissions:

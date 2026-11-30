@@ -24,10 +24,12 @@ Bring a proof, a library, or a collection of attempts. ITPEval gives you a Pytho
 ## Formalize, explain, and translate
 
 - **Go between English and a formal statement.** Run `itpeval formalize PROVER claim.txt` on your English statement for any of the ten provers. The released round trips use Lean 4 alone or Lean 4, Rocq, Isabelle/HOL, and HOL Light together. [Formalization and round-trip evaluation](../guides/formalization-and-translation.md)
-- **Translate between provers.** The released benchmark covers statement translation across ten provers and proof translation across four. [Translation benchmark](../benchmarks/translation.md#dataset-scope)
+- **Port a theorem.** Translate it to one prover, or start a port to all nine other targets. Each target keeps its own files and review history. [Port your own theorem](../guides/formalization-and-translation.md#translate-your-own-theorem) · [Translation benchmark](../benchmarks/translation.md#dataset-scope)
 - **Compare Lean statements.** Try to prove both directions between a generated statement and a reference within a fixed budget. [Semantic equivalence in Lean](../guides/formalization-and-translation.md#semantic-equivalence-in-lean)
 
 ## Run larger jobs and add a prover
+
+- **Build on Slurm.** Choose nodes, tasks per node and CPUs per task. Fleet gives each prover work its native tools can check independently. [Slurm builds and proof checks](../runtime/slurm.md)
 
 - **Check a batch.** Schedule independent checks across workers and bound time and memory. [Schedule proof checks](../runtime/execution/scheduling.md)
 - **Reuse work.** Cache exact repeat verdicts for the same locked task and reuse compiled dependencies or initialized workers where supported. [Reuse check and dependency results](../runtime/execution/cache.md)
