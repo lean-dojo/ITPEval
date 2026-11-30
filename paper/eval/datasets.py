@@ -40,6 +40,9 @@ def logipedia_index() -> Path:
 def materialize(destination: Path, source_checkout: Path | None = None) -> Path:
     """Install the frozen files into a cache; validate each file before replacing it."""
     lock = _lock()
+    if source_checkout is not None:
+        from itpeval.corpus.importers.itpeval import paper_root
+        source_checkout = paper_root(source_checkout)
     for relative, checksum in lock["files"].items():
         target = destination / relative
         if target.exists() and hashlib.sha256(target.read_bytes()).hexdigest() == checksum:

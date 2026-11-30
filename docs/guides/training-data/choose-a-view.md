@@ -22,6 +22,6 @@ Before exporting, keep variants of one theorem, translations of the same item, a
 
 Keep source files containing held-out proofs out of the pretraining inputs. To omit files by exact content, pass `--exclude-source-hashes FILE` with one SHA-256 per line.
 
-Keep the provenance and license notices beside the export. A dataset card can record the source projects, split policy, checker versions, and label coverage so someone loading the files knows which rows they can use. [Source notices](../../../benchmarks/paper/data/third_party_licenses/README.md) · [Hugging Face dataset cards](https://huggingface.co/docs/hub/datasets-cards)
+Keep the provenance and license notices beside the export. A dataset card can record the source projects, split policy, checker versions, and label coverage so someone loading the files knows which rows they can use. [Source notices](../../../paper/data/third_party_licenses/README.md) · [Hugging Face dataset cards](https://huggingface.co/docs/hub/datasets-cards)
 
 [Export a training dataset](export-a-dataset.md) from your bundles and proof attempts.

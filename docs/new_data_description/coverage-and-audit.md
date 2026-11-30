@@ -6,7 +6,7 @@ Check which datasets include proofs, how statement alignment was reviewed, and h
 
 ## Proof data availability
 
-The proof export uses evaluation `theorem_id` 1–74, with one record per item in **Lean 4, Rocq, Isabelle/HOL and HOL Light**. Membership comes only from the export. [Proof records](../../benchmarks/paper/eval/data/proofs.json)
+The proof export uses evaluation `theorem_id` 1–74, with one record per item in **Lean 4, Rocq, Isabelle/HOL and HOL Light**. Membership comes only from the export. [Proof records](../../paper/eval/data/proofs.json)
 
 | Source | Aligned proof items | Proof records | Overlap with ten-prover statement items |
 |---|---:|---:|---:|
@@ -22,7 +22,7 @@ The export includes all 16 Babel topics, including `supinf`, and the 58 catalogu
 
 ### What the ten-prover extension changes
 
-The extension imports formal representations, fills missing statements and records reviewed resolutions where sources disagree. [Extension specification](../../benchmarks/paper/corpus-extension/statement_translation_prompt.md)
+The extension imports formal representations, fills missing statements and records reviewed resolutions where sources disagree. [Extension specification](../../paper/corpus-extension/statement_translation_prompt.md)
 
 | Source | Authority for the extended statement |
 |---|---|
@@ -35,7 +35,7 @@ The extension imports formal representations, fills missing statements and recor
 | Thousand Theorems | Indexed prover declarations and pinned source files, not just theorem titles |
 | VERINA | Official Lean program, helpers, contract and correctness proposition |
 
-The reviewed Why3 changes include arithmetic and string-model axioms and a missing distinct-index premise. [Semantic resolutions](../../benchmarks/paper/corpus-extension/semantic_canonical_resolutions.json) · [Why3 corrections](../../benchmarks/paper/data/ntp4vc/data/corrected_why3_sources/README.md)
+The reviewed Why3 changes include arithmetic and string-model axioms and a missing distinct-index premise. [Semantic resolutions](../../paper/corpus-extension/semantic_canonical_resolutions.json) · [Why3 corrections](../../paper/data/ntp4vc/data/corrected_why3_sources/README.md)
 
 Statement records can carry definitions, assumptions, imports and a proof placeholder. The inventory checks membership and metadata. Native checks assess typechecking or proof completion, and equivalence checks compare statements’ meaning. [Evaluation checks](../guides/formalization-and-translation.md)
 
@@ -79,12 +79,12 @@ Long Hundred Theorems and nTP4VC files often carry library definitions or standa
 
 ## Reproducing the local counts
 
-Run the accompanying standard-library-only [audit script](../../benchmarks/paper/audit_extended_dataset.py)
+Run the accompanying standard-library-only [audit script](../../paper/audit_extended_dataset.py)
 from the repository root:
 
 ```bash
 # Write the inventory audit as JSON for later comparison.
-python3 docs/audit_extended_dataset.py > /tmp/extended-dataset-audit.json
+python3 paper/audit_extended_dataset.py > /tmp/extended-dataset-audit.json
 ```
 
 The audit reports included and excluded IDs, missing representations, source metadata, Lean file sizes and proof membership. It verifies all eight statement totals and the **74 proof items, 296 records and 73 overlapping identities** using only Python’s standard library.
@@ -95,15 +95,15 @@ The audit reports included and excluded IDs, missing representations, source met
    600-item selection. Resolve the seven miniF2F identity aliases in Appendix B.
 4. Read the materialized nTP4VC statements, normalize leading `_` versus `X_`, and exclude unselected VCs.
 5. Preserve miniF2F splits, Hundred catalogue numbers and Thousand catalogue suffixes.
-6. Count proofs only from the `eval/data/proofs.json` export.
+6. Count proofs only from the `paper/eval/data/proofs.json` export.
 
 A statement record counts one `(item, prover)` slot. Additional alias files and
 shared support modules do not create extra records, so 26,340 is not a raw count
 of every file under the statement directories.
 
-Local input metadata are the eight `data/<dataset>/data/index.json` files,
-`data/ntp4vc/data/test_set.lean.txt.lst`, and
-`data/putnambench/data/upstream_problem_metadata.json`. Upstream-paper-only distributions
+Local input metadata are the eight `paper/data/<dataset>/data/index.json` files,
+`paper/data/ntp4vc/data/test_set.lean.txt.lst`, and
+`paper/data/putnambench/data/upstream_problem_metadata.json`. Upstream-paper-only distributions
 (MATH levels; nTP4VC scenario/operation labels; VERINA code/specification sizes)
 are deliberately not reconstructed from proxies.
 
@@ -124,4 +124,4 @@ The published PutnamBench paper reports **1,692 formalizations**. ArXiv v1 repor
 
 ## Public export
 
-The eight checksum-verified statement shards live in `eval/data/extended/`. The identity manifest is `eval/subsets/extended_stmts_2634.json`. Run `python3 data/build_eval_jsons.py --check` to compare them with the source bytes. The archived reference statements and proof records have separate exports.
+The eight checksum-verified statement shards live in `paper/eval/data/extended/`. The identity manifest is `paper/eval/subsets/extended_stmts_2634.json`. Run `python3 paper/data/build_eval_jsons.py --check` to compare them with the source bytes. The archived reference statements and proof records have separate exports.

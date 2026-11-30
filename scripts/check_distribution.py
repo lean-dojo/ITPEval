@@ -119,10 +119,10 @@ def check(native_report: Path | None = None, cache: Path | None = None, provers=
             source = tmp / "source"
             paths = subprocess.check_output(
                 ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
-                 "README.md", "LICENSE", "MANIFEST.in", "pyproject.toml", "itpeval", "benchmarks/runtime", "benchmarks/paper/eval", "docs",
+                 "README.md", "LICENSE", "MANIFEST.in", "pyproject.toml", "itpeval", "benchmarks/runtime", "paper/eval", "docs",
                  ".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json", "plugins",
                  "examples/prover-adapters/sprig", "examples/prover-adapters/drat", "examples/fleet", "scripts",
-                 ":!benchmarks/paper/eval/data", ":!benchmarks/paper/eval/subsets"], cwd=ROOT)
+                 ":!paper/eval/data", ":!paper/eval/subsets"], cwd=ROOT)
             for name in filter(None, os.fsdecode(paths).split("\0")):
                 original, destination = ROOT / name, source / name
                 if original.is_file():

@@ -9,8 +9,8 @@ from itertools import permutations
 from pathlib import Path
 from unittest.mock import patch
 
-from data.extended_inventory import EXPECTED, canonical_key
-from eval.pipeline.config import PROVERS, REPO_ROOT, STMTS_JSON, PROOFS_JSON
+from paper.data.extended_inventory import EXPECTED, canonical_key
+from eval.pipeline.config import PROVERS, DATA_DIR, STMTS_JSON, PROOFS_JSON
 from eval.pipeline.records import translation_record_key, translation_custom_id
 from eval.pipeline.translation.data import load_pairs, load_statement_records
 
@@ -31,12 +31,12 @@ class ExtendedCorpusTests(unittest.TestCase):
 
     def test_exported_source_bytes_and_hashes(self):
         for row in self.records:
-            raw = (REPO_ROOT / row["artifact"]).read_bytes()
+            raw = (DATA_DIR.parents[1] / row["artifact"]).read_bytes()
             self.assertEqual(row["content"].encode("utf-8"), raw, row["artifact"])
             self.assertEqual(row["sha256"], hashlib.sha256(raw).hexdigest())
 
     def test_overlapping_ids_keep_historical_meaning(self):
-        frozen = json.loads((REPO_ROOT / "eval/subsets/full_stmts_390.json").read_text())
+        frozen = json.loads((DATA_DIR.parents[1] / "eval/subsets/full_stmts_390.json").read_text())
         old = {}
         for r in frozen:
             key = r["title"] if r["source"] != "minif2f" else r["split"] + "/" + r["title"]

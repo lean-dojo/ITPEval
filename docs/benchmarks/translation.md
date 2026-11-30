@@ -1,6 +1,6 @@
 # Translation benchmark
 
-![ITPEval overview](../../benchmarks/paper/images/overview.jpg)
+![ITPEval overview](../../paper/images/overview.jpg)
 
 A translation task asks a model to write a statement or proof from one prover in another prover’s language. ITPEval runs the destination prover on the result. [Run a translation task](../guides/formalization-and-translation.md)
 
@@ -42,12 +42,12 @@ The proof export contains **74 items, 296 records and 888 possible directed pair
 
 ## Quick start
 
-Use Python 3.10 or newer. Set your provider’s API key in `eval/.env` to generate candidates. The prompt preview works with the template.
+Use Python 3.10 or newer. Set your provider’s API key in `paper/eval/.env` to generate candidates. The prompt preview works with the template.
 
 ```bash
 # Install the benchmark dependencies and initialize the provider configuration.
 python -m pip install -e '.[evaluation]'
-test -e eval/.env || cp eval/.env.example eval/.env
+test -e paper/eval/.env || cp paper/eval/.env.example paper/eval/.env
 # Set the API keys for the providers you use.
 ```
 
@@ -88,7 +88,7 @@ python3 -m eval.pipeline.translation.batch_run submit \
   --models gpt-5.5 --dry-run
 ```
 
-See [eval/README.md](../../benchmarks/paper/eval/README.md) for collection, checkpointing, and filters.
+See [paper/eval/README.md](../../paper/eval/README.md) for collection, checkpointing, and filters.
 For verified **Lean 4** statement translations, the BEq runner can look up a reference in either the published corpus or the extended statement shards and try to prove both implications. [Semantic equivalence in Lean](../guides/formalization-and-translation.md#semantic-equivalence-in-lean)
 
 For synchronous runs against a local chat server, add `--base-url http://127.0.0.1:8000/v1 --model MODEL_ID`. Use the ID served by that endpoint and set `--max-tokens` for its context window. The run manifest records the endpoint and model ID. [Translate a file or start a library port](../guides/formalization-and-translation.md#translate-your-own-theorem)
@@ -107,9 +107,9 @@ lean_statements = [r for r in statements if r["prover"] == "lean4"]
 
 ```bash
 # Validate the generated benchmark inventory against its checked-in inputs.
-python3 data/build_eval_jsons.py --check
-python3 docs/audit_extended_dataset.py
-python3 -m unittest discover -s eval/pipeline/tests
+python3 paper/data/build_eval_jsons.py --check
+python3 paper/audit_extended_dataset.py
+python3 -m unittest discover -s paper/eval/pipeline/tests
 python3 -m unittest discover -s itpeval/tests
 ```
 
@@ -117,14 +117,14 @@ The build check compares exports with source bytes. The audit counts item IDs an
 
 ## Repository layout
 
-- `data/`: benchmark sources, metadata, and deterministic export utilities.
-- `eval/data/extended/`: one JSON shard per dataset and a checksum manifest.
-- `eval/data/proofs.json`: available proof records.
-- `eval/data/stmts.json`: archived reference export used by the existing BEq runner.
-- `eval/subsets/`: statement membership and stable identity manifests.
-- `eval/pipeline/`: generation, native verification, cycle, and existing BEq code.
+- `paper/data/`: benchmark sources, metadata, and deterministic export utilities.
+- `paper/eval/data/extended/`: one JSON shard per dataset and a checksum manifest.
+- `paper/eval/data/proofs.json`: available proof records.
+- `paper/eval/data/stmts.json`: archived reference export used by the existing BEq runner.
+- `paper/eval/subsets/`: statement membership and stable identity manifests.
+- `paper/eval/pipeline/`: generation, native verification, cycle, and existing BEq code.
 - `itpeval/`: ten native adapters, shared runner, and smoke tasks.
 - `docs/`: detailed dataset scope and a standalone inventory audit.
 
 The root [LICENSE](../../LICENSE) covers original repository material. Third-party
-source notices are indexed in [data/third_party_licenses/README.md](../../benchmarks/paper/data/third_party_licenses/README.md).
+source notices are indexed in [paper/data/third_party_licenses/README.md](../../paper/data/third_party_licenses/README.md).

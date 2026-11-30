@@ -2,7 +2,7 @@
 
 The ten-prover statement export contains **2,634 items from eight sources** and **26,340 records**. The four-prover proof export covers **74 items and 296 records**. [Load the records](benchmarks/translation.md#data-access-and-validation)
 
-An item is a source unit, such as a miniF2F problem or a Babel-formal topic. A record is that item’s representation in one prover. The audit uses the data pinned in `eval/benchmark-lock.json`. [Reproduce the inventory](new_data_description/coverage-and-audit.md#12-reproducing-the-local-counts)
+An item is a source unit, such as a miniF2F problem or a Babel-formal topic. A record is that item’s representation in one prover. The audit uses the data pinned in `paper/eval/benchmark-lock.json`. [Reproduce the inventory](new_data_description/coverage-and-audit.md#12-reproducing-the-local-counts)
 
 ## Chapters
 

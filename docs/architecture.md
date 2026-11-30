@@ -38,7 +38,7 @@ Adapters run the native provers and return evidence in a common format. Agents c
 **`itpeval.semantics`**
 :   Optional bidirectional checks on extracted Lean propositions.
 
-The translation benchmark in `eval/` uses the verification infrastructure and adds datasets, prompts, provider clients and historical protocols such as the original Logipedia convention. Changes to the file and snippet staging code contribute to the benchmark’s checkpoint identity.
+The translation benchmark in `paper/eval/` uses the verification infrastructure and adds datasets, prompts, provider clients and historical protocols such as the original Logipedia convention. Changes to the file and snippet staging code contribute to the benchmark’s checkpoint identity.
 
 ## Add a prover
 

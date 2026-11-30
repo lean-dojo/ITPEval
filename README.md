@@ -86,7 +86,7 @@ Use `itpeval port plan` to see which definitions occur in the source statement a
 
 ## Import the translation benchmark
 
-The benchmark has **2,634 aligned statement items across ten provers** and **74 proof items across four**. The paper’s experiments, source data, and reproduction commands live under [benchmarks/paper](benchmarks/paper/README.md). A release checkout can import the corpus with its original IDs and provenance. [Benchmark and paper](docs/benchmarks/translation.md) · [Dataset inventory](docs/new_data_description.md)
+The benchmark has **2,634 aligned statement items across ten provers** and **74 proof items across four**. The paper’s experiments, source data, and reproduction commands live under [paper](paper/README.md). A release checkout can import the corpus with its original IDs and provenance. [Benchmark and paper](docs/benchmarks/translation.md) · [Dataset inventory](docs/new_data_description.md)
 
 ```bash
 # Import the released data into a fresh directory.
@@ -104,4 +104,4 @@ python -m eval.pipeline.translation.run --sources babel-formal --ids 1 \
 
 [Python API](docs/reference/python.md) · [Agent skills](docs/agents/index.md) · [Backend capabilities](docs/reference/capabilities.md) · [Documentation preview](website/README.md)
 
-The MIT license covers the original repository material. The dataset notices identify upstream licenses. [Repository license](LICENSE) · [Third-party notices](benchmarks/paper/data/third_party_licenses/README.md)
+The MIT license covers the original repository material. The dataset notices identify upstream licenses. [Repository license](LICENSE) · [Third-party notices](paper/data/third_party_licenses/README.md)

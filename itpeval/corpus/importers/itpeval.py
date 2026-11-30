@@ -31,9 +31,16 @@ def _revision(checkout, *args):
     return result.stdout.strip() or None if result.returncode == 0 else None
 
 
+def paper_root(checkout: Path) -> Path:
+    """Resolve logical artifact paths in both current and historical ITPEval checkouts."""
+    nested = checkout / "paper"
+    return nested if (nested / "eval" / "benchmark-lock.json").is_file() else checkout
+
+
 def import_release(checkout, destination, *, duplicate_groups=(), build_revision=None):
     """Validate the frozen membership and source bytes before publishing the new directory."""
-    root = Path(checkout).resolve()
+    checkout = Path(checkout).resolve()
+    root = paper_root(checkout)
     out = Path(destination).absolute()
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists():
@@ -44,7 +51,7 @@ def import_release(checkout, destination, *, duplicate_groups=(), build_revision
         metadata = {}
 
         def keep(name, expected=None):
-            raw = project_file(root, name).read_bytes()
+            raw = project_file(checkout if name == "LICENSE" else root, name).read_bytes()
             key = store_blob(stage / "blobs", raw)
             if expected is not None and expected != key:
                 raise ValueError(f"checksum mismatch for {name}")

@@ -33,13 +33,13 @@ The next table uses the paper’s original MATH difficulty counts. Exact retaine
 | Level 5 | 14 | 16 |
 | **Total per split** | **70** | **60** |
 
-The names `mathd_algebra_*` and `mathd_numbertheory_*` identify MATH problems. Prefixes such as `algebra_*`, `numbertheory_*` and `induction_*` identify custom exercises. [AIME 1983 P1](../../benchmarks/paper/data/minif2f/data/stmts/lean4/test/aime_1983_p1.lean) · [Sum of cubes](../../benchmarks/paper/data/minif2f/data/stmts/lean4/test/induction_sumkexp3eqsumksq.lean)
+The names `mathd_algebra_*` and `mathd_numbertheory_*` identify MATH problems. Prefixes such as `algebra_*`, `numbertheory_*` and `induction_*` identify custom exercises. [AIME 1983 P1](../../paper/data/minif2f/data/stmts/lean4/test/aime_1983_p1.lean) · [Sum of cubes](../../paper/data/minif2f/data/stmts/lean4/test/induction_sumkexp3eqsumksq.lean)
 
-The source index records the miniF2F import, Lean 4 and Rocq ports, and partial HOL Light coverage. The extension fills statement slots. [Source index](../../benchmarks/paper/data/minif2f/data/index.json) · [Upstream miniF2F](https://github.com/facebookresearch/miniF2F)
+The source index records the miniF2F import, Lean 4 and Rocq ports, and partial HOL Light coverage. The extension fills statement slots. [Source index](../../paper/data/minif2f/data/index.json) · [Upstream miniF2F](https://github.com/facebookresearch/miniF2F)
 
 The seven aliases in Appendix B give 455 item identities across the ten provers. Literal filename matching yields 448. A file alias identifies a problem, with semantic equivalence evaluated separately.
 
-Files live at `data/minif2f/data/stmts/<prover>/<test|valid>/<name>.<ext>`. Keep the split in the identity. The subset omits 17 test and 16 validation problems.
+Files live at `paper/data/minif2f/data/stmts/<prover>/<test|valid>/<name>.<ext>`. Keep the split in the identity. The subset omits 17 test and 16 validation problems.
 
 <span id="5-putnambench"></span>
 
@@ -56,7 +56,7 @@ The local pool has **674 identities**, with **657 ten-prover items** between 196
 ### Exact mathematical-domain breakdown
 
 The first numeric column is the paper's Table 2. The second joins our included IDs
-to the imported [problem metadata](../../benchmarks/paper/data/putnambench/data/upstream_problem_metadata.json).
+to the imported [problem metadata](../../paper/data/putnambench/data/upstream_problem_metadata.json).
 These are **overlapping labels**, not disjoint bins.
 
 | Upstream domain label | Paper: 640 problems | Local: 657 included problems |
@@ -90,11 +90,11 @@ Of the 655 labelled items, 527 have one tag, 119 have two and nine have three, f
 The 1960s contributed 87 problems, the 1970s 95, the 1980s 97, the 1990s 99, the 2000s 103, the 2010s 111 and 2020–2025 another 65. The paper describes roughly increasing difficulty within a session. Use contest positions as positions, with difficulty measured separately.
 
 **Import and extension.** Lean, Isabelle and Rocq are the original benchmark
-languages. Published problem text and [canonical resolutions](../../benchmarks/paper/corpus-extension/putnambench_canonical_resolutions.json)
+languages. Published problem text and [canonical resolutions](../../paper/corpus-extension/putnambench_canonical_resolutions.json)
 govern local repairs where formal sources disagree. The audit lists all 17 excluded
 IDs, including `putnam_2025_b6`.
 
-**Files:** `data/putnambench/data/stmts/<prover>/putnam_<year>_<a|b><1–6>.<ext>`.
+**Files:** `paper/data/putnambench/data/stmts/<prover>/putnam_<year>_<a|b><1–6>.<ext>`.
 
 ## Appendix B. miniF2F identity aliases used in the count
 

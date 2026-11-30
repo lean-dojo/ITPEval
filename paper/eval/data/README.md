@@ -53,6 +53,6 @@ it before use and loads only requested datasets. Statement result IDs include a
 version prefix and source-content fingerprint so changed content cannot silently
 reuse a different input's checkpoint.
 
-From the repository root, `python3 data/build_eval_jsons.py --check` verifies
+From the repository root, `python3 paper/data/build_eval_jsons.py --check` verifies
 export bytes against the current selected sources without writing. See
 [data/README.md](../../data/README.md) for regeneration and provenance.

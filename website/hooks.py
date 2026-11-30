@@ -168,7 +168,7 @@ def on_files(files, config):
     license_uri, license_text = source_asset(license_path)
     files.append(File.generated(config, license_uri, content=license_text))
     assets = {license_path: license_uri}
-    frozen = json.loads((ROOT / "eval/benchmark-lock.json").read_text(encoding="utf-8"))["revision"]
+    frozen = json.loads((ROOT / "paper/eval/benchmark-lock.json").read_text(encoding="utf-8"))["revision"]
     documents = list(files.documentation_pages())
     published_paths = {(DOCS / doc.src_uri).resolve(): DOCS / doc.src_uri for doc in documents}
     for doc in documents:
@@ -188,8 +188,8 @@ def on_files(files, config):
             rel = path.relative_to(ROOT)
             if not path.exists():
                 raise FileNotFoundError(f"{doc.src_uri} links to missing {rel}")
-            # The published corpus predates benchmarks/paper. Its pinned Git tree uses the original paths.
-            paper = Path("benchmarks/paper")
+            # The pinned corpus predates the paper/ directory. Its pinned Git tree uses the original paths.
+            paper = Path("paper")
             archive_path = rel.relative_to(paper) if rel.is_relative_to(paper) else rel
             if archive_path.parts and (archive_path.parts[0] in {"data", "corpus-extension"}
                                        or archive_path.parts[:2] in {("eval", "data"), ("eval", "subsets")}):

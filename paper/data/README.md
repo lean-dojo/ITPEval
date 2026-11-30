@@ -3,9 +3,11 @@
 The primary statement corpus has 2,634 dataset-scoped items represented in all
 ten provers, across Babel-formal, Hundred Theorems, miniF2F, PutnamBench, nTP4VC,
 Logipedia, Thousand Theorems, and VERINA. See
-[the exact coverage description](../../../docs/new_data_description.md).
+[the exact coverage description](../../docs/new_data_description.md).
 
 ## Source layout
+
+The paths in this section are relative to the repository’s `paper/` directory.
 
 Statement sources use `data/<dataset>/data/stmts/<prover>/`, with source metadata
 in `data/<dataset>/data/index.json`. miniF2F keeps `test/` and `valid/` subdirectories;
@@ -31,9 +33,9 @@ for retained reference and proof files; statement runs use the ten-way membershi
 ## Rebuilding exports
 
 ```bash
-python3 data/build_eval_jsons.py          # statement shards
-python3 data/build_eval_jsons.py --check  # read-only byte-for-byte consistency check
-python3 docs/audit_extended_dataset.py    # read-only inventory and source breakdowns
+python3 paper/data/build_eval_jsons.py          # statement shards
+python3 paper/data/build_eval_jsons.py --check  # read-only byte-for-byte consistency check
+python3 paper/audit_extended_dataset.py    # read-only inventory and source breakdowns
 ```
 
 The builder preserves assigned IDs for existing identities and allocates
