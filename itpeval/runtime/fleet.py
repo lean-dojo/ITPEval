@@ -22,6 +22,8 @@ from itpeval.runtime.process import run_process, task_environment
 
 
 _FIELDS = {
+    "extract": {"lock", "entrypoint", "timeout"},
+    "rollout": {"lock", "manifest", "candidates", "model"},
     "verify": {"lock", "candidate", "candidate_file", "manifest"},
     "build": {"cwd", "argv", "timeout"},
     "port-proof": {"ledger", "context", "argv", "source_hash", "start", "size", "timeout"},
@@ -70,8 +72,11 @@ def plan(path: Path, run: Path, *, data=None, default_timeout=600):
                 raise ValueError(f"{key}: choose candidate or candidate_file")
             if not isinstance(item.get("manifest", "completion.json"), str) or not isinstance(item.get("candidate", ""), str):
                 raise ValueError(f"{key}: expected a manifest path and a text candidate")
-        else:
+        elif kind != "rollout":
             item["timeout"] = _positive(item["timeout"], "timeout") if "timeout" in item else default_timeout
+        if kind in {"extract", "rollout"}:
+            from itpeval.runtime.fleet_collect import validate_unit
+            validate_unit(item)
         if kind == "build" and not _strings(item.get("argv"), "argv"):
             raise ValueError(f"{key}: empty argv")
         if kind in {"mizar", "pvs"}:
@@ -139,6 +144,10 @@ def _worker_cache():
 
 def execute(unit, directory, prefix):
     kind = unit["kind"]
+    if kind in {"extract", "rollout"}:
+        from itpeval.runtime.fleet_collect import collect_unit
+        with _worker_cache() as cache:
+            return collect_unit(unit, directory, cache)
     if kind == "port-proof":
         from itpeval.port.workers import prove
         return prove(unit, directory, prefix)
@@ -280,7 +289,7 @@ def run_fleet(args):
     return run_plan(args.plan.resolve(), args.output.resolve(), args.prefix, allocation(args))
 
 
-def run_plan(path, run, prefix, shape, *, data=None, trace=False, default_timeout=600):
+def run_plan(path, run, prefix, shape, *, data=None, trace=False, default_timeout=600, report_stream=None):
     job, hosts, slots, cpus = shape
     run.mkdir(mode=0o700, parents=True, exist_ok=False)
     units, deps, sorter = plan(path, run, data=data, default_timeout=default_timeout)
@@ -297,7 +306,7 @@ def run_plan(path, run, prefix, shape, *, data=None, trace=False, default_timeou
             row["declaration"] = unit["context"]["declaration"]["id"]
     write_json(run / "report.json", {"job_id": job, "nodes": hosts, "jobs_per_node": slots,
                                      "cpus_per_job": cpus, "units": rows})
-    print(run / "report.json")
+    print(run / "report.json", file=report_stream)
     if any(row["status"] == "error" for row in rows):
         return 2
     return int(any(row["status"] != "passed" for row in rows))

@@ -20,6 +20,15 @@ Use `--format jsonl` for a standard-library-only export. Repeat `--bundle` and `
 
 Use `--catalog libraries.json` for multiple bundles. Add `--episodes` or `--lock` to include proof-training inputs. [Combine libraries across provers](../extract-and-build-a-dataset/combine-libraries.md)
 
+To train on multiple provers together, pass the output directories from your Fleet runs. You can copy those directories to a training machine and merge them offline. The exporter reads the recorded library bundles and proof episodes, deduplicates overlapping sources, and keeps the prover and environment on each observation. For live rewards, run the verifier where it can reopen the recorded environment locks and toolchains.
+
+```bash
+itpeval training-data native --collection build/lean-training build/metamath-training \
+  --output build/mixed-training --format parquet
+```
+
+[Collect the inputs on Slurm](../../runtime/slurm.md#collect-training-data)
+
 Retrieval labels use resolved, in-scope premises observed in the proof. An accepted first attempt can supply a fine-tuning row. Repair and preference rows also need a failed attempt. The manifest counts rows for every view.
 
 ## Export native goal and action data

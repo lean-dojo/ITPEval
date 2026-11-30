@@ -18,6 +18,8 @@ From a project on shared storage, run `itpeval fleet lean-build --nodes=2 --ntas
 
 Lean distributes ready Lake compiler actions, Rocq distributes ready Make compiler recipes, and Metamath splits a database by proof label. Other builders work on complete native projects, theories, articles or independent entrypoints. Use `itpeval fleet run` for batches of locked proof candidates across provers. [Project commands and examples](docs/runtime/slurm.md)
 
+Use the same CPU allocation to collect training data. For example, from a Metamath project run `itpeval fleet collect metamath --entrypoint base.mm client.mm --output ../training`. Fleet extracts both entrypoints and writes deduplicated source text and premise pairs to `../training/data/`. Add `--attempts attempts.jsonl` to collect native feedback on a model’s proof attempts. [Collect training data on Slurm](docs/runtime/slurm.md#collect-training-data)
+
 For a Lean-only workflow, Lev adds build tracing, recovery options and independent kernel checks. [Lev](https://github.com/Robertboy18/lev)
 
 ## Prepare a project and verify a proof

@@ -45,7 +45,7 @@ itpeval_realpath() {
 itpeval_validate_statement_file() {
   local prover="$1"
   local file_path="$2"
-  local repo_root
+  local repo_root module_path
 
   if [[ ! -f "${file_path}" ]]; then
     fail "missing statement source at ${file_path}"
@@ -57,7 +57,11 @@ itpeval_validate_statement_file() {
   fi
 
   repo_root="$(itpeval_repo_root)"
-  PYTHONPATH="${repo_root}${PYTHONPATH:+:${PYTHONPATH}}" \
+  module_path="${repo_root}"
+  if [[ -f "${repo_root}/paper/eval/benchmark-lock.json" ]]; then
+    module_path="${repo_root}/paper:${repo_root}"
+  fi
+  PYTHONPATH="${module_path}${PYTHONPATH:+:${PYTHONPATH}}" \
     "${ITPEVAL_PYTHON:-python3}" -m eval.pipeline.translation.validation \
       --prover "${prover}" \
       --file "${file_path}"

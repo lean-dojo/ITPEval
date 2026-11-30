@@ -480,6 +480,7 @@ Join extraction bundles from a catalog while retaining library and source proven
     native_episodes=(),
     locks=(),
     task_manifest='completion.json',
+    collections=(),
     format='jsonl',
     style='standard',
     split=None,

@@ -10,6 +10,7 @@ from unittest.mock import patch
 from itpeval.backends.lean4.slurm import PIN, toolchain
 from itpeval.environments.cache import sha256
 from itpeval.runtime.fleet import allocation, execute, plan, schedule
+from itpeval.runtime.fleet_collect import bind_units, collection_units, entrypoints_in
 from itpeval.runtime.fleet_metamath import check_shard
 from itpeval.runtime.process import ProcessResult
 
@@ -44,6 +45,37 @@ class FleetTests(unittest.TestCase):
                       [self.build("a", "b"), self.build("b", "a")], [self.build("../escape")]):
             with self.subTest(units=units), self.assertRaises(ValueError):
                 self.plan(units)
+
+    def test_training_units_deduplicate_inputs_and_preserve_attempt_order(self):
+        attempts = self.root / "attempts.jsonl"
+        sequence = {"model": "local", "candidates": ["first", "second"]}
+        rows = [sequence, dict(sequence, manifest="completion.json"), dict(sequence, candidates=["second", "first"])]
+        attempts.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        units = collection_units(["base.mm", "client.mm", "./base.mm"], attempts)
+        self.assertEqual([u["kind"] for u in units], ["extract", "extract", "rollout", "rollout"])
+        self.assertEqual([u["candidates"] for u in units[2:]], [["first", "second"], ["second", "first"]])
+        for row in [{"manifest": "../other", "candidates": ["x"]}, {"candidates": []}, {"unexpected": "field"}]:
+            with self.subTest(row=row), self.assertRaisesRegex(ValueError, "attempts.jsonl:2"):
+                attempts.write_text(json.dumps(sequence) + "\n" + json.dumps(row))
+                collection_units([], attempts)
+
+    def test_collection_globs_expand_relative_to_the_project(self):
+        (self.root / "src/sub").mkdir(parents=True)
+        for name in ("src/B.v", "src/sub/A.v"):
+            (self.root / name).touch()
+        units = collection_units(entrypoints_in(self.root, ["src/**/*.v", "./src/B.v"]), None)
+        self.assertEqual([unit["entrypoint"] for unit in units], ["src/B.v", "src/sub/A.v"])
+        for invalid in ("../*.v", "missing/**/*.v"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                list(entrypoints_in(self.root, [invalid]))
+
+    def test_equivalent_task_manifests_share_one_recorded_run(self):
+        rows = [dict(kind="rollout", manifest=name, candidates=[edit], id=str(i))
+                for i, (name, edit) in enumerate([("first.json", "a"), ("alias.json", "a"), ("alias.json", "b")])]
+        with patch("itpeval.backends.projects.build_task", return_value=Namespace(task_id="same")) as build:
+            units = list(bind_units(rows, Namespace(lock_path=self.manifest), 180))
+        self.assertEqual([u["candidates"] for u in units], [["a"], ["b"]])
+        self.assertEqual(build.call_count, 2)
 
     def test_exact_proof_partition_and_barrier(self):
         src = self.root / "test.mm"

@@ -3,6 +3,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -123,12 +124,37 @@ class TrainingDataTest(unittest.TestCase):
                 for name in ("declarations", "contexts", "dependencies"):
                     (bundle / f"{name}.jsonl").touch()
             out = root / "export"
-            result = export_training_data(out, bundles=bundles, split="train", exclude_source_hashes=[holdout])
+            replica = root / "replica" / bundles[0].name
+            shutil.copytree(bundles[0], replica)
+            result = export_training_data(out, bundles=[*bundles, replica], split="train", exclude_source_hashes=[holdout])
             self.assertEqual(result["views"]["pretraining"], 1)
             source, = read_jsonl(out / "pretraining.jsonl")
             self.assertEqual(source["text"], "same source")
             self.assertEqual(source["split"], "train")
             self.assertEqual([origin["extraction_id"] for origin in source["origins"]], ["bundle-a", "bundle-b"])
+
+    @unittest.skipUnless((EVIDENCE / "conformance.json").is_file(), "requires repository evidence")
+    def test_offline_fleet_export_matches_the_receipt_and_keeps_the_live_binding(self):
+        episode = lean_episode()
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work = root / "fleet"
+            work.mkdir()
+            jsonl(work / "episodes.jsonl", [episode])
+            unit = {"id": "first", "kind": "rollout", "lock": "/cluster/lock.json", "manifest": "proof.json"}
+            (root / "plan.json").write_text(json.dumps({"units": [unit]}))
+            receipt = {"id": "first", "kind": "rollout", "status": "passed", "episodes": "episodes.jsonl",
+                       "prover": "lean4", "task_id": episode["task_id"]}
+            (work / "report.json").write_text(json.dumps({"units": [receipt]}))
+            with patch("itpeval.learning.training_data.load_project", side_effect=AssertionError("offline export")):
+                result = export_training_data(root / "data", collections=[root, root])
+            self.assertEqual(result["views"]["grpo"], 1)
+            self.assertEqual(result["runtime_tasks"][episode["task_id"]]["lock_path"], unit["lock"])
+            receipt["task_id"] = "wrong-target"
+            (work / "report.json").write_text(json.dumps({"units": [receipt]}))
+            with self.assertRaisesRegex(ValueError, "receipt"):
+                export_training_data(root / "bad", collections=[root])
+            self.assertFalse((root / "bad").exists())
 
 
 if __name__ == "__main__":

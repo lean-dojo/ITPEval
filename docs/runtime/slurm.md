@@ -1,4 +1,38 @@
-# Slurm builds and proof checks
+# Slurm builds, proof checks and training data
+
+## Collect training data
+
+Each Slurm worker can extract a library entrypoint or check a sequence of model-generated proofs against one reviewed theorem. Fleet locks the project once, assigns independent units to the selected CPU nodes, and passes their results to the same exporter as `itpeval training-data native`. Choose any of the ten built-in provers. The toolchain, inputs and output directory must be visible on each node.
+
+From an ITPEval checkout with Metamath installed, submit a two-node example.
+
+```bash
+sbatch --nodes=2 --ntasks-per-node=1 --cpus-per-task=1 --time=00:15:00 \
+  --wrap='itpeval fleet collect metamath --project itpeval/tests/fixtures/projects/metamath/library --entrypoint base.mm client.mm --output build/mm-training'
+```
+
+The two entrypoints share a source file. Their native extractors may revisit that dependency on both nodes. The export records both origins and writes its text once. Read `build/mm-training/data/pretraining.jsonl` for source text and `retrieval.jsonl` for premise pairs when the prover observed proof dependencies. The manifest gives the count for each view. For a whole source tree, pass a quoted pattern such as `--entrypoint 'src/**/*.v'` for Rocq. Fleet expands it relative to the project and schedules each matching file once. A single entrypoint occupies one worker. Use `--lock PATH` for projects with prepared dependencies. Place the output outside the source project.
+
+### Collect feedback on model outputs
+
+Create `attempts.jsonl` on shared storage. Each line names a project-relative completion manifest and lists proof fragments in the order your model tried them. The manifest defaults to `completion.json`. These two lines use the bundled Metamath completion exercise and illustrate a successful repair and a separate rejected attempt. [Define a proof task for your own theorem](../reference/task-manifests.md)
+
+```jsonl
+{"model":"my-model","candidates":["vx vx distinct","vx vy distinct"]}
+{"model":"my-model","candidates":["vx vx distinct"]}
+```
+
+Inside your CPU allocation, run the following from the checkout.
+
+```bash
+itpeval fleet collect metamath \
+  --project itpeval/tests/fixtures/projects/metamath/completion \
+  --attempts attempts.jsonl --output build/proof-training
+```
+
+Different sequences can run on different nodes. Each worker keeps one sequence in order and stops at the first accepted proof or a checker error. A rejected proof contributes a negative example. An unavailable checker leaves a diagnostic and prevents publication of an incomplete dataset. `fleet/report.json` under the output directory records worker placement and status. Each worker keeps its native episode or extraction bundle for reuse.
+
+Use both `--entrypoint` and `--attempts` to combine library and proof data in one run. The `data/` directory contains the supported views, including accepted proofs for fine-tuning, repair and preference pairs, trajectories, and prompts with lock bindings for live rewards. Add `--format parquet` with the Parquet extra installed or `--style chat` for conversational examples. Select `--split train` only for inputs you have assigned to training. Model generation and optimizer steps run in your own training stack. [Combine runs across provers](../guides/training-data/export-a-dataset.md) · [Load the datasets](../guides/training-data/load-datasets.md)
 
 ## One command per prover
 
@@ -133,6 +167,10 @@ The coordinator releases a unit after every prerequisite passes. A rejection, mi
 From the checkout, reproduce the ten-prover positive and negative controls in the same allocation with `python -m benchmarks.runtime.slurm_controls --prefix "$ITPEVAL_PREFIX" --output runs/controls`. Use `--provers metamath mizar pvs` for a smaller run. The benchmark checks each verdict against its reviewed expectation, including the negative controls.
 
 ## Two-node validation
+
+In Slurm job 8896677, two CPU nodes collected training data from a small completion project for each of the ten provers. Each project supplied one rejected attempt and a two-attempt repair. The combined JSONL and Parquet exports agreed on 30 checked attempts, 10 supervised examples, 10 preference pairs, and 10 prompts with live verifier bindings. A separate Metamath library test combined overlapping entrypoints into three unique source texts and nine premise pairs.
+
+To run the collection test with all ten toolchains installed, point `ITPEVAL_TEST_SLURM_PROJECTS` at a writable shared directory inside a two-node allocation and run `python -m unittest itpeval.tests.test_fleet_projects.NativeFleetProjects.test_training_collection_shares_a_lock_across_cpu_nodes`.
 
 Each of the ten named builders ran from its own sample project using exactly `--nodes=2 --ntasks-per-node=1 --cpus-per-task=1 --trace`. All ten passed from the checkout (job 8867028) and from an installed wheel (job 8869106). The installed Metamath command split a two-proof database across both hosts. The installed Rocq command built a three-module import graph on both hosts, produced byte-identical `.vo` files to stock Make, dispatched zero compiles on a warm build, and rebuilt the affected chain after a proof failure and repair. A one-unit project can use only one worker. To reproduce the test, set `ITPEVAL_TEST_SLURM_PROJECTS` to a writable shared directory inside a two-node CPU allocation with the ten toolchains installed and run `python -m unittest itpeval.tests.test_fleet_projects`.
 

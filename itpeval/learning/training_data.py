@@ -83,7 +83,7 @@ def _arrow_schemas(chat):
 
 
 def _sources(bundles, excluded):
-    by_hash = defaultdict(list)
+    by_hash = defaultdict(dict)
     locations = {}
     for bundle in bundles:
         report = json.loads((bundle / "report.json").read_bytes())
@@ -93,15 +93,15 @@ def _sources(bundles, excluded):
                 raise ValueError(f"invalid source hash in {bundle}")
             if key not in excluded:
                 locations.setdefault(key, bundle / "blobs" / key[:2] / key[2:])
-                by_hash[key].append({
-                    "prover": report["prover"], "environment_id": report["environment_id"],
-                    "source_path": source_path, "extraction_id": bundle.name,
-                })
+                origin = (report["prover"], report["environment_id"], source_path, bundle.name)
+                by_hash[key][origin] = None
     for key, origins in sorted(by_hash.items()):
         raw = locations[key].read_bytes()
         if digest(raw) != key:
             raise ValueError(f"source blob does not match its receipt: {key}")
-        yield {"text": raw.decode("utf-8"), "source_sha256": key, "origins": origins}
+        yield {"text": raw.decode("utf-8"), "source_sha256": key,
+               "origins": [{"prover": prover, "environment_id": env, "source_path": source, "extraction_id": bundle_id}
+                           for prover, env, source, bundle_id in origins]}
 
 
 def _retrieval(bundles):
@@ -136,14 +136,25 @@ def _prompt_row(task, chat):
             "prompt": _message("user", task_prompt(task, include_allowed_edits=False), chat)}
 
 
-def _trajectories(paths, chat, emit, runtime_tasks):
+def _trajectories(paths, chat, emit, runtime_tasks, worker_bindings):
     seen_episodes = {}
     seen_repairs, seen_answers = set(), set()
     tasks = {}
     labels = defaultdict(dict)
+    prompts_from_locks = set(runtime_tasks)
     for path in paths:
-        for record in read_jsonl(path):
+        binding = worker_bindings.get(path)
+        count = 0
+        for count, record in enumerate(read_jsonl(path), 1):
             episode = Episode.from_dict(record)
+            task = TaskSpec.from_dict(episode.task)
+            if binding is not None:
+                task_id, prover, lock, name = binding
+                if count != 1 or (task.task_id, task.prover) != (task_id, prover):
+                    raise ValueError(f"episode differs from its Fleet worker receipt: {path}")
+                # Offline exports carry the binding. The live reward function reopens and validates it.
+                runtime_tasks.setdefault(task_id, {"lock_path": lock, "manifest_path": name,
+                                                   "environment_id": task.environment_id, "prover": prover})
             key = (episode.task_id, episode.run_id)
             # A batched run can contain several tasks. Archived copies of the same task/run are duplicates.
             record_hash = digest(encode(record))
@@ -152,14 +163,13 @@ def _trajectories(paths, chat, emit, runtime_tasks):
                     raise ValueError(f"conflicting episode records for task and run {key}")
                 continue
             seen_episodes[key] = record_hash
-            task = TaskSpec.from_dict(episode.task)
             prompt_text = task_prompt(task, include_allowed_edits=False)
             identity = {"task_id": task.task_id, "environment_id": task.environment_id, "prover": task.prover}
             common = {**identity, "prompt": _message("user", prompt_text, chat)}
             metadata = {**identity, "run_id": episode.run_id}
             if task.task_id not in tasks:
                 tasks[task.task_id] = common
-                if task.task_id not in runtime_tasks:
+                if task.task_id not in prompts_from_locks:
                     emit("grpo", common)
             final = VerificationEvidence.from_dict(episode.final_evidence)
             final_accepted = proof_reward(task, final).value == 1.0
@@ -200,6 +210,8 @@ def _trajectories(paths, chat, emit, runtime_tasks):
                         emit("repair", {**metadata, "prompt": _message("user", repair_prompt, chat),
                                         "completion": _message("assistant", candidate, chat), "step": row["step"]})
                 previous = row if not accepted else None
+        if binding is not None and count == 0:
+            raise ValueError(f"empty Fleet episode file: {path}")
 
     for task_id, attempts in labels.items():
         common = tasks[task_id]
@@ -264,38 +276,49 @@ def _proof_steps(paths):
                     before = feedback
 
 
-def export_training_data(output: Path, *, bundles=(), catalog: Path | None = None, episodes=(), native_episodes=(), locks=(),
-                         task_manifest="completion.json",
-                         format="jsonl", style="standard", split=None, exclude_source_hashes=()):
-    """Create trainer views in a new directory and return their manifest."""
+def validate_export_options(*, format, style, split, exclude_source_hashes):
     if format not in {"jsonl", "parquet", "both"}:
         raise ValueError("format must be jsonl, parquet or both")
     if style not in {"standard", "chat"} or split not in {None, "train", "validation", "test"}:
         raise ValueError("invalid trainer style or split")
     excluded = set(exclude_source_hashes)
-    if any(not SHA256.fullmatch(key) for key in excluded):
+    if any(not isinstance(key, str) or not SHA256.fullmatch(key) for key in excluded):
         raise ValueError("expected one lowercase SHA-256 per excluded source")
-    libraries = ()
-    if catalog is not None:
-        from itpeval.corpus.library_collection import load_catalog
-
-        libraries = load_catalog(catalog)
-    catalog_bundles = [bundle for library in libraries for bundle in library.bundles]
-    bundles = sorted({Path(path).resolve() for path in (*bundles, *catalog_bundles)})
-    episodes = sorted({Path(path).resolve() for path in episodes})
-    native_episodes = sorted({Path(path).resolve() for path in native_episodes})
-    locks = sorted({Path(path).resolve() for path in locks})
-    if not bundles and not episodes and not native_episodes and not locks:
-        raise ValueError("pass at least one extraction bundle, episode file or environment lock")
-    output = Path(output).absolute()
-    if output.exists():
-        raise FileExistsError(output)
     schemas = None
     if format in {"parquet", "both"}:
         try:
             schemas = _arrow_schemas(style == "chat")
         except ImportError as error:
             raise ValueError("Parquet export requires the itpeval[parquet] extra") from error
+    return excluded, schemas
+
+
+def export_training_data(output: Path, *, bundles=(), catalog: Path | None = None, episodes=(), native_episodes=(), locks=(),
+                         task_manifest="completion.json", collections=(),
+                         format="jsonl", style="standard", split=None, exclude_source_hashes=()):
+    """Create trainer views in a new directory and return their manifest."""
+    excluded, schemas = validate_export_options(format=format, style=style, split=split,
+                                                exclude_source_hashes=exclude_source_hashes)
+    from itpeval.corpus.library_collection import load_catalog
+    libraries = list(load_catalog(catalog)) if catalog is not None else []
+    episodes = {Path(path).resolve() for path in episodes}
+    worker_bindings = {}
+    for directory in sorted({Path(path).resolve() for path in collections}):
+        from itpeval.runtime.fleet_collect import training_inputs
+        snapshots, bindings = training_inputs(directory)
+        libraries.extend(snapshots)
+        worker_bindings.update(bindings)
+    libraries = list(dict.fromkeys(libraries))
+    catalog_bundles = [bundle for library in libraries for bundle in library.bundles]
+    bundles = sorted({Path(path).resolve() for path in (*bundles, *catalog_bundles)})
+    episodes = sorted(episodes.union(worker_bindings))
+    native_episodes = sorted({Path(path).resolve() for path in native_episodes})
+    locks = sorted({Path(path).resolve() for path in locks})
+    if not bundles and not episodes and not native_episodes and not locks:
+        raise ValueError("pass at least one extraction bundle, episode file, environment lock or Fleet collection")
+    output = Path(output).absolute()
+    if output.exists():
+        raise FileExistsError(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as temp:
         stage = Path(temp) / "data"
@@ -320,7 +343,7 @@ def export_training_data(output: Path, *, bundles=(), catalog: Path | None = Non
                     runtime_tasks[task.task_id] = {"lock_path": str(lock), "manifest_path": task_manifest,
                                                    "environment_id": task.environment_id, "prover": task.prover}
                     emit("grpo", _prompt_row(task, style == "chat"))
-            _trajectories(episodes, style == "chat", emit, runtime_tasks)
+            _trajectories(episodes, style == "chat", emit, runtime_tasks, worker_bindings)
             for row in _proof_steps(native_episodes):
                 emit("proof_steps", row)
 
@@ -351,24 +374,34 @@ def export_training_data(output: Path, *, bundles=(), catalog: Path | None = Non
 def add_arguments(parser):
     parser.add_argument("--bundle", type=Path, action="append", default=[], help="repeat for each native extraction bundle")
     parser.add_argument("--catalog", type=Path, help="library catalog of native extraction bundles")
+    parser.add_argument("--collection", type=Path, metavar="DIR", action="extend", nargs="+", default=[],
+                        help="combine one or more Fleet runs, including their bundles, episodes and task locks")
     parser.add_argument("--episodes", type=Path, action="append", default=[], help="repeat for each episodes.jsonl file")
     parser.add_argument("--native-episodes", type=Path, action="append", default=[],
                         help="repeat for each goal/action episode JSONL file")
     parser.add_argument("--lock", type=Path, action="append", default=[], help="repeat for each local GRPO task environment")
     parser.add_argument("--task-manifest", default="completion.json", help="relative task manifest for the provided locks")
     parser.add_argument("--output", type=Path, required=True, help="new training export directory")
+    add_export_options(parser)
+
+
+def add_export_options(parser):
     parser.add_argument("--format", choices=("jsonl", "parquet", "both"), default="jsonl")
     parser.add_argument("--style", choices=("standard", "chat"), default="standard")
     parser.add_argument("--split", choices=("train", "validation", "test"), help="label these author-selected inputs")
     parser.add_argument("--exclude-source-hashes", type=Path, help="held-out SHA-256 hashes, one per line (pretraining)")
 
 
-def run_command(args):
+def export_options(args):
     exclude = args.exclude_source_hashes
+    return dict(format=args.format, style=args.style, split=args.split,
+                exclude_source_hashes=exclude.read_text().split() if exclude else ())
+
+
+def run_command(args):
     manifest = export_training_data(args.output, bundles=args.bundle, catalog=args.catalog,
                                     episodes=args.episodes, native_episodes=args.native_episodes, locks=args.lock,
-                                    task_manifest=args.task_manifest, format=args.format, style=args.style, split=args.split,
-                                    exclude_source_hashes=exclude.read_text().split() if exclude else ())
+                                    task_manifest=args.task_manifest, collections=args.collection, **export_options(args))
     print(json.dumps(manifest, sort_keys=True))
     return 0
 

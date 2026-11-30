@@ -11,16 +11,16 @@ import sys
 from itpeval.backends.projects import build_task
 from itpeval.backends.registry import curated_project, prover_ids
 from itpeval.cli.lib import default_prefix
-from itpeval.core.episodes import Action, Episode
+from itpeval.core.episodes import Episode
 from itpeval.core.records import digest
 from itpeval.core.types import TaskSpec
 from itpeval.corpus.contexts import ContextTable
 from itpeval.corpus.storage import jsonl, read_jsonl
 from itpeval.environments import load_project, prepare_project
 from itpeval.extraction import extract_project
-from itpeval.learning.episodes import export_jsonl, replay, task_prompt
+from itpeval.learning.episodes import export_jsonl, replay
 from itpeval.learning.manifests import RunManifest
-from itpeval.learning.rollouts import rollout
+from itpeval.learning.rollouts import recorded_manifest, rollout_recorded
 
 
 def completion_row(prepared, cache: Path, manifest_path: str = "completion.json"):
@@ -61,27 +61,19 @@ def run_prepared(prepared, cache: Path, output: Path, *, manifest_path: str = "c
             raise ValueError("provide prerecorded certificate candidates for a detached proof task")
         reference, incorrect = task.allowed_edits[:2]
         candidates = [incorrect, reference]
-    if not isinstance(candidates, (list, tuple)) or not candidates or not all(isinstance(v, str) for v in candidates):
-        raise ValueError("candidates must be a nonempty sequence of proof fragments")
-    manifest = RunManifest.for_proof_task(task, dataset_id, digest(task_prompt(task)),
-                                          {"id": "prerecorded", "edits": list(candidates)}, seed=0,
-                                          max_attempts=len(candidates))
+    manifest = recorded_manifest(task, dataset_id, candidates)
     if archive_run:
         output = output / manifest.run_id
     path = output / "episodes.jsonl"
     manifest.bind(path)
     jsonl(output / "dataset.jsonl", [row])
 
-    def generate(_, history):
-        candidate = candidates[len(history)]
-        return Action("edit_document", candidate, candidate)
-
     if path.is_file():
         episode = Episode.from_dict(json.loads(path.read_bytes()))
         if episode.run_id != manifest.run_id:
             raise ValueError("saved episode differs from its run manifest")
     else:
-        episode = rollout(task, prepared, manifest, generate)
+        episode = rollout_recorded(task, prepared, manifest)
         export_jsonl([episode], path, view="episodes")
     export_jsonl([episode], output / "attempts.jsonl")
     export_jsonl([episode], output / "supervised.jsonl", view="supervised")

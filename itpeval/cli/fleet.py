@@ -1,7 +1,7 @@
 """Slurm commands for native prover builds and proof workloads."""
 from pathlib import Path
 
-from itpeval.backends.registry import prover_ids
+from itpeval.backends.registry import project_prover_ids, prover_ids
 from itpeval.runtime.fleet import run_fleet
 from itpeval.runtime.fleet_project import build_project
 
@@ -22,6 +22,23 @@ def add_commands(commands):
     run.add_argument("--output", required=True, type=Path, help="new directory on shared storage")
     resource_options(run, default_tasks=1)
     run.set_defaults(func=run_fleet)
+    from itpeval.learning.training_data import add_export_options
+    from itpeval.runtime.fleet_collect import collect
+
+    gather = actions.add_parser("collect", help="collect native library and proof-attempt data for training")
+    gather.add_argument("prover", nargs="?", choices=project_prover_ids(), help="prover for the project (inferred from a lock)")
+    source = gather.add_mutually_exclusive_group()
+    source.add_argument("--project", type=Path, help="source directory (default: current directory)")
+    source.add_argument("--lock", type=Path, help="existing shared environment lock, including its dependencies")
+    gather.add_argument("--entrypoint", metavar="FILE", nargs="+", action="extend", default=[],
+                        help="project-relative entrypoints or quoted file globs")
+    gather.add_argument("--attempts", type=Path, help="JSONL of ordered model candidates for reviewed proof tasks")
+    gather.add_argument("--output", type=Path, required=True, help="new directory on shared storage outside the source project")
+    gather.add_argument("--timeout-s", type=int, default=180, help="native extraction timeout in seconds")
+    gather.add_argument("--trace", action="store_true", help="show worker placement")
+    resource_options(gather)
+    add_export_options(gather)
+    gather.set_defaults(func=collect)
     for prover in prover_ids():
         name = "lean" if prover == "lean4" else prover
         build = actions.add_parser(f"{name}-build", help=f"build a {name} project in a Slurm allocation")

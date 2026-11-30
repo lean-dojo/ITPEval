@@ -74,6 +74,34 @@ class FleetCommands(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("ITPEVAL_TEST_SLURM_PROJECTS"), "requires all ten native tools and two CPU nodes")
 class NativeFleetProjects(unittest.TestCase):
+    def test_training_collection_shares_a_lock_across_cpu_nodes(self):
+        from itpeval.backends.registry import curated_project
+        from itpeval.learning.training_data import export_training_data
+        with tempfile.TemporaryDirectory(dir=os.environ["ITPEVAL_TEST_SLURM_PROJECTS"]) as tmp:
+            root = Path(tmp)
+            collections = []
+            for prover in prover_ids():
+                with self.subTest(prover=prover):
+                    source = curated_project(prover)
+                    target = json.loads((source / "completion.json").read_bytes())
+                    accepted, rejected = target["allowed_edits"][:2]
+                    attempts = root / f"{prover}.jsonl"
+                    attempts.write_text(json.dumps({"candidates": [rejected, accepted]}) + "\n" +
+                                        json.dumps({"candidates": [rejected]}) + "\n")
+                    output = root / prover
+                    subprocess.run([sys.executable, "-m", "itpeval.cli", "fleet", "collect", prover, *FLAGS,
+                                    "--project", str(source), "--entrypoint", target["entrypoint"],
+                                    "--attempts", str(attempts), "--output", str(output)], check=True)
+                    units = json.loads((output / "fleet/report.json").read_bytes())["units"]
+                    self.assertEqual(len({row["host"] for row in units}), 2)
+                    self.assertEqual([row["task_success"] for row in units if row["kind"] == "rollout"], [True, False])
+                    collections.append(output)
+            export = export_training_data(root / "mixed", collections=collections)
+            total = len(prover_ids())
+            self.assertEqual(len(export["runtime_tasks"]), total)
+            self.assertEqual(export["views"]["trajectory"], total * 3)
+            self.assertEqual([export["views"][v] for v in ("sft", "repair", "preference")], [total] * 3)
+
     def test_same_invocation_from_each_project(self):
         with tempfile.TemporaryDirectory(dir=os.environ["ITPEVAL_TEST_SLURM_PROJECTS"]) as tmp:
             root = Path(tmp)
