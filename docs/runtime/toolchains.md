@@ -1,6 +1,6 @@
 # Installation
 
-Install ITPEval and the native prover on the machine that will check your proofs. The API and CLI share a toolchain prefix. Use the prover version your project’s libraries expect. [Library setup by prover](../provers/index.md)
+If you want to check a Lean proof, start with ITPEval and Lean. Install them on the machine where you’ll run the check. Python and the command line look for Lean in the same directory, called the toolchain prefix. If you already have a project, use the prover version its libraries expect. [Library setup by prover](../provers/index.md)
 
 ## Set up your platform
 

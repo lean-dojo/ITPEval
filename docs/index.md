@@ -1,10 +1,10 @@
 ---
 title: ITPEval documentation
-description: Evaluate autoformalization, auto-informalization, and cross-prover translation. Check proposed proofs, build datasets from formal libraries, and train proof-writing agents in Python.
+description: Check a proof, translate a theorem between provers, or collect a library of proofs for training on Slurm.
 ---
 
 # ITPEval
 
 <p class="subtitle">Interactive theorem proving in Python</p>
 
-Work with ten theorem provers through one Python interface. Start with a single theorem or distribute a library build across CPU nodes.
+A theorem you know in Lean can look quite different in Rocq. We use ITPEval to read the two statements together, see which assumptions carried over, and check each proof in its own prover. The same Python tools work across ten provers.

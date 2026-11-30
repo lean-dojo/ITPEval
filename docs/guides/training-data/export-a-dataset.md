@@ -1,6 +1,6 @@
 # Export a training dataset
 
-Run from the checkout with Metamath installed. For Parquet, install ITPEval with `python -m pip install -e '.[parquet]'`. [Extract your own project](../extract-and-build-a-dataset/extract-a-library.md#extract-your-own-project)
+We’ll use a proof from a library and a pair of attempts at another theorem. The first attempt fails and the second fixes it. Run the example from the checkout with Metamath installed. To write Parquet as well as JSONL, run `python -m pip install -e '.[parquet]'`. [Use your own library](../extract-and-build-a-dataset/extract-a-library.md#extract-your-own-project)
 
 ```bash
 # Export the library and read the path to the resulting bundle.
@@ -29,7 +29,7 @@ itpeval training-data native --collection build/lean-training build/metamath-tra
 
 ## Train a whole-proof generator
 
-All ten provers export supported library proofs to `full_proofs.jsonl` or `full_proofs.parquet`. Train on `prompt` → `completion`. The answer is the complete authored proof. The prompt shows the declaration with a `<PROOF>` gap. ACL2, HOL Light and PVS use the theorem name and native statement as the prompt.
+Open `full_proofs.jsonl` and look at one row. What would your model see? Usually `prompt` is the declaration with a `<PROOF>` gap. For ACL2, HOL Light and PVS it’s the theorem name and native statement. In all ten provers, `completion` is the whole proof as the author wrote it. The table below lists the forms you can collect in JSONL or Parquet.
 
 `metadata` records the type, imports, context ID, checking status and completion kind. Read `[proof_start_byte, proof_end_byte)` from `proof_source_path` and check the file against `proof_source_sha256` to recover the answer. The declaration has its own file, hash and range. A source-hash holdout on either file excludes the row. Keep proof-derived metadata out of evaluation prompts.
 

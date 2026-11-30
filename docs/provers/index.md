@@ -1,6 +1,6 @@
 # Provers and libraries
 
-Choose a prover to read a native proof and load your own project. Each library section explains what to build or install, what can be reused, and how to check a file, session, or database with ITPEval. [VS Code exercises](../start/proof-completion.md#choose-your-prover)
+Pick a prover you use, or one you’ve always wanted to try. The worked proof shows what a theorem looks like in its own language. If you’ve brought a project, the library examples show which dependencies to build and how to check your files. [Try a proof in VS Code](../start/proof-completion.md#choose-your-prover)
 
 | Prover | Worked proof | Logical foundation | Library examples |
 |---|---|---|---|

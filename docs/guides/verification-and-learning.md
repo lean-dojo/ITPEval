@@ -1,6 +1,6 @@
 # Proof repair and agent training
 
-An agent proposes a proof, reads the native checker feedback, and can revise its next attempt. The episode records the full run.
+Suppose your agent’s first proof fails and its second proof works. What did it change? An *episode* keeps both attempts in order, along with the prover’s answer to each. You can replay the repair or use it as a training example.
 
 <span id="the-proof-environment"></span>
 

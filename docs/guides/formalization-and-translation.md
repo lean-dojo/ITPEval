@@ -2,14 +2,14 @@
 
 ## Formalize your own text
 
-On x86-64 Linux, install ITPEval in your Python environment and install the checker for your target. On Slurm, run the installer and native checks on a CPU node. [Platform prerequisites](../runtime/toolchains.md)
+Let’s start with “Every object is equal to itself” and write it in Metamath. On x86-64 Linux, install ITPEval and the Metamath checker in your working environment. On Slurm, do this on a CPU node and run the checks there too. [Platform prerequisites](../runtime/toolchains.md)
 
 ```bash
 python -m pip install 'itpeval @ git+https://github.com/lean-dojo/ITPEval.git@release'
 itpeval toolchains install metamath
 ```
 
-**Using Codex or Claude Code.** Enter the English directly into your agent, or save it in `claim.txt`. For example, ask “Read `claim.txt`, write the assertion in `claim.mm` and run `itpeval formalize metamath --check claim.mm`. Show me how the variables and hypotheses correspond.” The agent uses its own session. The check runs locally and needs no model credentials. You can edit the same native file and rerun the check yourself.
+**If you’re using Codex or Claude Code**, paste the sentence into your session or save it in `claim.txt`. For the file version, ask “Read `claim.txt` and write the assertion in `claim.mm`. Check it with `itpeval formalize metamath --check claim.mm`, then show me where the assertion says that an object equals itself.” Open the file your agent wrote. You can edit it and rerun that check locally without a model key.
 
 **Using a local model.** Start your model server with an OpenAI-compatible chat completions endpoint. Set its API base URL and the exact model ID it serves. For a server on the same CPU node, a typical setup looks like this.
 
@@ -27,7 +27,7 @@ All ten targets accept `itpeval formalize PROVER --check FILE`. For Metamath, th
 
 ## Translate your own theorem
 
-In Codex or Claude Code, ask “Read `DoubleFlip.lean`, translate the theorem and its proof into Rocq in `DoubleFlip.v`, and run `itpeval port check DoubleFlip.v --prover rocq`.” Install Rocq for this example. Review that the two declarations express the same theorem. For a project port, the plugin records the dependencies, the target build and the statement review. [Install the port plugin](../agents/index.md#install-the-plugin)
+Say you already have a Lean proof in `DoubleFlip.lean` and want to see how it reads in Rocq. Install Rocq, then ask your coding agent “Translate the theorem and proof into `DoubleFlip.v` and run `itpeval port check DoubleFlip.v --prover rocq`.” Open the two files side by side. Do they make the same assumptions and reach the same conclusion? For a project port, the plugin keeps that review together with the dependencies and target build. [Install the port plugin](../agents/index.md#install-the-plugin)
 
 For a **statement draft** from your local or hosted model, give the source language, target and file. This example writes `DoubleFlip.v` beside the original and checks it with Rocq. If the file declares several theorems, select one with `--main NAME`.
 
@@ -102,14 +102,14 @@ The cycle runner starts with English, generates a formal statement, turns it bac
 
 In the paper’s worked example, a logarithm problem formalized over natural numbers in the reference came back with real-valued variables. The generated Lean versions preserved that change through both passes. A reader comparing only the two generated versions could miss the change of domain. [Worked example, Appendix E.1](https://arxiv.org/html/2607.19407v1#A5.SS1.SSS0.Px1)
 
-To run this record, install the evaluation extra and target provers, then configure a model provider. [Evaluation setup](../benchmarks/translation.md#quick-start)
+To try the same problem, run the following from the repository root. Install the evaluation extra and target provers and configure a model provider for the generation step. [Evaluation setup](../benchmarks/translation.md#quick-start)
 
 ```python
 # Select the paper's worked example from the released miniF2F records.
 import json
 from pathlib import Path
 
-records = Path("eval/data/minif2f_nl4itp.jsonl").read_text(encoding="utf-8").splitlines()
+records = Path("paper/eval/data/minif2f_nl4itp.jsonl").read_text(encoding="utf-8").splitlines()
 record = next(line for line in records if json.loads(line)["name"] == "aime_1983_p1")
 # Keep only the selected record so the round trip processes one problem.
 folder = Path("build/aime-round-trip")

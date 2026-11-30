@@ -1,6 +1,6 @@
 # Work with your own files
 
-Each adapter follows its prover's rules for filenames, load paths, and build files. [Find your prover and its libraries](../provers/index.md)
+Start with the file the prover normally opens. That might be a single Lean file, or a Metamath database that reads several other files. Keep it in its project so the checker can find its imports. [Find your prover and its libraries](../provers/index.md)
 
 | What you have | What to use |
 |---|---|

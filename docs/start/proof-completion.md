@@ -1,12 +1,12 @@
 # Complete a proof in VS Code
 
-Suppose you have a theorem and want to try several ways to prove it. A proof-completion task tells ITPEval which theorem to check and which part of the file a candidate may edit. That part can be a tactic in Lean, a sequence of labels in Metamath, or a hint that tells ACL2 where to look.
+Open one of the exercises and run the checker on the starter proof. It’s meant to fail. Your job is to keep the theorem and change the part that proves it. In Lean that might be a single tactic. In Metamath you’ll edit a sequence of labels. In ACL2 you can give the prover a hint.
 
-You can edit the file yourself in VS Code, replay the example’s two attempts, or connect a model to propose a fragment. The native prover checks each candidate against the same theorem. For a normal file check, including changes to a theorem statement, pass the file directly to the prover through ITPEval. [Check a file you already have](../guides/work-with-a-library.md#check-a-file-you-already-have)
+Try the repair yourself, replay both attempts, or give the editable fragment to a model. If you’re also writing the statement, you can check your own file directly. [Check a file you already have](../guides/work-with-a-library.md#check-a-file-you-already-have)
 
 ## Choose your prover
 
-Choose an exercise in your prover’s own language. Each guide shows where to edit the proof and how to check it from your editor.
+Pick a prover you know, or follow the Rocq exercise below. The table shows the edit that gets each example to pass.
 
 <!-- completion-examples -->
 

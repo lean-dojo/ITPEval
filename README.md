@@ -1,8 +1,10 @@
 # ITPEval
 
-> **Review branch.** This is a development snapshot. Full release qualification for the newer proof-session and ATP features is pending. [Release checks](docs/runtime/release.md)
+When we translate a theorem from Lean to Rocq, we’d like to know whether Rocq accepts the proof and whether the translation still says what we meant. Consider one of the AIME problems in our benchmark. Both formal statements ask us to prove that a logarithm equals 60. In the Lean file, `x` is a natural number, so the hypothesis `1 < x` tells us that `x` is at least two. In the Rocq file, `x` is real, and even `3/2` satisfies that same bound. It’s the sort of detail we’d miss if we only compared the conclusions. [Read the two statements for `aime_1983_p1`](paper/eval/data/minif2f_nl4itp.jsonl#L243)
 
-ITPEval gives ten theorem provers a common Python interface. Check a file, extract a library, or run an agent that proposes proof edits and learns from the native checker’s feedback. Replay attempts and export them for training. [Quickstart](docs/start/quickstart.md) · [Features](docs/start/features.md)
+ITPEval gives us a common Python interface to ten proof assistants. We use it to read statements side by side, try proofs in the prover they were written for, and save what the checker said about each attempt. You can start with a single file. When you have a library of proofs to check or collect for training, Fleet can share that work across CPU nodes on Slurm. [Quickstart](docs/start/quickstart.md) · [Features](docs/start/features.md)
+
+> **Review branch.** This is a development snapshot. Full release qualification for the newer proof-session and ATP features is pending. [Release checks](docs/runtime/release.md)
 
 ## Start with an English claim
 
@@ -16,7 +18,7 @@ ITPEval can also draft the file using a local model server or a hosted provider.
 
 From a project on shared storage, run `itpeval fleet lean-build --nodes=2 --ntasks-per-node=30 --cpus-per-task=1` inside a Slurm allocation. For Rocq, change `lean-build` to `rocq-build`. For PVS, use `pvs-build`. All ten provers take the same resource flags. This example allows up to 30 single-CPU tasks per node.
 
-Lean distributes ready Lake compiler actions, Rocq distributes ready Make compiler recipes, and Metamath splits a database by proof label. Other builders work on complete native projects, theories, articles or independent entrypoints. Use `itpeval fleet run` for batches of locked proof candidates across provers. [Project commands and examples](docs/runtime/slurm.md)
+What can two nodes check at the same time? In a Lean or Rocq build, Lake or Make tells us which modules have all their imports ready. Metamath gives us a different way to divide the work. When we checked the 48,443 proofs in a revision of `set.mm`, both workers read the same database. One checked 24,222 proof labels and the other checked 24,221. Other provers can work on independent projects, theories or articles. For a batch of proposed proofs, use `itpeval fleet run`. [Project commands and measurements](docs/runtime/slurm.md)
 
 Use the same CPU allocation to collect training data. From a Metamath project, run `itpeval fleet collect metamath --entrypoint base.mm client.mm --output ../training`. Read `../training/data/full_proofs.jsonl` for theorem statements paired with their complete label sequences. All ten provers use the same command and export supported whole proofs in their own syntax. Fleet also writes deduplicated source text and premise pairs when available. Add `--attempts attempts.jsonl` for feedback on a model’s own proofs. [Collect on Slurm](docs/runtime/slurm.md#collect-training-data) · [Proof forms and metadata by prover](docs/guides/training-data/export-a-dataset.md#train-a-whole-proof-generator)
 
@@ -31,7 +33,7 @@ python -m pip install -e .
 itpeval install metamath
 ```
 
-This example locks the bundled project and checks `|- pair x y`.
+The bundled Metamath project is small enough to see exactly what the checker cares about. Its `distinct` rule requires two different variables. Here we give it `x` and `y` and ask it to prove `|- pair x y`.
 
 ```python
 from pathlib import Path
@@ -49,7 +51,7 @@ evidence = verify(task, "vx vy distinct", prepared=project)
 assert evidence.task_success is True, evidence.stderr
 ```
 
-For your own theorem, specify the target and editable proof region. To edit a bundled exercise in VS Code, run `itpeval practice` with your prover ID. [Work with your own files](docs/guides/work-with-a-library.md) · [Try a VS Code exercise](docs/start/proof-completion.md)
+Try changing `vx vy distinct` to `vx vx distinct`. Metamath rejects the second proof because it uses `x` in both places. The theorem we asked it to prove stayed fixed. You can set up the same comparison for your own theorem by marking the part of its source a candidate may edit. To try a bundled exercise in VS Code, run `itpeval practice` with your prover ID. [Work with your own files](docs/guides/work-with-a-library.md) · [Try a VS Code exercise](docs/start/proof-completion.md)
 
 ## Extract a library for training
 
@@ -58,7 +60,7 @@ For your own theorem, specify the target and editable proof region. To edit a bu
 itpeval dataset metamath --output ./metamath-dataset
 ```
 
-Use `--project DIR --entrypoint FILE` for your own library. The export reports which fields the prover supplied. Combine libraries across provers and export JSONL or Parquet for pretraining, fine-tuning, retrieval, or reinforcement learning. [Combine libraries](docs/guides/extract-and-build-a-dataset/combine-libraries.md) · [Choose a training view](docs/guides/training-data/choose-a-view.md)
+Look up `pair-rule` in the exported premise records. You can see which earlier results were available when the author wrote the proof and which labels the proof actually used, including `pair-dv`. Use `--project DIR --entrypoint FILE` to ask the same questions of your library. The export records which of those answers each prover can give. [Combine libraries](docs/guides/extract-and-build-a-dataset/combine-libraries.md) · [Choose a training view](docs/guides/training-data/choose-a-view.md)
 
 ## Search for a proof with an ATP
 

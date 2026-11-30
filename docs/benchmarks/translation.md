@@ -2,13 +2,13 @@
 
 ![ITPEval overview](../../paper/images/overview.jpg)
 
-A translation task asks a model to write a statement or proof from one prover in another prover’s language. ITPEval runs the destination prover on the result. [Run a translation task](../guides/formalization-and-translation.md)
+Take a theorem from one prover and ask a model to write it in another. We keep the source, the proposed translation and the destination prover’s verdict so we can go back and see what changed. For a closer look at meaning, we can also take a formal statement back through English and see which assumptions survive the trip. [Try a translation](../guides/formalization-and-translation.md) · [Read the round-trip example](../guides/formalization-and-translation.md#round-trip-evaluation)
 
 The extended corpus has **2,634 items from eight datasets** and **26,340 statement records**, one per item in each of ten provers. At $10 \times 9 = 90$ directions per item, it defines **237,060 possible translation inputs**. [Dataset membership](../new_data_description.md)
 
 ## Published evaluation
 
-The paper evaluated five models across 12 ordered pairs of Lean 4, Rocq, Isabelle/HOL and HOL Light. The best first-candidate acceptance rates (pass@1) were **29.1% for statements** and **10.5% for proofs**. The authors also ran English round trips on 100 miniF2F items and used Lean’s BEq to check both directions of implication against the reference. [ITPEval paper, §§2–4](https://arxiv.org/html/2607.19407v1)
+In the paper we tried five models on all 12 translation directions between Lean 4, Rocq, Isabelle/HOL and HOL Light. The best first-candidate acceptance rates (pass@1) were **29.1% for statements** and **10.5% for proofs**. On 100 miniF2F items we also took the statements back through English and used Lean’s BEq to test whether the result implied the reference and whether the reference implied the result. [ITPEval paper, §§2–4](https://arxiv.org/html/2607.19407v1)
 
 ## How ITPEval compares
 

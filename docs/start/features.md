@@ -1,6 +1,6 @@
 # Features
 
-For a first run, follow the [quickstart](quickstart.md). For operations tested with a specific prover, see [backend capabilities](../reference/capabilities.md).
+If you have a proof open, start with that file. If you’re trying ITPEval for the first time, the quickstart gives you a theorem and shows exactly what Lean prints. [Quickstart](quickstart.md) · [What’s tested for each prover](../reference/capabilities.md)
 
 ## Check and write proofs
 

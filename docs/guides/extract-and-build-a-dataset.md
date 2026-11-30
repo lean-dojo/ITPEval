@@ -1,6 +1,6 @@
 # Library extraction and datasets
 
-An extraction bundle records declarations, source locations, and premises visible at each theorem. It also records proof references where the prover exposes them.
+When you read a proof in someone else’s library, two questions come up. Which earlier results could the author use here? Which ones did they actually use? An extraction bundle takes you back to the declaration in its source file, lists the premises in scope, and records proof references when the prover exposes them.
 
 - <span id="export-a-library"></span><span id="extract-a-large-metamath-database"></span><span id="export-parquet"></span>[Extract a library](extract-and-build-a-dataset/extract-a-library.md) from a bundled example or your own project. Choose JSONL or Parquet and use compact contexts for large Metamath databases.
 - <span id="read-an-extraction-bundle"></span><span id="look-up-premises-visible-at-a-theorem"></span>[Read an extraction bundle](extract-and-build-a-dataset/read-a-bundle.md) to check file coverage, follow source locations, and retrieve premises in scope.

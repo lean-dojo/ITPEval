@@ -1,10 +1,10 @@
 # Quickstart
 
-Check a file from Python or the command line, then set up a fixed theorem that you or an agent can try to prove. [Install ITPEval and Lean](#installation) · [Explore all features](features.md)
+We’ll start with `2 + 2 = 4`, a theorem you can check in your head. Let’s see what Lean accepts as a proof. If you’re new to ITPEval, start with [installation](#installation).
 
 ## Check a file
 
-Save the following as `MyProof.lean` in your working directory. The proof uses Lean’s built-in natural numbers, so the file is ready to check on its own. For another prover, start with its file format and use its ID in place of `lean4`. [Find your prover](../provers/index.md)
+Save this as `MyProof.lean`. Lean already knows about natural numbers, so you can run the example in an empty directory.
 
 ```lean4
 -- The two sides reduce to the same natural number.
@@ -31,7 +31,7 @@ print(result.ok)
 True
 ```
 
-`result.ok` reports whether the prover accepted the file. Inspect `result.stdout` and `result.stderr` for its messages.
+`True` means Lean accepted the file. If you get `False`, read `result.stdout` and `result.stderr` for Lean’s explanation.
 
 </section>
 <section class="interface-panel" markdown="1">
@@ -46,11 +46,13 @@ itpeval eval --prover lean4 --file MyProof.lean
 </section>
 </div>
 
-Have a project with imports? Keep the source files and their library configuration together. For example, an Isabelle session needs its theories and `ROOT` file, and a Metamath database may include other files. [Check your own project](../guides/work-with-a-library.md#check-a-file-you-already-have)
+Why did `rfl` work? Lean can compute both sides of the equality, and both give `4`. Change the right-hand side to `5`, save the file and run the same check again. This time Lean rejects the proof.
+
+For your own project, keep the file with anything it imports. You can use another prover’s ID and its native files in the same interface. [Check your own project](../guides/work-with-a-library.md#check-a-file-you-already-have) · [Find your prover](../provers/index.md)
 
 ## The task
 
-For proof completion, fix the statement before asking for a proof. The bundled task asks you to prove that every natural number equals itself, $\forall x \in \mathbb{N},\; x = x$. The candidate supplies the line after `by`. [See how to read a theorem](reading-proofs.md)
+Now suppose you want to compare two proofs of the same theorem. ITPEval comes with a small task for that. It fixes the claim that every natural number equals itself, $\forall x \in \mathbb{N},\; x = x$. You get to fill in the line after `by`. [How to read a theorem](reading-proofs.md)
 
 ```lean4
 -- The statement stays fixed. The candidate supplies the proof after "by".
@@ -87,7 +89,7 @@ print(result.checker_outcome, result.task_success)
 accepted True
 ```
 
-`checker_outcome` records the checker’s verdict. `task_success` tells you whether the candidate proved the required theorem and met the task’s other conditions. Try `"exact Eq.refl x"` for another valid proof.
+Lean accepted `rfl`, and `task_success` is `True` because it proves the required theorem under the task’s rules. Try replacing `"rfl"` with `"exact Eq.refl x"`. You’ll get the same verdict with a different proof.
 
 </section>
 <section class="interface-panel" markdown="1">
@@ -116,4 +118,4 @@ Choose your setup for [macOS](../runtime/toolchains.md#macos), [Windows](../runt
 
 ## Use a library project
 
-Each prover guide starts with native source and shows how to load its project, extract declarations and try a proof. You can also open an exercise in VS Code and check the saved file as you edit. [Prover guides](../provers/index.md) · [VS Code exercises](proof-completion.md#choose-your-prover)
+Pick a prover you already use. Its guide opens a real project and shows where one theorem gets its proof. If you’d like to edit a proof yourself, open the VS Code exercise. [Prover guides](../provers/index.md) · [VS Code exercises](proof-completion.md#choose-your-prover) · [More things to try](features.md)

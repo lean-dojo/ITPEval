@@ -2,22 +2,22 @@
 
 ## Collect training data
 
-Fleet locks the project once. Each worker extracts one library entrypoint or checks one sequence of model attempts. All ten provers use the same command. Put the toolchain, inputs and output on shared storage, with the output outside the project.
+Suppose you have two CPU nodes and want to collect proofs from a library. Give Fleet the files you’d normally ask the prover to open. In the Metamath example below, one worker starts at `base.mm` and the other at `client.mm`. Both check the same locked project.
 
-From an ITPEval checkout with Metamath installed, submit a two-node example.
+From the ITPEval checkout, submit this job with Metamath installed. Put the toolchain, inputs and output on shared storage, with the output outside the project.
 
 ```bash
 sbatch --nodes=2 --ntasks-per-node=1 --cpus-per-task=1 --time=00:15:00 \
   --wrap='itpeval fleet collect metamath --project itpeval/tests/fixtures/projects/metamath/library --entrypoint base.mm client.mm --output build/mm-training'
 ```
 
-Open `build/mm-training/data/full_proofs.jsonl` for statements paired with complete proofs. The same directory holds source text in `pretraining.jsonl`, observed premise pairs in `retrieval.jsonl` when available, and row counts in `manifest.json`. [Proof forms and evidence by prover](../guides/training-data/export-a-dataset.md#train-a-whole-proof-generator)
+When the job finishes, open `build/mm-training/data/full_proofs.jsonl` and look for `pair-rule`. You’ll see `<PROOF>` where the labels used to be. The completion gives you the exact sequence Metamath checked. In the same directory, `pretraining.jsonl` holds source text, `retrieval.jsonl` holds observed premise pairs when available, and `manifest.json` counts the rows. [Proof forms and evidence by prover](../guides/training-data/export-a-dataset.md#train-a-whole-proof-generator)
 
 For a source tree, pass a quoted project-relative pattern such as `--entrypoint 'src/**/*.v'` with `fleet collect rocq`. Workers may revisit shared imports. Use `--lock PATH` for prepared dependencies.
 
 ### Collect complete Lean proofs
 
-Inside a CPU allocation, select independent entrypoints. This example uses two FloatLib modules on stable Lean 4.36.0. Their local imports are collected automatically.
+If you’re working in Lean, try two FloatLib modules on stable Lean 4.36.0. Run this inside your CPU allocation. You only need to name the modules you want to start from. Fleet follows their local imports.
 
 ```bash
 itpeval fleet collect lean4 --project FloatLib \
@@ -50,7 +50,7 @@ Use `--entrypoint` and `--attempts` together to collect library proofs and model
 
 ## One command per prover
 
-Submit from the project directory. This batch job runs Fleet on two CPU nodes with 30 single-CPU tasks per node.
+How many CPUs will your build use? Here we ask Slurm for two nodes with 30 single-CPU tasks on each. That gives Fleet up to 60 tasks when the project has enough independent work. Submit from the project directory.
 
 ```bash
 sbatch --nodes=2 --ntasks-per-node=30 --cpus-per-task=1 --time=00:30:00 \
