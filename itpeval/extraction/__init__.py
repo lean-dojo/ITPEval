@@ -84,7 +84,8 @@ def extract_project(prepared, entrypoint: str, destination, *, timeout_s=180, co
     if context_storage == "compact":
         implementation["context_storage"] = digest(context_storage.encode())
     if prover == "pvs":
-        implementation["proof_replay"] = digest((Path(__file__).parent / "pvs_proofs.py").read_bytes())
+        implementation["proof_replay"] = digest((root / "pvs_proofs.py").read_bytes())
+        implementation["proof_summary"] = digest((root.parent / "backends/pvs/summary.py").read_bytes())
     inputs = {p.relative_to(prepared.project).as_posix(): digest(p.read_bytes())
               for p in sorted(prepared.project.rglob("*")) if p.is_file()}
     key = object_id(SCHEMA_VERSION, implementation, prepared.environment_id, inputs, entry)

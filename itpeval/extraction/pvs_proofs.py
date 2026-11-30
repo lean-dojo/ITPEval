@@ -4,6 +4,7 @@ from collections import defaultdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from itpeval.backends.pvs.summary import proof_results
 
 _NAME = rb"[A-Za-z][\w?'-]*"
 _HEADER = re.compile(rb"(" + _NAME + rb")[ \t]*:[ \t]*PROOF[ \t]*", re.I)
@@ -131,8 +132,7 @@ def _replay(ctx, path, theory, mode, raw, blocks, names, tccs):
         ctx.run(cmd, env={"PVS_LOG_DIR": str(receipts), "PVSMINUSQ": "t"}, exit_codes=(0, 142))
         summary = (receipts / "checked.summary").read_text()
         header = re.findall(r"^ Proof summary for formulas \(([^()]*)\) in theory (\S+)\s*$", summary, re.M)
-        totals = re.findall(r"^Grand Totals:\s+(\d+) proofs?, (\d+) attempted, (\d+) succeeded", summary, re.M)
-        proved = set(re.findall(r"^\s*([\w?'-]+)\.{2,}proved - complete\b", summary, re.M))
+        totals, proved = proof_results(summary)
         if (len(header) != 1 or header[0][1] != theory or set(header[0][0].split()) != requested
                 or len(totals) != 1 or tuple(map(int, totals[0])) != (len(requested), len(requested), len(proved))
                 or not proved <= requested or not tccs <= proved):

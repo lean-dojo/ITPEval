@@ -7,4 +7,4 @@ description: Evaluate autoformalization, auto-informalization, and cross-prover 
 
 <p class="subtitle">Interactive theorem proving in Python</p>
 
-Start with a proof you’re already working on. Check the file, pull definitions and theorems out of its library, or ask an agent to try the next step. You can do that from Python with any of the ten built-in provers.
+Work with ten theorem provers through one Python interface. Start with a single theorem or distribute a library build across CPU nodes.

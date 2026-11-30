@@ -2,7 +2,7 @@
 
 ## Collect training data
 
-Each Slurm worker can extract a library entrypoint or check a sequence of model-generated proofs against one reviewed theorem. Fleet locks the project once, assigns independent units to the selected CPU nodes, and passes their results to the same exporter as `itpeval training-data native`. Choose any of the ten built-in provers. The toolchain, inputs and output directory must be visible on each node.
+Fleet locks the project once. Each worker extracts one library entrypoint or checks one sequence of model attempts. All ten provers use the same command. Put the toolchain, inputs and output on shared storage, with the output outside the project.
 
 From an ITPEval checkout with Metamath installed, submit a two-node example.
 
@@ -11,9 +11,9 @@ sbatch --nodes=2 --ntasks-per-node=1 --cpus-per-task=1 --time=00:15:00 \
   --wrap='itpeval fleet collect metamath --project itpeval/tests/fixtures/projects/metamath/library --entrypoint base.mm client.mm --output build/mm-training'
 ```
 
-The two entrypoints share a source file. Their native extractors may revisit that dependency on both nodes. The export records both origins and writes its text once. Read `build/mm-training/data/pretraining.jsonl` for source text and `retrieval.jsonl` for premise pairs when the prover observed proof dependencies. The manifest gives the count for each view. For a whole source tree, pass a quoted pattern such as `--entrypoint 'src/**/*.v'` for Rocq. Fleet expands it relative to the project and schedules each matching file once. A single entrypoint occupies one worker. Use `--lock PATH` for projects with prepared dependencies. Place the output outside the source project.
+Open `build/mm-training/data/full_proofs.jsonl` for statements paired with complete proofs. The same directory holds source text in `pretraining.jsonl`, observed premise pairs in `retrieval.jsonl` when available, and row counts in `manifest.json`. [Proof forms and evidence by prover](../guides/training-data/export-a-dataset.md#train-a-whole-proof-generator)
 
-Open `build/mm-training/data/full_proofs.jsonl` for one row per supported, verified proof. Both entrypoints see `base.mm`, so each of its theorems occurs once in this view. The same command works with another prover name, project and native entrypoints. For example, use `fleet collect rocq` with `--entrypoint 'src/**/*.v'`. The supported proof syntax and the evidence available for each of the ten provers are listed in the [whole-proof dataset guide](../guides/training-data/export-a-dataset.md#train-a-whole-proof-generator).
+For a source tree, pass a quoted project-relative pattern such as `--entrypoint 'src/**/*.v'` with `fleet collect rocq`. Workers may revisit shared imports. Use `--lock PATH` for prepared dependencies.
 
 ### Collect complete Lean proofs
 
@@ -25,7 +25,7 @@ itpeval fleet collect lean4 --project FloatLib \
   --nodes 2 --ntasks-per-node 1 --cpus-per-task 1 --output build/floatlib
 ```
 
-Open `build/floatlib/data/full_proofs.jsonl`. Each row pairs the theorem declaration with its entire checked proof, including multi-line tactic blocks and equation branches. Add `--infoview` to attach the local hypotheses and goals Lean displays before and after tactics. Fleet re-elaborates each visited module using the installed Lean compiler and the options in the lock. For external imports, use `--lock` with the matching compiled libraries. [Fields in a full-proof example](../guides/training-data/export-a-dataset.md#train-a-whole-proof-generator)
+Add `--infoview` to record Lean’s goals before and after tactics. Fleet re-elaborates each visited module with the compiler options in the lock. External imports need matching compiled libraries.
 
 ### Collect feedback on model outputs
 
@@ -46,15 +46,15 @@ itpeval fleet collect metamath \
 
 Different sequences can run on different nodes. Each worker keeps one sequence in order and stops at the first accepted proof or a checker error. A rejected proof contributes a negative example. An unavailable checker leaves a diagnostic and prevents publication of an incomplete dataset. `fleet/report.json` under the output directory records worker placement and status. Each worker keeps its native episode or extraction bundle for reuse.
 
-Use both `--entrypoint` and `--attempts` to combine library and proof data in one run. The `data/` directory contains the supported views, including accepted proofs for fine-tuning, repair and preference pairs, trajectories, and prompts with lock bindings for live rewards. Add `--format parquet` with the Parquet extra installed or `--style chat` for conversational examples. Select `--split train` only for inputs you have assigned to training. Model generation and optimizer steps run in your own training stack. [Combine runs across provers](../guides/training-data/export-a-dataset.md) · [Load the datasets](../guides/training-data/load-datasets.md)
+Use `--entrypoint` and `--attempts` together to collect library proofs and model attempts. Add `--format parquet` with the Parquet extra installed, or `--style chat` for conversational examples. Set `--split train` for inputs assigned to training. Your own training stack runs generation and optimization. [Combine runs across provers](../guides/training-data/export-a-dataset.md) · [Load the datasets](../guides/training-data/load-datasets.md)
 
 ## One command per prover
 
-Submit from a project on shared storage. Run Fleet in the batch script on a CPU node. In this example Slurm grants two nodes with 30 CPUs each, and Fleet can use 30 single-CPU tasks on each node.
+Submit from the project directory. This batch job runs Fleet on two CPU nodes with 30 single-CPU tasks per node.
 
 ```bash
 sbatch --nodes=2 --ntasks-per-node=30 --cpus-per-task=1 --time=00:30:00 \
-  --wrap='itpeval fleet lean-build --nodes=2 --ntasks-per-node=30 --cpus-per-task=1 --trace'
+  --wrap='itpeval fleet lean-build --trace'
 ```
 
 Use the same command from a Rocq project with `rocq-build`, or from a PVS project with `pvs-build`. Each command defaults to the current project directory. All accept `--project DIR`, `--trace` and optional positional native targets. `--nodes` selects how many allocated hosts to use. `--ntasks-per-node` limits concurrent tasks on each selected host. `--cpus-per-task` reserves CPUs for each task. With no resource flags, each builder uses all allocated hosts and fills the smallest selected host's CPU count with single-CPU tasks. The allocation must cover the requested shape. [Slurm task options](https://slurm.schedmd.com/srun.html#OPT_ntasks-per-node)
@@ -112,7 +112,7 @@ sbatch --nodes=2 --ntasks-per-node=1 --cpus-per-task=4 --time=00:30:00 \
   --wrap='itpeval fleet lean-build --ntasks-per-node=2 --cpus-per-task=2 --trace'
 ```
 
-Each node runs two compiler processes with two threads apiece. Omitting `--ntasks-per-node` fills the allocated CPUs on the smallest selected node at the requested thread count. One Lake process owns the import graph, determines which modules need rebuilding and sends ready `lean` and `leanir` actions to those processes. Native linking and custom Lake jobs run on the coordinator. A dependency chain limits parallelism even when more CPUs are available. Stock Lake can reuse the resulting build directory.
+Each node runs two compiler processes with two threads apiece. Lake schedules ready `lean` and `leanir` actions from the import graph. Native linking and custom jobs run on the coordinator. A dependency chain limits parallelism. Stock Lake can reuse the build directory.
 
 Earlier Lean invocations using `--jobs-per-node`, `--cpus-per-job` or `--threads-per-job` continue to work. Use `--nodes N` to select a subset of an allocation, `--project DIR` to select a checkout, and `--toolchain DIR` to select an installed distribution explicitly. Append a target such as `-- MyLibrary`. With `--pipeline-imports`, the bundled 4.36 driver overlaps eligible import and module work. A compiler or worker failure propagates through the Slurm step. Running the command again lets Lake use completed artifacts.
 
@@ -120,14 +120,7 @@ ITPEval bundles the MIT-licensed driver and workers from Lev at revision `29e4e9
 
 ## Build a Rocq project across nodes
 
-Use the same resource flags as Slurm. This submits a job with 30 single-CPU compiler tasks on each of two nodes. Run this from the project directory on shared storage.
-
-```bash
-sbatch --nodes=2 --ntasks-per-node=30 --cpus-per-task=1 --time=00:30:00 \
-  --wrap='itpeval fleet rocq-build --trace'
-```
-
-Inside an existing allocation, the explicit command is `itpeval fleet rocq-build --nodes=2 --ntasks-per-node=30 --cpus-per-task=1`. Each task compiles one ready `.v` file. At most 60 can run at once. Increasing `--cpus-per-task` reserves more CPUs for each invocation. The project needs enough independent modules to fill the slots. Ensure the installed Rocq toolchain, dependencies and checkout are visible at the same paths on all selected nodes. [Slurm task options](https://slurm.schedmd.com/srun.html#OPT_ntasks-per-node)
+Inside a two-node allocation, run `itpeval fleet rocq-build --nodes=2 --ntasks-per-node=30 --cpus-per-task=1`. Each task compiles one ready `.v` file. Sixty independent modules can use all sixty slots. To submit a batch job, use `rocq-build` in the [Slurm example above](#one-command-per-prover).
 
 The coordinator uses `RocqMakefile` or `CoqMakefile` if present. Otherwise, `rocq makefile` generates one from `_RocqProject` or `_CoqProject`. GNU Make and `rocq dep` order the imports and track which artifacts are current. Ready compiler invocations each use a Slurm job step on a selected node. This introduces step-launch overhead for very short modules. A compiler failure propagates back to Make and the calling command. Fix the source and rerun to use completed artifacts.
 

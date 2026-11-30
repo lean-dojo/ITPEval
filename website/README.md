@@ -1,6 +1,6 @@
 # Maintain the ITPEval documentation site
 
-Edit pages in `docs/`, navigation in `mkdocs.yml`, and the theme in `website/theme/`. Prover artwork and walkthrough settings live in `website/provers.json`.
+Edit pages in `docs/`, navigation in `mkdocs.yml`, and the theme in `website/theme/`. The prover profiles list artwork sources and walkthrough settings. [Prover profiles](provers.json)
 
 ## Preview a change
 
@@ -72,5 +72,3 @@ Run `python -m mkdocs build --strict` and `python website/check.py`. With Lean i
 In GitHub, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. Each push to `release` builds the site with MkDocs, checks its links, and publishes `website/dist/` to GitHub Pages. Pull requests and pushes to other branches produce a downloadable preview. [Documentation workflow](../.github/workflows/documentation.yml) · [Public site](https://lean-dojo.github.io/ITPEval/)
 
 Set `ITPEVAL_DOCS_DIST` to include the qualified wheel and source archive on the quickstart. The build checks their hashes against the installation receipts.
-
-Upstream artwork sources are recorded in the prover profiles. HOL4’s lantern comes from its project PDF. HOL Light appears by name. [Prover profiles](provers.json)

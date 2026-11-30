@@ -16,26 +16,22 @@ itpeval training-data native --bundle "$bundle" \
   --output build/training-native --format both
 ```
 
-Use `--format jsonl` for a standard-library-only export. Repeat `--bundle` and `--episodes` to combine inputs from different provers. Use `--style chat` for conversational fine-tuning, preferences, and prompt-only data. Choose a fresh output directory for each export.
+Choose a fresh output directory. JSONL needs only the Python standard library. Add `--style chat` for conversational rows. Repeat `--bundle` and `--episodes` to combine inputs, or use `--catalog libraries.json` for a library collection. Add `--lock` for live verifier tasks. [Library catalogs](../extract-and-build-a-dataset/combine-libraries.md)
 
-Use `--catalog libraries.json` for multiple bundles. Add `--episodes` or `--lock` to include proof-training inputs. [Combine libraries across provers](../extract-and-build-a-dataset/combine-libraries.md)
-
-To train on multiple provers together, pass the output directories from your Fleet runs. You can copy those directories to a training machine and merge them offline. The exporter reads the recorded library bundles and proof episodes, deduplicates overlapping sources, and keeps the prover and environment on each observation. For live rewards, run the verifier where it can reopen the recorded environment locks and toolchains.
+For [Slurm collections](../../runtime/slurm.md#collect-training-data), copy the run directories to your training machine and merge them offline. Live rewards need access to the recorded locks and toolchains.
 
 ```bash
 itpeval training-data native --collection build/lean-training build/metamath-training \
   --output build/mixed-training --format parquet
 ```
 
-[Collect the inputs on Slurm](../../runtime/slurm.md#collect-training-data)
-
-Retrieval labels use resolved, in-scope premises observed in the proof. An accepted first attempt can supply a fine-tuning row. Repair and preference rows also need a failed attempt. The manifest counts rows for every view.
+`manifest.json` counts rows by view. Pretraining writes identical source text once and keeps its origins. Whole-proof rows are unique per declaration in a locked environment. Retrieval uses in-scope premises observed in the proof. An accepted attempt supplies a fine-tuning row. Repair and preference pairs also need a failed attempt.
 
 ## Train a whole-proof generator
 
-All ten built-in provers can produce `full_proofs.jsonl` or `full_proofs.parquet` from supported library declarations. Feed the model `prompt` and train it to generate `completion` in one go. Every answer is the complete authored proof unit copied from the locked project. The prompt shows the declaration with `<PROOF>` in the gap. For ACL2, HOL Light and PVS, it gives the name and native statement, since the proof is a whole event, a theorem-valued expression, or a strategy stored separately.
+All ten provers export supported library proofs to `full_proofs.jsonl` or `full_proofs.parquet`. Train on `prompt` → `completion`. The answer is the complete authored proof. The prompt shows the declaration with a `<PROOF>` gap. ACL2, HOL Light and PVS use the theorem name and native statement as the prompt.
 
-`metadata` gives the name, native statement, imports, context ID, checking status, and completion kind. To retrieve the exact answer, read the bytes at `[proof_start_byte, proof_end_byte)` from `proof_source_path` and verify the file against `proof_source_sha256`. The declaration has its own file, hash and range. The exporter deduplicates declarations within a locked environment and honors a source-hash holdout on either file. Keep proof-derived metadata out of the model prompt when measuring generation accuracy.
+`metadata` records the type, imports, context ID, checking status and completion kind. Read `[proof_start_byte, proof_end_byte)` from `proof_source_path` and check the file against `proof_source_sha256` to recover the answer. The declaration has its own file, hash and range. A source-hash holdout on either file excludes the row. Keep proof-derived metadata out of evaluation prompts.
 
 | Prover | What the model generates | Evidence available alongside it |
 |---|---|---|
