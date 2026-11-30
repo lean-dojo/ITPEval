@@ -22,7 +22,7 @@ from itpeval.runtime.process import run_process, task_environment
 
 
 _FIELDS = {
-    "extract": {"lock", "entrypoint", "timeout"},
+    "extract": {"lock", "entrypoint", "timeout", "infoview"},
     "rollout": {"lock", "manifest", "candidates", "model"},
     "verify": {"lock", "candidate", "candidate_file", "manifest"},
     "build": {"cwd", "argv", "timeout"},

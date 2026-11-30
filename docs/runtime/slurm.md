@@ -13,6 +13,18 @@ sbatch --nodes=2 --ntasks-per-node=1 --cpus-per-task=1 --time=00:15:00 \
 
 The two entrypoints share a source file. Their native extractors may revisit that dependency on both nodes. The export records both origins and writes its text once. Read `build/mm-training/data/pretraining.jsonl` for source text and `retrieval.jsonl` for premise pairs when the prover observed proof dependencies. The manifest gives the count for each view. For a whole source tree, pass a quoted pattern such as `--entrypoint 'src/**/*.v'` for Rocq. Fleet expands it relative to the project and schedules each matching file once. A single entrypoint occupies one worker. Use `--lock PATH` for projects with prepared dependencies. Place the output outside the source project.
 
+### Collect complete Lean proofs
+
+Inside a CPU allocation, select independent entrypoints. This example uses two FloatLib modules on stable Lean 4.36.0. Their local imports are collected automatically.
+
+```bash
+itpeval fleet collect lean4 --project FloatLib \
+  --entrypoint FloatLib/Numerics/Kernel/Q.lean FloatLib/Numerics/Packed/Basic.lean \
+  --nodes 2 --ntasks-per-node 1 --cpus-per-task 1 --output build/floatlib
+```
+
+Open `build/floatlib/data/full_proofs.jsonl`. Each row pairs the theorem declaration with its entire checked proof, including multi-line tactic blocks and equation branches. Add `--infoview` to attach the local hypotheses and goals Lean displays before and after tactics. Fleet re-elaborates each visited module using the installed Lean compiler and the options in the lock. For external imports, use `--lock` with the matching compiled libraries. [Fields in a full-proof example](../guides/training-data/export-a-dataset.md#train-a-whole-proof-generator)
+
 ### Collect feedback on model outputs
 
 Create `attempts.jsonl` on shared storage. Each line names a project-relative completion manifest and lists proof fragments in the order your model tried them. The manifest defaults to `completion.json`. These two lines use the bundled Metamath completion exercise and illustrate a successful repair and a separate rejected attempt. [Define a proof task for your own theorem](../reference/task-manifests.md)

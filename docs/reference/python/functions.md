@@ -436,6 +436,7 @@ Export declarations and their context from a prepared project.
     *,
     timeout_s=180,
     context_storage='expanded',
+    infoview=False,
 )</code></pre>
 
 Return the bundle path, coverage report, and cache-hit flag.

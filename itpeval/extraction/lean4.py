@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from itpeval.corpus.storage import encode
+from itpeval.corpus.storage import encode, read_jsonl
 
 _DRIVER = """
 open Lean Meta Elab Command
@@ -21,16 +21,24 @@ private def declarationKind : ConstantInfo → String
   | .ctorInfo _ => "constructor"
   | .recInfo _ => "recursor"
 
-private def theoremProofRange? (env : Environment) (src : String) (fm : FileMap)
+private def theoremProofRange? (env : Environment) (src : String) (fm : FileMap) (name : Name)
     (r : DeclarationRange) : Option (Nat × Nat) := do
   let start := fm.ofPosition r.pos
   let stop := fm.ofPosition r.endPos
   let cmd ← (Parser.runParserCategory env `command (String.Pos.Raw.extract src start stop)).toOption
-  let theoremNode ← cmd.find? (·.isOfKind `Lean.Parser.Command.theorem)
-  let valNode ← theoremNode.getArgs.find? (·.isOfKind `Lean.Parser.Command.declValSimple)
-  let proof := valNode[1]
+  let theoremNode := if cmd.isOfKind `Lean.Parser.Command.declaration then cmd[1] else cmd
+  guard (theoremNode.getArgs.any fun t => t.isAtom && (t.getAtomVal == "theorem" || t.getAtomVal == "lemma"))
+  let idNode ← theoremNode.getArgs.find? (·.isOfKind `Lean.Parser.Command.declId)
+  let declId := idNode[0]
+  guard declId.isIdent
+  let authored := declId.getId.replacePrefix rootNamespace .anonymous
+  guard (authored.isSuffixOf (privateToUserName name))
+  let valNode ← theoremNode.getArgs.find? fun node =>
+    node.isOfKind `Lean.Parser.Command.declValSimple || node.isOfKind `Lean.Parser.Command.declValEqns ||
+      node.isOfKind `Lean.Parser.Command.whereStructInst
+  let proof := if valNode.isOfKind `Lean.Parser.Command.declValSimple then valNode[1] else valNode
   let first ← proof.getPos?
-  let last ← proof.getTailPos?
+  let last ← valNode.getTailPos?
   return (start.byteIdx + first.byteIdx, start.byteIdx + last.byteIdx)
 
 run_cmd liftTermElabM do
@@ -48,7 +56,7 @@ run_cmd liftTermElabM do
     let valueRefs := (ci.value? true).map fun e ↦ e.getUsedConstants.map toString
     let row := Json.mkObj [
       ("name", toJson n.toString), ("private", toJson (isPrivateName n)),
-      ("proofRegion", toJson (if ci.isTheorem then theoremProofRange? env src fm r else none)),
+      ("proofRegion", toJson (if ci.isTheorem then theoremProofRange? env src fm n r else none)),
       ("kind", toJson (declarationKind ci)),
       ("type", toJson type.pretty), ("typeTerm", toJson (reprStr ci.type)), ("start", toJson (r.pos.line, r.pos.column)),
       ("end", toJson (r.endPos.line, r.endPos.column)), ("refs", toJson valueRefs),
@@ -63,7 +71,7 @@ def _offset(lines, position):
     return len(("".join(lines[:line - 1]) + lines[line - 1][:column]).encode())
 
 
-def extract(ctx, entrypoint):
+def extract(ctx, entrypoint, *, tracer=None):
     lean = ctx.prepared.prefix / "lean4/bin/lean"
     env = {"LEAN_PATH": str(ctx.root), "LEAN_SRC_PATH": str(ctx.root)}
     # Dependencies outside the project may be supplied only by locked libraries.
@@ -103,6 +111,13 @@ def main (args : List String) : IO Unit := do
         if not all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_']*", part) for part in name.split(".")):
             raise ValueError(f"unsupported Lean module path {path}")
         with TemporaryDirectory(dir=ctx.root) as tmp:
+            if tracer:
+                output = Path(tmp) / "goals.jsonl"
+                settings = [part for option in ctx.prepared.spec.options for part in option]
+                ctx.run([lean, "--run", tracer, path, output, *settings], env=env)
+                ctx.structures[path + "#infoview"] = ctx.evidence(encode({
+                    "format": "lean.infoview.v1", "source_sha256": ctx.sources[path],
+                    "tactics": list(read_jsonl(output))}))
             driver = Path(tmp) / "Inspect.lean"
             driver.write_text("import Lean\nimport " + name + "\n" + _DRIVER.replace("MODULE", name).replace("SOURCE_FILE", json.dumps(path)))
             stdout, _ = ctx.run([lean, *options, driver], env=env)
@@ -156,3 +171,5 @@ def main (args : List String) : IO Unit := do
     ctx.availability.update({k: "observed" for k in ("names", "kinds", "source_mapping", "statements",
                              "imports", "statement_references", "proof_used_premises", "definition_references", "term_trees", "proof_regions")})
     ctx.availability["context"] = "reconstructed"
+    if tracer:
+        ctx.availability["action_traces"] = "observed"

@@ -16,9 +16,10 @@ from itpeval.corpus.contexts import ContextTable
 from itpeval.core.types import TaskSpec, VerificationEvidence
 from itpeval.corpus.datasets import premise_rows
 from itpeval.corpus.parquet import write_rows_parquet
-from itpeval.corpus.storage import digest, encode, read_jsonl
+from itpeval.corpus.storage import digest, encode, read_blob, read_jsonl
 from itpeval.environments import load_project
 from itpeval.learning.episodes import task_prompt
+from itpeval.learning.library_proofs import full_proof_rows
 from itpeval.learning.native_proofs import NativeProofEpisode, check_native_episode
 from itpeval.learning.rewards import proof_reward
 from itpeval.learning.views import trajectory_rows
@@ -59,8 +60,17 @@ def _arrow_schemas(chat):
     ])
     origins = pa.list_(pa.struct([(name, text) for name in
                                   ("prover", "environment_id", "source_path", "extraction_id")]))
+    tactic = pa.struct([("start_byte", integer), ("end_byte", integer), ("tactic", text),
+                        ("before", text), ("after", text)])
+    proof_metadata = pa.struct([
+        *[(name, text) for name in ("name", "type", "context_id", "source_path", "source_sha256", "checking_status")],
+        *[(name, integer) for name in ("start_byte", "proof_start_byte", "end_byte")],
+        ("imports", pa.list_(text)), ("axioms", pa.list_(text)), ("used_constants", pa.list_(text)),
+        ("infoview", pa.list_(tactic))])
     schemas = {
         "pretraining": [("text", text), ("source_sha256", text), ("origins", origins)],
+        "full_proofs": [*prompt, *completion, ("prover", text), ("environment_id", text),
+                        ("declaration_id", text), ("metadata", proof_metadata)],
         "sft": [*prompt, *completion, *provenance],
         "repair": [*prompt, *completion, *provenance, ("step", integer)],
         "preference": [*prompt, ("chosen", message), ("rejected", message), *identity,
@@ -92,13 +102,11 @@ def _sources(bundles, excluded):
             if not SHA256.fullmatch(key):
                 raise ValueError(f"invalid source hash in {bundle}")
             if key not in excluded:
-                locations.setdefault(key, bundle / "blobs" / key[:2] / key[2:])
+                locations.setdefault(key, bundle)
                 origin = (report["prover"], report["environment_id"], source_path, bundle.name)
                 by_hash[key][origin] = None
     for key, origins in sorted(by_hash.items()):
-        raw = locations[key].read_bytes()
-        if digest(raw) != key:
-            raise ValueError(f"source blob does not match its receipt: {key}")
+        raw = read_blob(locations[key], key)
         yield {"text": raw.decode("utf-8"), "source_sha256": key,
                "origins": [{"prover": prover, "environment_id": env, "source_path": source, "extraction_id": bundle_id}
                            for prover, env, source, bundle_id in origins]}
@@ -335,6 +343,10 @@ def export_training_data(output: Path, *, bundles=(), catalog: Path | None = Non
 
             for row in _sources(bundles, excluded):
                 emit("pretraining", row)
+            for row in full_proof_rows(bundles, excluded):
+                row["prompt"] = _message("user", row["prompt"], style == "chat")
+                row["completion"] = _message("assistant", row["completion"], style == "chat")
+                emit("full_proofs", row)
             for row in _retrieval(bundles):
                 emit("retrieval", row)
             for lock in locks:
@@ -358,6 +370,8 @@ def export_training_data(output: Path, *, bundles=(), catalog: Path | None = Non
                     "views": {view: counts[view] for view in VIEWS if view != "proof_steps" or native_episodes}}
         if native_episodes:
             manifest["native_episode_files"] = len(native_episodes)
+        if counts["full_proofs"]:
+            manifest["views"]["full_proofs"] = counts["full_proofs"]
         if libraries:
             manifest["libraries"] = [
                 {"name": library.name, "revision": library.revision, "license": library.license,
@@ -389,7 +403,7 @@ def add_export_options(parser):
     parser.add_argument("--format", choices=("jsonl", "parquet", "both"), default="jsonl")
     parser.add_argument("--style", choices=("standard", "chat"), default="standard")
     parser.add_argument("--split", choices=("train", "validation", "test"), help="label these author-selected inputs")
-    parser.add_argument("--exclude-source-hashes", type=Path, help="held-out SHA-256 hashes, one per line (pretraining)")
+    parser.add_argument("--exclude-source-hashes", type=Path, help="held-out SHA-256 hashes for source and full-proof rows")
 
 
 def export_options(args):

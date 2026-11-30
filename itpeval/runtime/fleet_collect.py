@@ -19,6 +19,8 @@ def validate_unit(unit):
     if not isinstance(name, str):
         raise ValueError(f"expected a project-relative {field}")
     logical_path(name)
+    if "infoview" in unit and type(unit["infoview"]) is not bool:
+        raise ValueError("infoview must be a boolean")
     if unit["kind"] == "rollout":
         from itpeval.learning.rollouts import recorded_config
         recorded_config(unit.get("candidates"), unit.get("model"))
@@ -36,7 +38,7 @@ def entrypoints_in(project, selections):
         yield from (path.as_posix() for path in matches)
 
 
-def collection_units(entrypoints, attempts):
+def collection_units(entrypoints, attempts, *, infoview=False):
     """One worker per distinct entrypoint or ordered sequence of attempts."""
     units = []
     seen = set()
@@ -52,7 +54,10 @@ def collection_units(entrypoints, attempts):
             units.append(dict(unit, id=f"{unit['kind']}-{len(units) + 1:06d}"))
 
     for name in entrypoints:
-        add({"kind": "extract", "entrypoint": name})
+        unit = {"kind": "extract", "entrypoint": name}
+        if infoview:
+            unit["infoview"] = True
+        add(unit)
     if attempts is not None:
         with attempts.open(encoding="utf-8") as lines:
             for number, line in enumerate(lines, 1):
@@ -93,7 +98,7 @@ def collect_unit(unit, directory, cache):
         from itpeval.extraction import extract_project
         storage = "compact" if prepared.spec.prover == "metamath" else "expanded"
         result = extract_project(prepared, unit["entrypoint"], directory / "bundles",
-                                 timeout_s=unit["timeout"], context_storage=storage)
+                                 timeout_s=unit["timeout"], context_storage=storage, infoview=unit.get("infoview", False))
         return {"status": "passed", "entrypoint": unit["entrypoint"], "prover": prepared.spec.prover,
                 "bundle": str(result.path.relative_to(directory.parent)), "declarations": result.report["declarations"]}
 
@@ -166,7 +171,10 @@ def collect(args):
         project = (args.project or Path.cwd()).resolve(strict=True)
     if output.is_relative_to(project):
         raise ValueError("place --output outside the source project, on shared storage")
-    units = collection_units(entrypoints_in(project, args.entrypoint), args.attempts)
+    units = collection_units(entrypoints_in(project, args.entrypoint), args.attempts, infoview=args.infoview)
+    prover = prepared.spec.prover if args.lock else args.prover
+    if args.infoview and (prover != "lean4" or not args.entrypoint):
+        raise ValueError("--infoview requires Lean library entrypoints")
     for unit in units:
         project_file(project, unit.get("entrypoint") or unit["manifest"])
     output.mkdir(mode=0o700, parents=True, exist_ok=False)

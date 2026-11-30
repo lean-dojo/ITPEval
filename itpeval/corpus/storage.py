@@ -38,6 +38,15 @@ def read_jsonl(path):
         yield from map(json.loads, stream)
 
 
+def read_blob(corpus: Path, key: str) -> bytes:
+    if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
+        raise ValueError(f"invalid source hash {key!r}")
+    data = (corpus / "blobs" / key[:2] / key[2:]).read_bytes()
+    if digest(data) != key:
+        raise ValueError(f"corrupt corpus blob {key}")
+    return data
+
+
 def store_blob(directory: Path, data: bytes) -> str:
     key = digest(data)
     path = directory / key[:2] / key[2:]

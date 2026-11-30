@@ -33,6 +33,7 @@ def add_commands(commands):
     gather.add_argument("--entrypoint", metavar="FILE", nargs="+", action="extend", default=[],
                         help="project-relative entrypoints or quoted file globs")
     gather.add_argument("--attempts", type=Path, help="JSONL of ordered model candidates for reviewed proof tasks")
+    gather.add_argument("--infoview", action="store_true", help="attach Lean tactic goals to complete library proofs")
     gather.add_argument("--output", type=Path, required=True, help="new directory on shared storage outside the source project")
     gather.add_argument("--timeout-s", type=int, default=180, help="native extraction timeout in seconds")
     gather.add_argument("--trace", action="store_true", help="show worker placement")

@@ -9,7 +9,8 @@ import unittest
 from unittest.mock import patch
 
 from itpeval.core.types import TaskSpec
-from itpeval.corpus.storage import jsonl, read_jsonl, store_blob
+from itpeval.corpus.storage import encode, jsonl, read_jsonl, store_blob
+from itpeval.learning.library_proofs import full_proof_rows
 from itpeval.learning.training_data import export_training_data
 from itpeval.verification.service import assemble
 
@@ -132,6 +133,57 @@ class TrainingDataTest(unittest.TestCase):
             self.assertEqual(source["text"], "same source")
             self.assertEqual(source["split"], "train")
             self.assertEqual([origin["extraction_id"] for origin in source["origins"]], ["bundle-a", "bundle-b"])
+
+    def test_library_proof_and_optional_goals_share_exact_utf8_spans(self):
+        with TemporaryDirectory() as tmp:
+            bundle = Path(tmp) / "plain"
+            blobs = bundle / "blobs"
+            statement = "theorem identité (n : Nat) : n = n := "
+            answer = "by\n  exact Eq.refl n"
+            start = len(statement.encode())
+            source = (statement + answer).encode()
+            end = len(source)
+            sha = store_blob(blobs, source)
+            region = store_blob(blobs, encode({"format": "lean.proof-region.v1", "source_sha256": sha,
+                                               "start_byte": start, "end_byte": end}))
+            native = store_blob(blobs, encode({"name": "N.identité", "proofRegion": [start, end],
+                                               "axioms": [], "refs": ["Eq.refl"]}))
+            decl = {"checking_status": "kernel_checked", "context_id": "context", "declaration_id": "d",
+                    "environment_id": "env", "prover": "lean4", "evidence": [native], "kind": "theorem",
+                    "name": "N.identité", "statement": "∀ n : Nat, n = n", "start_byte": 0, "end_byte": end,
+                    "source_path": "A.lean", "source_hash": sha}
+            jsonl(bundle / "declarations.jsonl", [decl, {**decl, "declaration_id": "admitted",
+                                                        "checking_status": "admission_dependency"}])
+            jsonl(bundle / "dependencies.jsonl", [{"origin": "A.lean", "relation": "import", "target_name": "Init"}])
+            report = {"succeeded": ["A.lean"], "sources": {"A.lean": sha}, "prover": "lean4",
+                      "environment_id": "env", "structures": {"d": region, "admitted": region}}
+            (bundle / "report.json").write_bytes(encode(report))
+            row, = full_proof_rows([bundle], set())
+            self.assertEqual((row["prompt"], row["completion"]), (statement + "<PROOF>", answer))
+            self.assertIsNone(row["metadata"]["infoview"])
+            self.assertEqual(row["metadata"]["imports"], ["Init"])
+            self.assertEqual(list(full_proof_rows([bundle], {sha})), [])
+
+            traced = Path(tmp) / "traced"
+            shutil.copytree(bundle, traced)
+            trace = {"format": "lean.infoview.v1", "source_sha256": sha, "tactics": []}
+            for tactics in ([], [{"pos": {"byteIdx": start + 5}, "endPos": {"byteIdx": end},
+                                 "stateBefore": "n : Nat\n⊢ n = n", "stateAfter": "no goals"}]):
+                receipt = store_blob(traced / "blobs", encode({**trace, "tactics": tactics}))
+                report["structures"]["A.lean#infoview"] = receipt
+                (traced / "report.json").write_bytes(encode(report))
+                row, = full_proof_rows([bundle, traced], set())
+                steps = row["metadata"]["infoview"]
+                self.assertEqual([step["tactic"] for step in steps], ["exact Eq.refl n"] if tactics else [])
+                self.assertNotIn("⊢", row["prompt"])
+            longer = store_blob(blobs, source + b"\n")
+            shortened = store_blob(blobs, encode({"format": "lean.proof-region.v1", "source_sha256": longer,
+                                                  "start_byte": start, "end_byte": end}))
+            jsonl(bundle / "declarations.jsonl", [{**decl, "source_hash": longer, "end_byte": end + 1}])
+            report["sources"]["A.lean"] = longer
+            report["structures"] = {"d": shortened}
+            (bundle / "report.json").write_bytes(encode(report))
+            self.assertEqual(list(full_proof_rows([bundle], set())), [])
 
     @unittest.skipUnless((EVIDENCE / "conformance.json").is_file(), "requires repository evidence")
     def test_offline_fleet_export_matches_the_receipt_and_keeps_the_live_binding(self):

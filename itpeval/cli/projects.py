@@ -84,7 +84,7 @@ def _verify(args):
 def _extract(args):
     from itpeval.extraction import extract_project
     result = extract_project(load_project(args.lock), args.entrypoint, args.output,
-                             timeout_s=args.timeout_s, context_storage=args.context_storage)
+                             timeout_s=args.timeout_s, context_storage=args.context_storage, infoview=args.infoview)
     print(json.dumps({"path": str(result.path), "cache_hit": result.cache_hit,
                       "report": result.report}, sort_keys=True, ensure_ascii=False))
     return 0
@@ -196,6 +196,7 @@ def add_commands(commands):
     extract.add_argument("--entrypoint", required=True)
     extract.add_argument("--output", type=Path, required=True)
     extract.add_argument("--timeout-s", type=float, default=180)
+    extract.add_argument("--infoview", action="store_true", help="attach native Lean goal states to library proofs")
     extract.add_argument("--context-storage", choices=("expanded", "compact"), default="expanded",
                          help="store Metamath visibility as shared assertion prefixes with compact")
     extract.set_defaults(func=_extract)

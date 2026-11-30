@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from .storage import digest, encode, read_jsonl
+from .storage import digest, encode, read_blob, read_jsonl
 
 
 VIEWS = (
@@ -23,15 +23,6 @@ VIEWS = (
 )
 ACCEPTED_REVIEWS = {"accept_manual_repair", "accept_manual_review", "accept_corrected_source"}
 PARTITIONS = {"train": "train", "valid": "validation", "validation": "validation", "test": "test"}
-
-
-def read_blob(corpus: Path, key: str) -> bytes:
-    if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
-        raise ValueError(f"invalid source hash {key!r}")
-    data = (corpus / "blobs" / key[:2] / key[2:]).read_bytes()
-    if digest(data) != key:
-        raise ValueError(f"corrupt corpus blob {key}")
-    return data
 
 
 @dataclass(frozen=True)

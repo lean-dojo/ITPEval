@@ -31,6 +31,33 @@ itpeval training-data native --collection build/lean-training build/metamath-tra
 
 Retrieval labels use resolved, in-scope premises observed in the proof. An accepted first attempt can supply a fine-tuning row. Repair and preference rows also need a failed attempt. The manifest counts rows for every view.
 
+## Train a whole-proof generator
+
+For Lean 4, use `full_proofs.jsonl` or `full_proofs.parquet`. Feed the model `prompt`, the original declaration with its proof replaced by `<PROOF>`. Train on `completion`, the complete original proof text. This includes single-term proofs, tactic blocks, and proofs by equations. Rows come from kernel-checked theorems with a complete native source range. The exporter skips declarations that depend on `sorryAx` and deduplicates repeated declarations in the same locked environment.
+
+`metadata` keeps the qualified name, printed type, module imports, source path and SHA-256, UTF-8 byte offsets, context ID, axioms, and constants used by the proof. Use the environment and source prefix to recover surrounding namespaces and local notation when replaying a theorem. Keep the metadata separate from the model input when evaluating proof generation.
+
+With Fleet's `--infoview`, `metadata.infoview` lists observed tactics, their source spans, and Lean's goals before and after. Nested rewrites can have their own observations. The field is `null` if tracing was off and an empty list if the tracer recorded no goal changes inside the proof. Goal text includes local hypotheses when Lean reports them. [Collect on Slurm](../../runtime/slurm.md#collect-complete-lean-proofs)
+
+For example, these fields come from the FloatLib theorem that identifies a bit shift with exponentiation. The entire answer is one Lean expression. [FloatLib source](https://github.com/lean-dojo/FloatLib/blob/7835e85cafd3cc9af7ebfe194fa36c51f5e7a97c/FloatLib/Numerics/Packed/Basic.lean#L250-L251)
+
+```json
+{
+  "prompt": "/-- `pow2` is a power of two. -/\ntheorem pow2_eq (k : Nat) : pow2 k = 2 ^ k := <PROOF>",
+  "completion": "by simp [pow2, Nat.shiftLeft_eq]",
+  "metadata": {
+    "name": "FloatLib.Numerics.Packed.pow2_eq",
+    "infoview": [{
+      "tactic": "simp [pow2, Nat.shiftLeft_eq]",
+      "before": "k : Nat\n⊢ pow2 k = 2 ^ k",
+      "after": "no goals",
+      "start_byte": 12693,
+      "end_byte": 12722
+    }]
+  }
+}
+```
+
 ## Export native goal and action data
 
 Pass a goal/action episode from a [native agent run](../verification-and-learning/search-with-an-agent.md#use-native-goals-in-an-agent) to `--native-episodes`. Repeat the option to combine provers. You can also include library bundles or document-level proof episodes in the same export.

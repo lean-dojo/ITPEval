@@ -4,7 +4,7 @@ Extraction bundles share declaration, context and dependency files. Use the run'
 
 ## Lean 4
 
-For Lean theorems with a parser-resolved `:=` body, the structure keyed by declaration ID contains the exact half-open UTF-8 proof interval. The stored source hash lets a client recover the original proof expression. Generated theorems and declarations whose original command cannot be reparsed may have no proof-region entry. The executable completion task still uses its reviewed edit policy.
+For an authored theorem that Lean can reparse, the structure keyed by declaration ID holds a half-open UTF-8 byte interval for its proof. It includes equation branches and trailing local helpers when present. Slice the stored source bytes at that interval to recover the original text. Generated declarations and syntax the inspector cannot resolve may have no proof-region entry. When goal tracing is enabled, the structure keyed by the source path followed by `#infoview` holds the source hash, tactic spans and goal text. [Export complete proofs](../training-data/export-a-dataset.md#train-a-whole-proof-generator)
 
 ## Isabelle/HOL
 

@@ -31,7 +31,7 @@ class ExtractionError(ValueError):
         super().__init__(report["failed"][0]["reason"])
 
 
-def extract_project(prepared, entrypoint: str, destination, *, timeout_s=180, context_storage="expanded"):
+def extract_project(prepared, entrypoint: str, destination, *, timeout_s=180, context_storage="expanded", infoview=False):
     """Return an immutable bundle or raise ExtractionError carrying the failure report."""
     prover = prepared.spec.prover
     external = prover not in ADAPTERS
@@ -44,6 +44,8 @@ def extract_project(prepared, entrypoint: str, destination, *, timeout_s=180, co
         raise ValueError("compact extraction contexts are currently supported for Metamath")
     if timeout_s <= 0:
         raise ValueError("timeout_s must be positive")
+    if infoview and prover != "lean4":
+        raise ValueError("Infoview tracing requires Lean 4")
     prepared.validate()
     entry = project_file(prepared.project, entrypoint).relative_to(prepared.project.resolve()).as_posix()
     destination = Path(destination).resolve()
@@ -59,6 +61,11 @@ def extract_project(prepared, entrypoint: str, destination, *, timeout_s=180, co
         ("storage", importlib.import_module("itpeval.corpus.storage").__file__),
         ("executor", importlib.import_module("itpeval.runtime.process").__file__))}
     root = Path(__file__).parent
+    options = {}
+    if infoview:
+        tracer = root / "native/lean_infoview.lean"
+        implementation["infoview"] = digest(tracer.read_bytes())
+        options["tracer"] = tracer
     if external:
         from itpeval.verification.cache import verifier_revision
 
@@ -106,7 +113,7 @@ def extract_project(prepared, entrypoint: str, destination, *, timeout_s=180, co
             if context_storage == "compact":
                 report["context_storage"] = context_storage
             try:
-                module.extract(ctx, entry)
+                module.extract(ctx, entry, **options)
             except (OSError, UnicodeError, ValueError, KeyError) as exc:
                 report.update(succeeded=ctx.notes["succeeded"], skipped=ctx.notes["skipped"],
                               failed=[{"source": entry, "reason": str(exc)}],
