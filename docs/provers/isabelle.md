@@ -166,6 +166,10 @@ lock=$(itpeval prepare isabelle --cache ./cache | python -c 'import json, sys; p
 python -m eval.pipeline.completion "$lock" ./evidence/isabelle/model.jsonl --model claude-sonnet-4-6
 ```
 
+## Proof checking and trust
+
+[Check a proof in Isabelle/HOL](../agents/skills/check-isabelle/SKILL.md) · [Compare the evidence across provers](../agents/proof-checks.md)
+
 ## See also
 
 

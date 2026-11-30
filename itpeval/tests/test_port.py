@@ -178,6 +178,23 @@ class ScanTests(unittest.TestCase):
                 self.assertFalse(checks.check_file("isabelle", file)["accepted"])
             run.assert_called_once()
 
+    def test_isabelle_registered_import_uses_a_separate_draft_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "ROOT").write_text("session Books = HOL + theories A")
+            file = root / "A.thy"
+            file.write_text("theory A imports Books.Base begin end")
+            def native(prover, argv, cwd, **kwargs):
+                draft = Path(argv[argv.index("-D") + 1])
+                if "-d" not in argv:
+                    return ProcessResult(2, "exited", "Bad theory import Books.Base", "", 0, False)
+                self.assertEqual(Path(argv[argv.index("-d") + 1]), root)
+                self.assertNotEqual(draft, root)
+                self.assertEqual((draft / "A.thy").read_bytes(), file.read_bytes())
+                return ProcessResult(0, "exited", "", "", 0, False)
+            with patch.object(checks, "run_native", side_effect=native):
+                self.assertTrue(checks.check_file("isabelle", file)["complete"])
+
     def test_forbidden_and_review_constructs_ignore_comments(self):
         forbidden, review = checks.scan_text(
             "lean4", "theorem t : True := by\n  sorry\n-- sorry\naxiom bad : False\nexample : 1 = 1 := by native_decide\n")
@@ -496,7 +513,7 @@ class ServerTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             names, status, bad = asyncio.run(session(tmp))
-        self.assertEqual(names, {"port_init", "port_all", "port_status", "port_update", "port_configure", "check_file",
+        self.assertEqual(names, {"port_init", "port_all", "port_status", "port_plan", "port_update", "port_configure", "check_file",
                                  "build", "audit", "toolchain"})
         self.assertEqual(status["main"][0]["id"], "thm")
         self.assertTrue(bad)

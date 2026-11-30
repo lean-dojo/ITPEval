@@ -5,7 +5,7 @@ import re
 from pathlib import Path, PurePosixPath
 
 from . import audit as _audit
-from . import checks, ledger as _ledger
+from . import checks, ledger as _ledger, planning
 
 DEFAULT_LEDGER = "port.json"
 
@@ -55,6 +55,11 @@ def init(*, source_prover: str, source_root: str, target_prover: str, target_roo
 def status(*, ledger: str | None = None, limit: int = 20) -> dict:
     path = _path(ledger)
     return {"ledger": str(path), **_ledger.summary(_ledger.load(path), limit=limit)}
+
+
+def plan(*, ledger: str | None = None, item: str | None = None) -> dict:
+    """Explain the target prerequisites and native source relations for one theorem or all mains."""
+    return planning.explain(_ledger.load(_path(ledger)), item)
 
 
 def update(*, changes: list[dict], ledger: str | None = None) -> dict:

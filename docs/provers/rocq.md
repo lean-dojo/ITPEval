@@ -167,6 +167,10 @@ lock=$(itpeval prepare rocq --cache ./cache | python -c 'import json, sys; print
 python -m eval.pipeline.completion "$lock" ./evidence/rocq/model.jsonl --model claude-sonnet-4-6
 ```
 
+## Proof checking and trust
+
+[Check a proof in Rocq](../agents/skills/check-rocq/SKILL.md) · [Compare the evidence across provers](../agents/proof-checks.md)
+
 ## See also
 
 

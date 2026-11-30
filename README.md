@@ -82,6 +82,8 @@ itpeval port all --from lean4 --main my_theorem
 
 Each target has its own source files, progress ledger, native checks and final review. The agent maps definitions and writes the proofs. Rerun the command to resume each target. [Install the plugin](docs/agents/index.md#install-the-plugin) · [Use a local model or port to all targets](docs/guides/formalization-and-translation.md#port-to-all-nine-targets)
 
+Use `itpeval port plan` to see which definitions occur in the source statement and which helpers the source proof used, when the extractor records those relations. Once the target statements are ready, `itpeval port prove` can assign their proofs to coding agents on Slurm. [Distributed proof writing](docs/runtime/slurm.md#write-port-proofs-on-slurm) · [Native proof checks and agent skills for ten provers](docs/agents/proof-checks.md)
+
 ## Import the translation benchmark
 
 The benchmark has **2,634 aligned statement items across ten provers** and **74 proof items across four**. The paper’s experiments, source data, and reproduction commands live under [benchmarks/paper](benchmarks/paper/README.md). A release checkout can import the corpus with its original IDs and provenance. [Benchmark and paper](docs/benchmarks/translation.md) · [Dataset inventory](docs/new_data_description.md)

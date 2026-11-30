@@ -169,3 +169,41 @@ On a separate allocation with 30 single-CPU compiler slots per node (job 8866005
 All ten named project builders also passed with `--nodes=4 --ntasks-per-node=1 --cpus-per-task=1` from their native sample projects. Metamath used all four hosts on a four-proof fixture.
 
 The same job submitted one reviewed good proof and one bad proof for each of the ten provers through `fleet run`. One node with two tasks took 335 s, two nodes with one task each took 305 s, and four nodes with two tasks each took 151 s. All 60 native verdicts matched their expected outcomes. In every layout, the scheduler marked the dependent of a rejected proof as blocked. These times include per-candidate environment validation, native prover startup and Slurm step launch.
+
+## Write port proofs on Slurm
+
+For a Lean → Rocq port, first ask the coding agent to map the source definitions and write the Rocq theorem statements in the target project. Inspect the source evidence and the agent's chosen target prerequisites.
+
+```bash
+itpeval port plan --ledger target/port.json --item Source.main
+```
+
+`source_uses` retains the recorded native relation and whether the name resolved within the source extraction. `depends_on` is the current plan for the translation. If a Rocq library result replaces a chain of Lean lemmas, the agent can update that plan and record the reason. Bundle coverage tells you which kinds of evidence the extractor collected. Missing references can need manual investigation. [Extraction evidence by prover](../guides/extract-and-build-a-dataset/native-evidence.md)
+
+Suppose `Source.main` needs two new lemmas. Give each its own target file with a fixed statement and a proof slot. In the ledger, record the source IDs, prerequisites, target names and paths. In this Rocq example each file contains one `Admitted.` to replace with a full `Proof. … Qed.` block. A repeated slot needs an enclosing `anchor` that occurs exactly once in the file.
+
+```json
+{
+  "Source.left": {"slot": "Admitted."},
+  "Source.right": {"slot": "Admitted."},
+  "Source.main": {"slot": "Admitted."}
+}
+```
+
+Save this as `slots.json`. From an allocated CPU node with the project, ITPEval and target toolchain available on each host, start the workers. This example uses a local chat server that is reachable from every worker and serves the model selected by `ITPEVAL_MODEL`. Set `ITPEVAL_BASE_URL` to its API base URL.
+
+```bash
+itpeval port prove --ledger target/port.json --tasks slots.json \
+  --agent 'python -m itpeval.port.model_worker' --output runs/first \
+  --nodes 2 --ntasks-per-node 1 --cpus-per-task 1
+itpeval port audit --ledger target/port.json
+```
+
+To use a coding agent, replace `--agent` with its wrapper command. Fleet appends two absolute paths to the argument list. The first is a JSON request with the source declaration, its original excerpt when the extracted source hash matches, prerequisite mappings, target project, template path and half-open UTF-8 proof interval. The second is where the agent writes the replacement proof fragment. Run a trusted wrapper on the compute node and have it edit only its candidate file. Fleet checks the proposed proof in the assigned native file. Configure the target checker to build any compiler artifacts that downstream modules import. Each parallel check needs independent writable build outputs.
+
+When a prerequisite fails, its dependent proofs stay blocked and independent branches continue. A rejected proof restores the original target source. See the worker receipt and candidate in the run directory. Repair the agent or target plan, then rerun with a new output directory. Completed ledger entries are skipped. The final audit handles statement review, whole-project checks and the available axiom probes. [Prover-specific evidence](../agents/proof-checks.md)
+
+
+In Slurm job 8889883, two Rocq workers attempted independent lemmas on different CPU nodes. One proof failed native checking. Fleet restored that file, kept the other lemma and blocked their dependent. On the next run only the repaired lemma and the dependent ran, and both passed. The trial used deterministic proof fragments to test scheduling and recovery.
+
+Each of the ten built-in provers also accepted a replacement proof in its bundled native example on a CPU node. The Isabelle example used a file-specific allowance for its existing ML block, which checks the exported theorem for skipped proofs. The Metamath example used its fixed database axioms. These runs exercised the native worker path with known proof fragments. They measure neither model accuracy nor scaling speedup.

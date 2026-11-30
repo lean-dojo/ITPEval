@@ -29,7 +29,7 @@ REVIEWS = (None, "approved", "rejected")
 TEXT_FIELDS = ("name", "kind", "source_path", "statement", "target_name", "target_file", "note", "review_note")
 REVIEW_EVIDENCE = ("reviewed_text", "reviewed_definitions")
 EDITABLE = frozenset({"status", "review", "depends_on", *REVIEW_EVIDENCE, *TEXT_FIELDS})
-ITEM_KEYS = EDITABLE | {"id", "external", "updated"}
+ITEM_KEYS = EDITABLE | {"id", "external", "updated", "source_uses", "source_location", "worker_proof"}
 # Changing any of these changes what was reviewed.
 REVIEWED_FIELDS = ("source_path", "target_name", "target_file", "statement", *REVIEW_EVIDENCE)
 _STATEMENT_CHARS = 4000
@@ -100,6 +100,13 @@ def _seed(ledger: dict, bundles: list[Path]) -> None:
         uses = sum(1 for e in bundle_edges if e["relation"] not in {"import", "imports"})
         ledger["source"]["bundles"].append({"path": str(bundle.resolve()), "declarations": len(rows),
                                             "dependency_edges": uses})
+        report = bundle / "report.json"
+        if report.is_file():
+            fields = json.loads(report.read_bytes()).get("fields", {})
+            ledger["source"]["bundles"][-1]["coverage"] = {
+                key: value for key, value in fields.items()
+                if key.endswith(("references", "premises", "rules", "obligations"))
+            }
         for d in rows:
             declarations.setdefault(d["declaration_id"], d)
         edges.extend(bundle_edges)
@@ -116,7 +123,7 @@ def _seed(ledger: dict, bundles: list[Path]) -> None:
         if other != d["declaration_id"]:
             raise ValueError(f"the bundles hold two versions of {item_id(d)}; extract one version of the source")
 
-    depends, external = defaultdict(set), defaultdict(set)
+    depends, external, uses = defaultdict(set), defaultdict(set), defaultdict(set)
     for edge in edges:
         if edge["relation"] in {"import", "imports"}:
             continue
@@ -127,15 +134,21 @@ def _seed(ledger: dict, bundles: list[Path]) -> None:
         target = declarations.get(edge["target_id"]) if edge["target_id"] else None
         if target is not None and target["kind"] not in _LOCAL_HYPOTHESES and target["declaration_id"] != origin_id:
             depends[origin_id].add(item_id(target))
+            uses[origin_id].add((edge["relation"], item_id(target), True))
         elif target is None and "._" not in edge["target_name"]:
             # Compiler-generated helpers such as foo._proof_1 are not part of the vocabulary to map.
             external[origin_id].add(edge["target_name"])
+            uses[origin_id].add((edge["relation"], edge["target_name"], False))
     for d in sorted(declarations.values(), key=lambda d: (d["source_path"], d["start_byte"])):
         if d["kind"] in _LOCAL_HYPOTHESES:
             continue
         ledger["items"].append(_item(
             item_id(d), d["name"], kind=d["kind"], source_path=d["source_path"],
             statement=(d.get("statement") or "")[:_STATEMENT_CHARS],
+            source_location=({"sha256": d["source_hash"], "start_byte": d["start_byte"], "end_byte": d["end_byte"]}
+                             if "source_hash" in d and "end_byte" in d else None),
+            source_uses=[{"relation": relation, "target": name, "in_project": local}
+                         for relation, name, local in sorted(uses[d["declaration_id"]])],
             depends_on=sorted(depends[d["declaration_id"]]),
             external=sorted(external[d["declaration_id"]])[:_EXTERNAL_NAMES]))
 
@@ -271,6 +284,9 @@ def update(ledger: dict, changes: list[dict]) -> list[dict]:
             draft["items"].append(item)
             by_id[item["id"]] = item
         merged = {**item, **{k: v for k, v in change.items() if k != "id"}}
+        if any(merged.get(k) != item.get(k) for k in ("depends_on", "target_file", "target_name", "status", "statement")):
+            item.pop("worker_proof", None)
+            merged.pop("worker_proof", None)
         # A changed statement or target needs a fresh review, unless this change records one.
         if any(merged.get(f) != item.get(f) for f in REVIEWED_FIELDS):
             if "review" not in change:

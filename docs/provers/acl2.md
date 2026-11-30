@@ -164,6 +164,10 @@ lock=$(itpeval prepare acl2 --cache ./cache | python -c 'import json, sys; print
 python -m eval.pipeline.completion "$lock" ./evidence/acl2/model.jsonl --model claude-sonnet-4-6
 ```
 
+## Proof checking and trust
+
+[Check a proof in ACL2](../agents/skills/check-acl2/SKILL.md) · [Compare the evidence across provers](../agents/proof-checks.md)
+
 ## See also
 
 

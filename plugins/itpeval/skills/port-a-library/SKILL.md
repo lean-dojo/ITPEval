@@ -21,6 +21,18 @@ When someone says “port all,” use `port_all` with the source project, prover
 4. Call `port_init` with both provers and roots, the main theorems, the bundles and the native build command, e.g. `["lake", "build"]` or `["isabelle", "build", "-D", "."]`. The ledger goes to `TARGET/port.json`.
 5. `check_file` runs the target's own single-file check: `lake env lean`, `rocq compile` with the `_CoqProject` flags, `hollight-run` from the project directory, `Holmake`, `agda --safe`, `isabelle process -T` or `metamath`. For Mizar, PVS and ACL2, or to change a default, set one with `port_configure(check=[..., "{file}"])`. If the command's exit status alone does not show failure, also set `check_success` (or `build_success`) to a pattern its output must contain. `itpeval/provers/PROVER/check.sh` shows how ITPEval runs each prover.
 
+## Choose the proof dependencies
+
+Run `itpeval port plan --ledger TARGET/port.json --item SOURCE_ID` or call `port_plan`. Follow `statement_reference` edges to map types and definitions first. A `proof_used_premise`, `justification_reference` or `rewrite_rule_used` records one source proof strategy. Inspect relations whose role is less specific in their original file. An outside name needs target library lookup. Read bundle coverage before interpreting missing edges.
+
+Once a target library theorem or a different proof suffices, record the qualified library name in the consumer’s note or create a project-local alias. Keep target file paths relative to the port project. Then revise the consumer's `depends_on`, and explain the choice in its note. Original `source_uses` remains available. A null value means no typed evidence was saved for that declaration. Track remaining obligations and prerequisites explicitly. Check definitions and target hypotheses with the prover-specific skill in the sibling `check-PROVER` directory.
+
+## Give independent proofs to workers
+
+Agree on definitions and target statements before splitting the work. Give each parallel declaration a separate native file and a unique proof slot. Map the target names and files with `port_update`. Inside an existing CPU allocation, run `itpeval port prove` with that ledger, a slot map, an agent command and a fresh output directory. The CLI works for any agent, including one using MCP for the other port tools. [Worker example and retry behavior](https://lean-dojo.github.io/ITPEval/runtime/slurm/#write-port-proofs-on-slurm)
+
+As a worker, read the supplied JSON request and template. Replace only the specified UTF-8 byte range by writing the native proof fragment to the supplied candidate path. Other workers may be using the same project. The coordinator installs and checks the fragment in its real module. Review the final translations and run the project audit after the workers finish.
+
 ## Port one declaration at a time
 
 1. Call `port_status`. `next` lists declarations whose dependencies already exist in the target, the ones the main theorems need first. `to_prove` lists stated declarations whose proofs are still open.

@@ -188,6 +188,10 @@ lock=$(itpeval prepare pvs --cache ./cache | python -c 'import json, sys; print(
 python -m eval.pipeline.completion "$lock" ./evidence/pvs/model.jsonl --model claude-sonnet-4-6
 ```
 
+## Proof checking and trust
+
+[Check a proof in PVS](../agents/skills/check-pvs/SKILL.md) · [Compare the evidence across provers](../agents/proof-checks.md)
+
 ## See also
 
 

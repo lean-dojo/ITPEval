@@ -12,6 +12,9 @@ For a local server supply `--base-url URL --model ID` or set `ITPEVAL_BASE_URL` 
 
 From the source project, `itpeval port all --from SOURCE_PROVER --main THEOREM` opens or resumes a ledger per target. Add `--source DIR` or `--target DIR` to supply the project or output root. Add `--draft FILE` to generate and check statement translations of the named theorem. Each target reports separately. The process exits nonzero if any target failed or rejected its draft. [Examples with an agent and a local server](../guides/formalization-and-translation.md#port-to-all-nine-targets)
 
+`itpeval port plan --ledger target/port.json` shows the source evidence and current target prerequisites. `itpeval port prove` runs a coding agent on each selected proof slot in an existing Slurm allocation and checks the resulting native file. [Worker commands and example](../runtime/slurm.md#write-port-proofs-on-slurm) · [Native proof checking by prover](../agents/proof-checks.md)
+
+
 ## Check your own file with `eval`
 
 Use `--file` for a complete source file in the selected prover’s language. This form stages the input using the adapter’s usual file layout. For a self-contained fragment, `--code` accepts source text and `--mode snippet` selects the adapter’s snippet wrapper where available.

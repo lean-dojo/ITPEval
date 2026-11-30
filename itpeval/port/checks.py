@@ -11,6 +11,8 @@ import json
 import os
 import re
 import shlex
+import shutil
+import tempfile
 from pathlib import Path
 
 from itpeval.languages import SOURCE_SUFFIXES
@@ -216,7 +218,9 @@ def _isabelle_logic(root: Path) -> str:
 def _isabelle_command(root: Path, file: Path, *, legacy: bool = False) -> list[str]:
     argv = ["isabelle", "process" if legacy else "process_theories",
             "-l", _isabelle_logic(root), "-o", "quick_and_dirty=false"]
-    if (root / "ROOT").is_file() or (root / "ROOTS").is_file():
+    # A ROOT can register this very directory for another session. Draft owns -D
+    # while processing a file. A subdirectory or the legacy process can include the root.
+    if (legacy or file.parent != root) and ((root / "ROOT").is_file() or (root / "ROOTS").is_file()):
         argv.extend(("-d", str(root)))
     return argv + (["-T", str(file.with_suffix(""))] if legacy else ["-D", str(file.parent), file.stem])
 
@@ -280,6 +284,19 @@ def check_file(prover: str, file: Path, *, project_dir: Path | None = None, time
             and 'Unknown Isabelle tool: "process_theories"' in result.stdout:
         argv = _isabelle_command(root, file, legacy=True)
         result = run_native(prover, argv, cwd, timeout_s=timeout_s, prefix=prefix, cancel=cancel)
+    elif (prover == "isabelle" and template is None and result.returncode != 0 and file.is_relative_to(root)
+          and any((root / name).is_file() for name in ("ROOT", "ROOTS"))
+          and re.search(r"Duplicate use of directory|[Uu]ndefined session|Bad (?:parent session|session|theory import)"
+                        r"|Cannot load theory", result.stdout)):
+        # A project-local parent or qualified import needs -d ROOT. Give Draft a
+        # separate source tree so its directory and relative imports are both valid.
+        with tempfile.TemporaryDirectory(prefix="itpeval-isabelle-") as tmp:
+            shadow = Path(tmp) / "project"
+            shutil.copytree(root, shadow, symlinks=True, ignore=shutil.ignore_patterns(*SKIP_DIRS))
+            draft_file = shadow / file.relative_to(root)
+            argv = ["isabelle", "process_theories", "-l", _isabelle_logic(root), "-o", "quick_and_dirty=false",
+                    "-d", str(root), "-D", str(draft_file.parent), draft_file.stem]
+            result = run_native(prover, argv, cwd, timeout_s=timeout_s, prefix=prefix, cancel=cancel)
     ok = _succeeded(prover, result, success or required)
     return {"prover": prover, "file": str(file), "command": argv, "accepted": ok, "complete": ok and not forbidden,
             "execution_outcome": result.outcome, "returncode": result.returncode, "duration_ms": result.duration_ms,

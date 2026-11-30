@@ -176,6 +176,10 @@ lock=$(itpeval prepare lean4 --cache ./cache | python -c 'import json, sys; prin
 python -m eval.pipeline.completion "$lock" ./evidence/lean4/model.jsonl --model claude-sonnet-4-6
 ```
 
+## Proof checking and trust
+
+[Check a proof in Lean 4](../agents/skills/check-lean4/SKILL.md) · [Compare the evidence across provers](../agents/proof-checks.md)
+
 ## See also
 
 

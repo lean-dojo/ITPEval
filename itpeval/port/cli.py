@@ -6,6 +6,7 @@ import shlex
 import sys
 from pathlib import Path
 
+from itpeval.cli.fleet import resource_options
 from itpeval.cli.formalize import model_options
 from itpeval.languages import PROVERS
 
@@ -43,6 +44,18 @@ def add_port_commands(subparsers) -> None:
     status = actions.add_parser("status", help="show counts and the next declarations")
     status.add_argument("--ledger")
     status.add_argument("--limit", type=int, default=20)
+
+    plan = actions.add_parser("plan", help="explain source dependencies and the chosen target proof plan")
+    plan.add_argument("--ledger")
+    plan.add_argument("--item", help="source declaration id (default: the main theorems)")
+
+    prove = actions.add_parser("prove", help="run coding agents on reviewed target proof tasks inside Slurm")
+    prove.add_argument("--ledger", default=api.DEFAULT_LEDGER)
+    prove.add_argument("--tasks", required=True, type=Path, help="JSON mapping of source ids to target proof slots and optional anchors")
+    prove.add_argument("--agent", required=True, type=shlex.split, help="command receiving a request JSON path and a candidate output path")
+    prove.add_argument("--output", required=True, type=Path, help="new run directory on shared storage")
+    prove.add_argument("--timeout-s", type=int, default=600, help="agent time per declaration")
+    resource_options(prove, default_tasks=1)
 
     update = actions.add_parser("update", help="record progress from a JSON list of changes")
     update.add_argument("changes", type=_json, help='e.g. \'[{"id": "foo", "status": "done"}]\'')
@@ -92,6 +105,11 @@ def command_port(args) -> int:
                           build=args.build, bundles=args.bundles, ledger=args.ledger)
     elif action == "status":
         result = api.status(ledger=args.ledger, limit=args.limit)
+    elif action == "plan":
+        result = api.plan(ledger=args.ledger, item=args.item)
+    elif action == "prove":
+        from .workers import run
+        return run(args)
     elif action == "update":
         result = api.update(changes=args.changes, ledger=args.ledger)
     elif action == "configure":

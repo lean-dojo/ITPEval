@@ -168,6 +168,10 @@ lock=$(itpeval prepare hol4 --cache ./cache | python -c 'import json, sys; print
 python -m eval.pipeline.completion "$lock" ./evidence/hol4/model.jsonl --model claude-sonnet-4-6
 ```
 
+## Proof checking and trust
+
+[Check a proof in HOL4](../agents/skills/check-hol4/SKILL.md) · [Compare the evidence across provers](../agents/proof-checks.md)
+
 ## See also
 
 

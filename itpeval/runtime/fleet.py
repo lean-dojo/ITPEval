@@ -24,6 +24,7 @@ from itpeval.runtime.process import run_process, task_environment
 _FIELDS = {
     "verify": {"lock", "candidate", "candidate_file", "manifest"},
     "build": {"cwd", "argv", "timeout"},
+    "port-proof": {"ledger", "context", "argv", "source_hash", "start", "size", "timeout"},
     "metamath": {"database", "shards", "timeout"},
     "mizar": {"project", "entrypoint", "timeout"},
     "pvs": {"project", "entrypoint", "timeout", "obligations"},
@@ -138,6 +139,9 @@ def _worker_cache():
 
 def execute(unit, directory, prefix):
     kind = unit["kind"]
+    if kind == "port-proof":
+        from itpeval.port.workers import prove
+        return prove(unit, directory, prefix)
     if kind == "verify":
         from itpeval.backends.projects import build_task
         from itpeval.environments import load_project
@@ -199,8 +203,15 @@ def dispatch(unit, host, run, cpus):
     write_json(spec, unit)
     command = ["srun", "--exact", "--exclusive", "--mem=0", "--nodes=1", "--ntasks=1", "--ntasks-per-node=1", f"--cpus-per-task={cpus}",
                "--nodelist", host, sys.executable, "-m", "itpeval.runtime.fleet", str(spec), str(receipt)]
+    # A mask inherited from the coordinator's step contains CPU ids for that host.
+    # Let Slurm bind each new step within the CPUs it actually received.
+    env = os.environ.copy()
+    if any(token in env.get("SLURM_CPU_BIND", "") + env.get("SLURM_CPU_BIND_TYPE", "")
+           for token in ("mask_cpu", "map_cpu", "mask_ldom", "map_ldom")):
+        for key in ("SLURM_CPU_BIND", "SLURM_CPU_BIND_TYPE", "SLURM_CPU_BIND_LIST", "SLURM_CPU_BIND_VERBOSE"):
+            env.pop(key, None)
     with (directory / "slurm.log").open("w") as log:
-        result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
+        result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, env=env)
     if result.returncode or not receipt.is_file():
         return {"status": "error", "id": unit["id"], "kind": unit["kind"], "host": host,
                 "diagnostic": f"srun exited {result.returncode}; see {directory / 'slurm.log'}"}
@@ -280,6 +291,10 @@ def run_plan(path, run, prefix, shape, *, data=None, trace=False, default_timeou
             print(f"{unit['id']} [{host}]", file=sys.stderr, flush=True)
         return dispatch(unit, host, run, cpus)
     rows = schedule(units, deps, sorter, deque(hosts * slots), launch)
+    for row in rows:
+        unit = units[row["id"]]
+        if unit["kind"] == "port-proof":
+            row["declaration"] = unit["context"]["declaration"]["id"]
     write_json(run / "report.json", {"job_id": job, "nodes": hosts, "jobs_per_node": slots,
                                      "cpus_per_job": cpus, "units": rows})
     print(run / "report.json")

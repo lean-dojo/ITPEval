@@ -15,6 +15,10 @@ In an ITPEval checkout, ask the agent to read `docs/agents/skills/<skill-name>/S
 
 To install the downloadable skills in another location, unpack the six folders into your agent client's skills directory. Work from the ITPEval checkout and use the linked guides from the checkout's copy of each skill. [Download the six skills](../assets/itpeval-agent-skills.zip) · [Agent Skills specification](https://agentskills.io/specification)
 
+## Prover-specific skills
+
+[Proof checking in ten provers](proof-checks.md) links to each native checking skill. The plugin ships all ten alongside [Port a library](skills/port-a-library/SKILL.md). An agent with a shell can read the corresponding `plugins/itpeval/skills/check-PROVER/SKILL.md` from its checkout and use the same CLI.
+
 ## Install the plugin
 
 The plugin adds the port skill and ITPEval's local MCP tools to Claude Code and Codex. It also supplies a statement-auditor subagent for Claude Code. In Codex, give the statement-auditor instructions to a separate reviewer. The same workflow is available from the terminal through `itpeval port --help`. [Statement-auditor instructions](../../plugins/itpeval/agents/statement-auditor.md)

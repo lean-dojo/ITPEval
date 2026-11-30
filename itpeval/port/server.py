@@ -29,7 +29,7 @@ def build_server():
         raise SystemExit("the port tools need the MCP SDK: pip install 'itpeval[agent]'") from exc
 
     server = FastMCP("itpeval", instructions=(
-        "ITPEval checks files with each prover's own tools. Start one port with port_init or every other target with port_all. Read port_status "
+        "ITPEval checks files with each prover's own tools. Start one port with port_init or every other target with port_all. Use port_plan to inspect source evidence and target prerequisites. Read port_status "
         "for the next declarations, record progress with port_update, check files with check_file or the "
         "target build with build, and finish with audit. Follow the port-a-library skill."))
 
@@ -59,6 +59,11 @@ def build_server():
         """Counts by status, the main theorems, the next declarations whose dependencies already exist,
         stated declarations still to prove, and warnings about incomplete dependency data."""
         return api.status(ledger=ledger, limit=limit)
+
+    @server.tool()
+    def port_plan(ledger: str | None = None, item: str | None = None) -> dict[str, Any]:
+        """Inspect the source evidence and the selected target prerequisites for a declaration."""
+        return api.plan(ledger=ledger, item=item)
 
     @server.tool()
     def port_update(changes: list[dict[str, Any]], ledger: str | None = None) -> dict[str, Any]:

@@ -167,6 +167,10 @@ lock=$(itpeval prepare mizar --cache ./cache | python -c 'import json, sys; prin
 python -m eval.pipeline.completion "$lock" ./evidence/mizar/model.jsonl --model claude-sonnet-4-6
 ```
 
+## Proof checking and trust
+
+[Check a proof in Mizar](../agents/skills/check-mizar/SKILL.md) · [Compare the evidence across provers](../agents/proof-checks.md)
+
 ## See also
 
 

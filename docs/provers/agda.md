@@ -164,6 +164,10 @@ lock=$(itpeval prepare agda --cache ./cache | python -c 'import json, sys; print
 python -m eval.pipeline.completion "$lock" ./evidence/agda/model.jsonl --model claude-sonnet-4-6
 ```
 
+## Proof checking and trust
+
+[Check a proof in Agda](../agents/skills/check-agda/SKILL.md) · [Compare the evidence across provers](../agents/proof-checks.md)
+
 ## See also
 
 

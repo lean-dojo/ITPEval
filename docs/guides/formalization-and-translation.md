@@ -45,6 +45,9 @@ itpeval port all --from lean4 --main double_flip
 
 A coding agent backed by a local model can follow the same port instructions through the CLI. Give it the source project, shell access on your CPU node, and the port skill. It can write a proof, read a native error, edit the file and retry. [Port skill](../../plugins/itpeval/skills/port-a-library/SKILL.md)
 
+For a library port, inspect the source dependencies with `itpeval port plan`. After choosing target statements and reusable lemmas, run `itpeval port prove` to give independent proofs to workers inside your allocation. [Distributed proof writing](../runtime/slurm.md#write-port-proofs-on-slurm) · [What counts as a checked proof?](../agents/proof-checks.md)
+
+
 For a project directory named `my-lean`, this creates `my-lean-ports/rocq/port.json`, `my-lean-ports/metamath/port.json` and a ledger for every other target. The agent works in those target directories and runs each native check, build and audit. Run the same command again to resume. Use `--target DIR` to choose the output parent. The launcher accepts any bundled prover as the source.
 
 To generate and check all nine **statement drafts**, install their native tools once with `itpeval toolchains install all`. Configure your local server or hosted provider and add the file containing the named declaration.

@@ -19,4 +19,4 @@ Choose a prover to read a native proof and load your own project. Each library s
 
 The examples use small bundled projects so you can read the whole proof. You can also point ITPEval at a file you already have. For example, Lean loads compiled dependencies, Rocq maps logical names to compiled modules, and Metamath follows the database’s include paths. For a proof-completion exercise, choose the theorem and the region a candidate can edit. [Check your own files](../guides/work-with-a-library.md)
 
-[Compare proof and extraction features](../reference/capabilities.md) · [Install a prover](../runtime/toolchains.md)
+[Proof checking in ten provers](../agents/proof-checks.md) · [Compare proof and extraction features](../reference/capabilities.md) · [Install a prover](../runtime/toolchains.md)

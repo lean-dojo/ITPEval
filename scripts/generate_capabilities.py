@@ -322,7 +322,9 @@ def generate(destination, report, interaction_report=None):
         if prover == "pvs":
             notes += ["### Check the extracted library lemma", "", PVS_PROOF, ""]
         notes += completion_section(prover, title, profile, manifest)
-        notes += ["## See also", ""]
+        notes += ["## Proof checking and trust", "",
+                  f"[Check a proof in {title}](../agents/skills/check-{prover}/SKILL.md) · "
+                  "[Compare the evidence across provers](../agents/proof-checks.md)", "", "## See also", ""]
         if prover == "isabelle":
             notes += ["", "[Isa-REPL proof steps and state handles](../runtime/isa-repl.md)"]
         if prover in {"hol4", "hol-light", "pvs"}:
@@ -352,7 +354,7 @@ def generate(destination, report, interaction_report=None):
                   "to compiled modules, and Metamath follows the database’s include paths. For a proof-completion "
                   "exercise, choose the theorem and the region a candidate can edit. "
                   "[Check your own files](../guides/work-with-a-library.md)", "",
-                  "[Compare proof and extraction features](../reference/capabilities.md) · [Install a prover](../runtime/toolchains.md)"]
+                  "[Proof checking in ten provers](../agents/proof-checks.md) · [Compare proof and extraction features](../reference/capabilities.md) · [Install a prover](../runtime/toolchains.md)"]
     (destination / "provers/index.md").write_text("\n".join(directory) + "\n")
 
     def table(title, columns, rows):

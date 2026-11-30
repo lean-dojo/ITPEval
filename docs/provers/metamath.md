@@ -162,6 +162,10 @@ lock=$(itpeval prepare metamath --cache ./cache | python -c 'import json, sys; p
 python -m eval.pipeline.completion "$lock" ./evidence/metamath/model.jsonl --model claude-sonnet-4-6
 ```
 
+## Proof checking and trust
+
+[Check a proof in Metamath](../agents/skills/check-metamath/SKILL.md) · [Compare the evidence across provers](../agents/proof-checks.md)
+
 ## See also
 
 
