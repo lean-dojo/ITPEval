@@ -1,4 +1,3 @@
-"""Recognize compositions of task-authorized, indivisible prover commands."""
 import re
 
 
@@ -51,7 +50,11 @@ def _hol_tactic_tree(candidate, atoms, separator):
 def permitted(prover: str, candidate: str, literals: tuple[str, ...], atoms: tuple[str, ...]) -> bool:
     if not candidate or len(candidate.encode("utf-8")) > 65536:
         return False
-    if (_ADMISSION.search(candidate)
+    # Ignore file endings for matching; assembly retains the submitted bytes.
+    candidate = candidate.rstrip("\r\n")
+    literals = tuple(value.rstrip("\r\n") for value in literals)
+    atoms = tuple(value.rstrip("\r\n") for value in atoms)
+    if (not candidate or _ADMISSION.search(candidate)
             or (prover == "metamath" and any(ch in candidate for ch in "$?"))
             or (prover == "mizar" and "::$" in candidate)
             or (prover == "agda" and ("?" in candidate or "{!" in candidate or "{-#" in candidate))):

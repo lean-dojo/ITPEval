@@ -1,5 +1,3 @@
-"""Inspect public book events, enabled theories and rule use in the admitted ACL2 world."""
-
 import json
 import re
 from dataclasses import dataclass

@@ -1,4 +1,3 @@
-"""Cross-prover routing, independent retries, and the local chat protocol."""
 import io
 import json
 import os

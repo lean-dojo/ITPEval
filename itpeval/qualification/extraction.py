@@ -1,5 +1,3 @@
-"""Run native extraction, deterministic replay and learning export for release qualification."""
-
 import argparse
 import hashlib
 import json
@@ -219,7 +217,7 @@ def qualify(prover, prefix, cache, directory, matrix):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Run native extraction, deterministic replay and learning export for release qualification.")
     parser.add_argument("--prover", action="append", choices=prover_ids())
     for field in ("prefix", "cache", "output", "report"):
         parser.add_argument("--" + field, type=Path, required=True)

@@ -1,5 +1,3 @@
-"""Test trainer views built from recorded checks and content-addressed sources."""
-
 import importlib.util
 import json
 from pathlib import Path
@@ -96,7 +94,7 @@ class TrainingDataTest(unittest.TestCase):
             root = Path(tmp)
             source = root / "episode.jsonl"
             jsonl(source, [episode])
-            lock = root / "local-lock.json"
+            lock = (root / "local-lock.json").resolve()
             out = root / "export"
             with (patch("itpeval.learning.training_data.load_project") as load,
                   patch("itpeval.learning.training_data.build_task", return_value=task) as build):

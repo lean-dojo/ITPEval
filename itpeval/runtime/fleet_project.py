@@ -1,4 +1,3 @@
-"""Map a named project's native build units onto an existing Slurm allocation."""
 from __future__ import annotations
 
 import json

@@ -1,4 +1,3 @@
-"""Verify native PVS sequents, branch replay, and separate ProofLite checks."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +16,7 @@ from itpeval.environments.cache import write_json
 from itpeval.learning.qualification import record_native_receipt
 
 
-_FIXTURE = ROOT / "tests/fixtures/projects/pvs/interaction"
+_FIXTURE = ROOT / "fixtures/projects/pvs/interaction"
 
 
 def _rejected(call):
@@ -155,7 +154,7 @@ def exercise(prefix, cache):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Verify native PVS sequents, branch replay, and separate ProofLite checks.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

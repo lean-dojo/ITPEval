@@ -1,5 +1,3 @@
-"""Qualify bounded Lean equivalence on extracted declarations from a pinned library."""
-
 import argparse
 import json
 import os
@@ -37,7 +35,7 @@ def qualify(prefix, cache, output, report):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Qualify bounded Lean equivalence on extracted declarations from a pinned library.")
     for key in ("prefix", "cache", "output", "report"):
         parser.add_argument("--" + key, type=Path, required=True)
     args = parser.parse_args()

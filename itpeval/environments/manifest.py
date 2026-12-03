@@ -1,4 +1,3 @@
-"""Resolve a project and its source dependencies from a portable JSON manifest."""
 from __future__ import annotations
 
 import fcntl

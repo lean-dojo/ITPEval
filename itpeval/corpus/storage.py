@@ -1,5 +1,3 @@
-"""Content-addressed bytes and deterministic portable records."""
-
 import hashlib
 import json
 import os

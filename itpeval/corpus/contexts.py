@@ -1,5 +1,3 @@
-"""Read ordered visibility from expanded or compact extraction bundles."""
-
 from heapq import merge
 from itertools import chain
 import json

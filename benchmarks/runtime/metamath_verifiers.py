@@ -1,4 +1,3 @@
-"""Compare fresh whole-file checks by Metamath, the ITPEval adapter, and mmverify.py."""
 import argparse
 import platform
 import shutil
@@ -65,7 +64,7 @@ def measure(source, prefix, mmverify, repeats):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Compare fresh whole-file checks by Metamath, the ITPEval adapter, and mmverify.py.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--mmverify", type=Path, required=True, help="upstream mmverify.py")
     parser.add_argument("--database", type=Path, nargs="+", required=True)

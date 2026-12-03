@@ -1,5 +1,3 @@
-"""Check ATP suggestions after native proof actions and export the resulting episodes."""
-
 import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -85,7 +83,7 @@ def _exercise(prover, args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Check ATP suggestions after native proof actions and export the resulting episodes.")
     for path in ("prefix", "cache", "work", "output"):
         parser.add_argument(f"--{path}", type=Path, required=True)
     for solver in ("e", "vampire"):

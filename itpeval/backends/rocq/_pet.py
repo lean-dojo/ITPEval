@@ -1,4 +1,3 @@
-"""Supervised framed Pétanque RPC round-trip for a single native proof."""
 import json
 from pathlib import Path
 import subprocess

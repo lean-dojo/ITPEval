@@ -136,7 +136,6 @@ def _print_summary(out_path: Path, fields: list[tuple[str, str]]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--cycle",   choices=["1", "2", "both"], default="both",

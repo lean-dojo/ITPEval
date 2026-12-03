@@ -1,4 +1,3 @@
-"""Versioned JSON records with strict decoding and draft 2020-12 schemas."""
 from __future__ import annotations
 
 import dataclasses

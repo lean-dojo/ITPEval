@@ -1,5 +1,3 @@
-"""Measure bounded scheduling on fresh mixed ACL2, Rocq and Metamath attempts."""
-
 import argparse
 from collections import Counter
 from dataclasses import replace
@@ -152,7 +150,7 @@ def _simulate_failure_and_cancel(task):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Measure bounded scheduling on fresh mixed ACL2, Rocq and Metamath attempts.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--baseline-revision", required=True, help="Git revision supplying the original scheduler and pool")
     parser.add_argument("--trials", type=int, default=3)

@@ -1,5 +1,3 @@
-"""Shared collector for adapters operating on an isolated, prepared project copy."""
-
 import os
 from collections import defaultdict
 from dataclasses import dataclass

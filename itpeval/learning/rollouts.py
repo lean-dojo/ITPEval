@@ -1,5 +1,3 @@
-"""Collect verifier feedback from generated document revisions and replay the final candidate."""
-
 from __future__ import annotations
 
 from collections.abc import Callable

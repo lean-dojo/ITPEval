@@ -1,5 +1,3 @@
-"""Create a local editor exercise from a packaged proof-completion task."""
-
 from __future__ import annotations
 
 import json

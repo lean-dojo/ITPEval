@@ -1,5 +1,3 @@
-"""Run both external solvers on scoped Agda holes and record native verification."""
-
 import argparse
 import platform
 from pathlib import Path
@@ -66,7 +64,7 @@ def benchmark(prefix, e_executable, vampire_executable):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Run both external solvers on scoped Agda holes and record native verification.")
     for option in ("prefix", "e-executable", "vampire-executable", "output"):
         parser.add_argument("--" + option, type=Path, required=True)
     args = parser.parse_args()

@@ -8,7 +8,7 @@ This Metamath example keeps the database and its included files under one projec
 
 ```sh
 # Select the project directory. Keep the printed lock path for later checks.
-itpeval prepare metamath --project itpeval/tests/fixtures/projects/metamath/library --cache ./cache
+itpeval prepare metamath --project itpeval/fixtures/projects/metamath/library --cache ./cache
 ```
 
 For your project, choose a layout that the adapter and its toolchain can build. Add a completion manifest only for tasks that hold a theorem fixed and check edits to its proof. [Find your prover's layout](../provers/index.md) · [Choose a target and proof region](../reference/task-manifests.md)

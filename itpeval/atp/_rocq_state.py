@@ -1,5 +1,3 @@
-"""Read one native RocqIDE state with a private Ltac2 observer."""
-
 from __future__ import annotations
 
 import json

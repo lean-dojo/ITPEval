@@ -1,5 +1,3 @@
-"""Exact, reproducible name and statement lookup restricted to a recorded context."""
-
 import json
 import sqlite3
 from contextlib import closing

@@ -1,4 +1,3 @@
-"""Supervise Linux/POSIX foreground commands and their process group."""
 from __future__ import annotations
 
 import os

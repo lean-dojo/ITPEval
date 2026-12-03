@@ -1,5 +1,3 @@
-"""Bounded Lean tactic search guided by native goal observations."""
-
 import argparse
 from collections import deque
 from pathlib import Path
@@ -58,7 +56,7 @@ def search(prepared, output: Path, *, max_nodes=12, max_depth=2, qualification_r
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Bounded Lean tactic search guided by native goal observations.")
     for key in ("prefix", "cache", "output"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--qualification-report", type=Path, help="require exact environment/build qualification")

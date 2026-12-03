@@ -1,5 +1,3 @@
-"""Exercise the shared native driver and training export on all installed provers."""
-
 from __future__ import annotations
 
 import argparse
@@ -126,7 +124,7 @@ def exercise(prover, prefix, cache, *, qualify_portfolio=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Exercise the shared native driver and training export on all installed provers.")
     for argument in ("prefix", "cache", "output", "episodes", "training"):
         parser.add_argument("--" + argument, type=Path, required=True)
     provers = ("acl2", "agda", "hol-light", "hol4", "isabelle", "lean4", "metamath", "mizar", "pvs", "rocq")

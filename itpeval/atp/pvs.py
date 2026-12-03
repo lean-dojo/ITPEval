@@ -1,5 +1,3 @@
-"""Search a typed PVS sequent with a local ATP and replay a reviewed strategy."""
-
 from __future__ import annotations
 
 from pathlib import Path

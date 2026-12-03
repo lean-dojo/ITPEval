@@ -1,4 +1,3 @@
-"""Slurm commands for native prover builds and proof workloads."""
 from pathlib import Path
 
 from itpeval.backends.registry import project_prover_ids, prover_ids

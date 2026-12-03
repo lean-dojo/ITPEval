@@ -1,4 +1,3 @@
-"""One Slurm interface for each registered native project builder."""
 import json
 import os
 from pathlib import Path

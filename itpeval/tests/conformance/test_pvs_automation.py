@@ -1,5 +1,3 @@
-"""Exercise reviewed PVS strategy trials and independent ProofLite checking."""
-
 import json
 import os
 import tempfile
@@ -13,7 +11,7 @@ from itpeval.backends.pvs.interaction import PVSProofSession, PVSReplayFailure, 
 from itpeval.environments import prepare_project
 
 
-FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/projects/pvs/grind"
+FIXTURE = Path(__file__).resolve().parents[2] / "fixtures/projects/pvs/grind"
 PROOFLITE = "(then (skosimp) (split) (grind))"
 
 

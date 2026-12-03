@@ -1,5 +1,3 @@
-"""Explore alternative native proof continuations from one locked revision."""
-
 from __future__ import annotations
 
 from collections import deque

@@ -1,7 +1,3 @@
-"""Launch the bundled LakeFleet compiler workers for stable Lean 4.36.
-
-The standalone Lean implementation is maintained at https://github.com/Robertboy18/lev.
-"""
 from __future__ import annotations
 
 import os

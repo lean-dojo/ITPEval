@@ -1,5 +1,3 @@
-"""Resolve the released benchmark data independently of the Python installation."""
-
 from __future__ import annotations
 
 import argparse
@@ -66,7 +64,7 @@ def materialize(destination: Path, source_checkout: Path | None = None) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Resolve the released benchmark data independently of the Python installation.")
     parser.add_argument("--destination", type=Path, default=_cache_root())
     parser.add_argument("--from-checkout", type=Path, help="read released bytes from this checkout")
     args = parser.parse_args()

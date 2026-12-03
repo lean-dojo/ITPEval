@@ -1,12 +1,10 @@
-"""Print a hash-pinned pip requirement for a local ITPEval wheel."""
-
 import argparse
 import hashlib
 from pathlib import Path
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Print a hash-pinned pip requirement for a local ITPEval wheel.")
     parser.add_argument("wheel", type=Path)
     parser.add_argument("--extras", default="")
     args = parser.parse_args()

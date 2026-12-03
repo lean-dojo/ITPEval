@@ -35,4 +35,4 @@
 - [Distribute builds and checks on Slurm](../runtime/slurm.md).
 - [Reuse checks and proof checkpoints](../runtime/execution.md). [Runtime measurements](../runtime/measurements.md)
 - [Check a backend’s capabilities](../reference/capabilities.md).
-- [Add a backend](../reference/extending-a-backend.md) or follow the [Sprig example](../agents/sprig.md).
+- [Add a backend](../contributing/add-backend.md) or follow the [Sprig example](../agents/sprig.md).

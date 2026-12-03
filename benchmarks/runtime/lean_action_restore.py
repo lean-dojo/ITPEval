@@ -1,5 +1,3 @@
-"""Compare Lean checkpoint replay per action and in one language-server transaction."""
-
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -89,7 +87,7 @@ def measure(prepared, trials):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Compare Lean checkpoint replay per action and in one language-server transaction.")
     for option in ("prefix", "cache", "output"):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--trials", type=int, default=5)

@@ -1,5 +1,3 @@
-"""Immutable generation plans and durable state for batch submit and collect."""
-
 import json
 import os
 import tempfile

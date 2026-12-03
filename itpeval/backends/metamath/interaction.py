@@ -1,4 +1,3 @@
-"""Work on an open assertion in the native Metamath Proof Assistant."""
 from __future__ import annotations
 
 from dataclasses import dataclass, replace

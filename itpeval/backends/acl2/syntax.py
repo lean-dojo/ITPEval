@@ -1,4 +1,3 @@
-"""Locations and leading symbols of top-level ACL2 forms."""
 import re
 
 _TOKEN = re.compile(rb';[^\n]*|#\||\|#|"(?:\\.|[^"\\])*"|\(|\)|[^\s();"#|]+|\S', re.DOTALL)

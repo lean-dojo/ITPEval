@@ -4,9 +4,9 @@
 
 ## Babel-formal
 
-The extension uses Babel-formal’s Lean–Rocq developments. The paper’s cross-prover experiment covers **14 files and 117 aligned lemmas**. Its separate experiment translates 500 C-CoRN proofs from vanilla Rocq to SSReflect. [Paper, §2, pp. 2–3](https://github.com/LLM4Rocq/babel-formal/blob/main/paper/babel_formal.pdf) · [Source](https://github.com/LLM4Rocq/babel-formal)
+The dataset uses Babel-formal’s Lean–Rocq developments. The paper’s cross-prover experiment covers **14 files and 117 aligned lemmas**. Its separate experiment translates 500 C-CoRN proofs from vanilla Rocq to SSReflect. [Paper, §2, pp. 2–3](https://github.com/LLM4Rocq/babel-formal/blob/main/paper/babel_formal.pdf) · [Source](https://github.com/LLM4Rocq/babel-formal)
 
-The local index lists 16 topics and 143 lemmas. The ten-prover statement export includes **15 topics and 135 indexed lemmas**, counted as one record per topic and prover. [Topic index](../../paper/data/babel-formal/data/index.json)
+The local index lists 16 topics and 143 lemmas. The ten-prover statement export includes **15 topics and 135 indexed lemmas**, counted as one record per topic and prover. [Topic index](../../../paper/data/babel-formal/data/index.json)
 
 Topic descriptions summarize the local statements.
 
@@ -31,8 +31,8 @@ Topic descriptions summarize the local statements.
 
 `supinf` has eight indexed lemmas, a nine-prover statement alignment and a place in the proof export. Topics such as `galois` and `integral_comp_neg_Iic` use axiomatized developments.
 
-**Files:** `paper/data/babel-formal/data/stmts/<prover>/<topic>.<ext>`.
-Lean and Rocq are the primary source references for the extension.
+**Files:** `data/babel-formal/data/stmts/<prover>/<topic>.<ext>`.
+Lean and Rocq are the primary source references for these statements.
 
 <span id="7-logipedia"></span>
 
@@ -40,7 +40,7 @@ Lean and Rocq are the primary source references for the extension.
 
 Logipedia uses Dedukti to move mathematical developments between logical systems. The paper’s Matita arithmetic experiment covers about 300 lemmas, through Fermat’s little theorem. [Paper, “Empirical results”](https://arxiv.org/html/2305.00064v1)
 
-The index has **469 declarations across 16 modules**. The extension includes **322 theorems and 72 axioms** in all ten provers. The other 75 entries provide context, such as definitions and type operators. [Index](../../paper/data/logipedia/data/index.json)
+The index has **469 declarations across 16 modules**. The dataset includes **322 theorems and 72 axioms** in all ten provers. The other 75 entries provide context, such as definitions and type operators. [Index](../../../paper/data/logipedia/data/index.json)
 
 ### Exact module and declaration-type breakdown
 
@@ -68,7 +68,7 @@ Module names and declaration kinds come from the index. Descriptions summarize t
 
 The `nat` module accounts for 171 items. Keep the 72 axioms labelled as axioms in the statement dataset.
 
-The index has inline Dedukti, Matita, Coq, Lean and PVS statements and OpenTheory availability metadata. The extension uses the indexed statements and module dependencies as its references.
+The index has inline Dedukti, Matita, Coq, Lean and PVS statements and OpenTheory availability metadata. The indexed statements and module dependencies provide the source references for these statements.
 
 **Files:** `paper/data/logipedia/data/stmts/<prover>/<module>/<entry>.<ext>`.
 The index uses dotted identities such as `fermat.congruent_exp_pred_SO`;

@@ -1,4 +1,3 @@
-"""Optional LeanDojo-v2 tracing and Pantograph native command trajectories."""
 import hashlib
 import json
 import os

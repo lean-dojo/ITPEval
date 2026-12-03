@@ -1,5 +1,3 @@
-"""Pilot RocqIDE premise discovery with one shared native observation per goal."""
-
 from __future__ import annotations
 
 import argparse
@@ -17,7 +15,7 @@ from itpeval.environments import prepare_project
 from itpeval.environments.cache import write_json
 
 
-FIXTURES = Path(__file__).resolve().parents[2] / "itpeval/tests/fixtures/projects/rocq"
+FIXTURES = Path(__file__).resolve().parents[2] / "itpeval/fixtures/projects/rocq"
 CASES = (
     ("delivery", "horn", "completion.json", "Theorem", "accepted", "accepted"),
     ("global_axiom_out_of_scope", "horn-policy", "global-completion.json", "CounterSatisfiable", "not_attempted", None),
@@ -80,7 +78,7 @@ def benchmark(prefix, e_executable, vampire_executable):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Pilot RocqIDE premise discovery with one shared native observation per goal.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--e-executable", type=Path, required=True)
     parser.add_argument("--vampire-executable", type=Path, required=True)

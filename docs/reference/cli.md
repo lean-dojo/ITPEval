@@ -66,7 +66,7 @@ itpeval verify-task --lock "$lock" --candidate 'rfl'
 
 Use `--candidate-file` for a proof saved on disk, `--document-file` for a revised entrypoint, or `--artifact-json` for a set of files. The exit code is **0** for a completed task, **1** for an unsuccessful proof, and **2** when the checker cannot return a result or the invocation is invalid.
 
-For a detached binary certificate, use `--candidate-file` to submit the original bytes. If you use `--candidate` for the same task, pass canonical Base64. [Certificate formats](extending-a-backend.md#add-verification-for-a-detached-certificate)
+For a detached binary certificate, use `--candidate-file` to submit the original bytes. If you use `--candidate` for the same task, pass canonical Base64. [Certificate formats](../contributing/add-backend.md#add-verification-for-a-detached-certificate)
 
 Add `--summary` to print the prover, target, verdict and any failure diagnostics in the terminal. The default output is the full JSON evidence record.
 

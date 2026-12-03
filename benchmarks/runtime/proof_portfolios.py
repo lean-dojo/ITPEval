@@ -1,5 +1,3 @@
-"""Verify forked native search with real Lean, Agda, PVS, E and Vampire."""
-
 import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -81,7 +79,7 @@ def exercise(prover, solver_name, args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Verify forked native search with real Lean, Agda, PVS, E and Vampire.")
     for name in ("prefix", "cache", "work", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--e", type=Path)

@@ -1,5 +1,3 @@
-"""Read Agda's definition anchors, inferred types and interaction goal diagnostics."""
-
 import json
 from itertools import groupby
 from html.parser import HTMLParser

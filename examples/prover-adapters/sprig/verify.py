@@ -1,4 +1,3 @@
-"""Check a detached Sprig certificate and emit a typed kernel receipt."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +16,7 @@ def sha256(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Check a detached Sprig certificate and emit a typed kernel receipt.")
     parser.add_argument("--request", type=Path, required=True)
     args = parser.parse_args()
     request = json.loads(args.request.read_bytes())

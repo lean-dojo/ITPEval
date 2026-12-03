@@ -1,4 +1,3 @@
-"""Deterministic identities and exports for the audited ten-prover corpus."""
 from __future__ import annotations
 
 import hashlib
@@ -140,7 +139,7 @@ def build_extended(root: Path, *, check: bool = False) -> None:
     members = membership(root, maps, pools)
     member_path = root / "eval/subsets/extended_stmts_2634.json"
     if member_path.exists() and json.loads(member_path.read_text()) != members:
-        raise ValueError("extended membership changed; review identities before updating the frozen manifest")
+        raise ValueError("statement membership changed; review identities before updating the frozen manifest")
     outputs = {member_path: render_json(members)}
     out = root / "eval/data/extended"
     manifest = {

@@ -1,5 +1,3 @@
-"""Inspect the elaborated environment produced by freshly compiled project modules."""
-
 import json
 import os
 import re
@@ -56,7 +54,7 @@ run_cmd liftTermElabM do
     let valueRefs := (ci.value? true).map fun e ↦ e.getUsedConstants.map toString
     let row := Json.mkObj [
       ("name", toJson n.toString), ("private", toJson (isPrivateName n)),
-      ("proofRegion", toJson (if ci.isTheorem then theoremProofRange? env src fm n r else none)),
+      ("proofRegion", toJson (if declarationKind ci == "theorem" then theoremProofRange? env src fm n r else none)),
       ("kind", toJson (declarationKind ci)),
       ("type", toJson type.pretty), ("typeTerm", toJson (reprStr ci.type)), ("start", toJson (r.pos.line, r.pos.column)),
       ("end", toJson (r.endPos.line, r.endPos.column)), ("refs", toJson valueRefs),

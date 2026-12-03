@@ -1,4 +1,3 @@
-"""Generate and check a standalone statement in the target prover's native format."""
 from __future__ import annotations
 
 import os

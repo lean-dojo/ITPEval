@@ -1,4 +1,3 @@
-"""Opt-in typed adapters and detached certificate tasks."""
 from __future__ import annotations
 
 import json

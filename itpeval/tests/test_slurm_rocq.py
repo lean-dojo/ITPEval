@@ -1,4 +1,3 @@
-"""Exercise native project discovery, incremental builds and failure on two CPU nodes."""
 import hashlib
 import os
 import re

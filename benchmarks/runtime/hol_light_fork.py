@@ -1,4 +1,3 @@
-"""Exercise a preinitialized HOL Light batch in forked, disposable OCaml children."""
 import argparse
 import json
 from pathlib import Path
@@ -67,7 +66,7 @@ def experiment(prefix, cache):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Exercise a preinitialized HOL Light batch in forked, disposable OCaml children.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

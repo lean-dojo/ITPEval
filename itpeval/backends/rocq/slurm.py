@@ -1,4 +1,3 @@
-"""Run Rocq's generated GNU Make graph with compiler recipes on allocated CPU nodes."""
 from __future__ import annotations
 
 import json

@@ -8,8 +8,6 @@ ITPEval gives us a common Python interface to ten proof assistants. We use it to
 
 [![ITPEval overview. Statement translation spans ten provers. Full-proof translation and the English round trip cover the four paper provers. The target prover checks the translated file.](paper/images/overview.jpg)](paper/images/overview.jpg)
 
-> **Review branch.** This is a development snapshot. Full release qualification for the newer proof-session and ATP features is pending. [Release checks](docs/runtime/release.md)
-
 ## Start with an English claim
 
 In Codex or Claude Code, ask “Write ‘every object is equal to itself’ as a Metamath assertion in `statement.mm` and check it with ITPEval.” Your agent writes the file and runs the installed native checker.
@@ -94,7 +92,7 @@ Use `itpeval port plan` to see which definitions occur in the source statement a
 
 ## Import the translation benchmark
 
-The benchmark has **2,634 aligned statement items across ten provers** and **74 proof items across four**. The paper’s experiments, source data, and reproduction commands live under [paper](paper/README.md). A release checkout can import the corpus with its original IDs and provenance. [Benchmark and paper](docs/benchmarks/translation.md) · [Dataset inventory](docs/new_data_description.md)
+The benchmark has **2,634 aligned statement items across ten provers** and **74 proof items across four**. The paper’s experiments, source data, and reproduction commands live under [paper](paper/README.md). A release checkout can import the corpus with its original IDs and provenance. [Benchmark and paper](docs/benchmarks/translation.md) · [Dataset inventory](docs/benchmarks/datasets/index.md)
 
 ```bash
 # Import the released data into a fresh directory.

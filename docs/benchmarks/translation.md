@@ -4,7 +4,7 @@
 
 Take a theorem from one prover and ask a model to write it in another. We keep the source, the proposed translation and the destination prover’s verdict so we can go back and see what changed. For a closer look at meaning, we can also take a formal statement back through English and see which assumptions survive the trip. [Try a translation](../guides/formalization-and-translation.md) · [Read the round-trip example](../guides/formalization-and-translation.md#round-trip-evaluation)
 
-The extended corpus has **2,634 items from eight datasets** and **26,340 statement records**, one per item in each of ten provers. At $10 \times 9 = 90$ directions per item, it defines **237,060 possible translation inputs**. [Dataset membership](../new_data_description.md)
+The statement corpus has **2,634 items from eight datasets** and **26,340 statement records**, one per item in each of ten provers. At $10 \times 9 = 90$ directions per item, it defines **237,060 possible translation inputs**. [Dataset membership](datasets/index.md)
 
 ## Published evaluation
 
@@ -16,7 +16,7 @@ Jiayi Wu, Robert Joseph George, and Anima Anandkumar. *ITPEval: Benchmarking For
 
 ## How ITPEval compares
 
-The paper’s priority claim concerns benchmarking automated proof translation across **Lean 4, Rocq, Isabelle/HOL and HOL Light together**. The ten-prover extension supplies statement inputs and Python interfaces for native checks, extraction and proof-repair episodes. [Backend capabilities](../reference/capabilities.md)
+The paper evaluates proof translation among **Lean 4, Rocq, Isabelle/HOL and HOL Light**. ITPEval supplies statement inputs for ten provers and Python interfaces for native checks, extraction and proof-repair episodes. [Backend capabilities](../reference/capabilities.md)
 
 | Earlier work | What overlaps with ITPEval |
 |---|---|
@@ -30,19 +30,9 @@ The paper timed batches of translated statements. The runtime suite also times i
 
 ## Dataset scope
 
-| Dataset | Aligned statement items | Statement records |
-|---|---:|---:|
-| Babel-formal | 15 | 150 |
-| Hundred Theorems | 100 | 1,000 |
-| miniF2F | 455 | 4,550 |
-| PutnamBench | 657 | 6,570 |
-| nTP4VC | 597 | 5,970 |
-| Logipedia | 394 | 3,940 |
-| Thousand Theorems | 227 | 2,270 |
-| VERINA | 189 | 1,890 |
-| **Total** | **2,634** | **26,340** |
+The [released dataset inventory](datasets/index.md#source-coverage) lists the statement counts, source membership and exclusions for each dataset.
 
-The proof export contains **74 items, 296 records and 888 possible directed pairs** in Lean 4, Rocq, Isabelle/HOL and HOL Light. Seventy-three items also appear in the ten-prover statement corpus. Babel’s `supinf` appears only in the proof export. The ten-prover selection counts ordinary ACL2. [Proof membership and source provenance](../new_data_description/coverage-and-audit.md#10-proof-data-availability)
+The proof export contains **74 items, 296 records and 888 possible directed pairs** in Lean 4, Rocq, Isabelle/HOL and HOL Light. Seventy-three items also appear in the ten-prover statement corpus. Babel’s `supinf` appears only in the proof export. The ten-prover selection counts ordinary ACL2. [Proof membership and source provenance](datasets/coverage-and-audit.md#10-proof-data-availability)
 
 ## Quick start
 
@@ -63,7 +53,7 @@ itpeval install lean4 pvs
 itpeval check --task hello lean4 pvs
 ```
 
-Preview one extended statement translation without API calls or prover execution:
+Preview one statement translation without API calls or prover execution:
 
 ```bash
 # Preview one statement translation without calling a model.
@@ -93,7 +83,7 @@ python3 -m eval.pipeline.translation.batch_run submit \
 ```
 
 See [paper/eval/README.md](../../paper/eval/README.md) for collection, checkpointing, and filters.
-For verified **Lean 4** statement translations, the BEq runner can look up a reference in either the published corpus or the extended statement shards and try to prove both implications. [Semantic equivalence in Lean](../guides/formalization-and-translation.md#semantic-equivalence-in-lean)
+For verified **Lean 4** statement translations, the BEq runner can look up a reference in the statement shards or the archived paper records and try to prove both implications. [Semantic equivalence in Lean](../guides/formalization-and-translation.md#semantic-equivalence-in-lean)
 
 For synchronous runs against a local chat server, add `--base-url http://127.0.0.1:8000/v1 --model MODEL_ID`. Use the ID served by that endpoint and set `--max-tokens` for its context window. The run manifest records the endpoint and model ID. [Translate a file or start a library port](../guides/formalization-and-translation.md#translate-your-own-theorem)
 
@@ -109,15 +99,7 @@ statements = load_statement_records(sources=["minif2f"])
 lean_statements = [r for r in statements if r["prover"] == "lean4"]
 ```
 
-```bash
-# Validate the generated benchmark inventory against its checked-in inputs.
-python3 paper/data/build_eval_jsons.py --check
-python3 paper/audit_extended_dataset.py
-python3 -m unittest discover -s paper/eval/pipeline/tests
-python3 -m unittest discover -s itpeval/tests
-```
-
-The build check compares exports with source bytes. The audit counts item IDs and prover representations. Unit tests use local fixtures and mocked verifiers.
+For a checkout audit, [validate the exported source bytes](datasets/coverage-and-audit.md#public-export) and review the [counting method](datasets/coverage-and-audit.md#counting-method).
 
 ## Repository layout
 
@@ -128,7 +110,7 @@ The build check compares exports with source bytes. The audit counts item IDs an
 - `paper/eval/subsets/`: statement membership and stable identity manifests.
 - `paper/eval/pipeline/`: generation, native verification, cycle, and existing BEq code.
 - `itpeval/`: ten native adapters, shared runner, and smoke tasks.
-- `docs/`: detailed dataset scope and a standalone inventory audit.
+- `docs/benchmarks/datasets/`: dataset scope, membership and provenance.
 
 The root [LICENSE](../../LICENSE) covers original repository material. Third-party
 source notices are indexed in [paper/data/third_party_licenses/README.md](../../paper/data/third_party_licenses/README.md).

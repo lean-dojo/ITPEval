@@ -1,5 +1,3 @@
-"""Native conformance checks for curated document tasks, with replayable evidence."""
-
 from __future__ import annotations
 
 import argparse
@@ -144,7 +142,7 @@ def qualify(prover: str, prefix: Path, cache: Path, directory: Path, report_path
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Native conformance checks for curated document tasks, with replayable evidence.")
     parser.add_argument("--prover", choices=prover_ids(), action="append")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)

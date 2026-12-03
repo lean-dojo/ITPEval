@@ -1,6 +1,6 @@
 # Core concepts
 
-Here’s a thought experiment. Give two agents the same theorem. One submits the whole proof in one go. The other asks the prover what’s left after every step. What would you need to save to replay both attempts? Start with the theorem, the libraries it imports, and the prover that checked it.
+ITPEval records the theorem, environment, submitted proof and checker result so an attempt can be replayed. An attempt can submit a complete proof or advance it one native action at a time.
 
 | Record | What it identifies |
 |---|---|

@@ -1,6 +1,3 @@
-"""Bound native logs by bytes while continuously draining process pipes."""
-
-
 class LogTail:
     def __init__(self, limit: int):
         if limit <= 0:

@@ -1,5 +1,3 @@
-"""Exercise typed native PVS sequents, external search, and strict ProofLite replay."""
-
 import json
 import os
 import tempfile
@@ -14,7 +12,7 @@ from itpeval.environments import prepare_project
 from itpeval.runtime.proof_driver import NativeProofAction, NativeProofDriver
 
 
-FIXTURES = Path(__file__).resolve().parents[1] / "fixtures/projects/pvs"
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures/projects/pvs"
 PROOFLITE = "(then (skosimp) (split 1) (grind))"
 
 

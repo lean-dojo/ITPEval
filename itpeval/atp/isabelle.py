@@ -1,5 +1,3 @@
-"""Find proof suggestions with Isabelle and replay them through its locked verifier."""
-
 from __future__ import annotations
 
 import re

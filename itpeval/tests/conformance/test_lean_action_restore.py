@@ -1,5 +1,3 @@
-"""Check Lean tactic checkpoint restoration against the installed native server."""
-
 from dataclasses import replace
 import os
 from pathlib import Path

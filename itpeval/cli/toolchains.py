@@ -1,11 +1,9 @@
-"""Discover and install native prover toolchains from the public CLI."""
-
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
 
-from itpeval.environments.toolchains import LAUNCHERS, PACKAGE
+from itpeval.environments.toolchains import LAUNCHERS, PACKAGE, _workflow_problem
 from itpeval.runtime.process import run_process, task_environment
 
 
@@ -30,6 +28,12 @@ def _probe(prover, prefix, timeout_s):
     if check.outcome != "exited" or check.returncode != 0 or not version:
         return {**result, "status": "unavailable",
                 "detail": check.stderr.strip() or f"{check.outcome}, exit code {check.returncode}"}
+    try:
+        problem = _workflow_problem(prover, prefix, timeout_s=timeout_s)
+    except ValueError as exc:
+        problem = str(exc)
+    if problem:
+        return {**result, "status": "unavailable", "version": version, "detail": problem}
     return {**result, "status": "available", "version": version}
 
 
@@ -45,8 +49,10 @@ def _status(args):
     else:
         print(f"Toolchains in {prefix}")
         for tool in tools:
-            detail = tool["version"] or tool.get("detail") or tool["launcher"]
-            print(f'{tool["prover"]:<11} {tool["status"]:<12} {detail.splitlines()[0]}')
+            detail = (tool["version"] or tool["launcher"]).splitlines()[0]
+            if tool.get("detail"):
+                detail += "; " + tool["detail"].splitlines()[0]
+            print(f'{tool["prover"]:<11} {tool["status"]:<12} {detail}')
     return int(any(tool["status"] != "available" for tool in tools))
 
 

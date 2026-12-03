@@ -1,5 +1,3 @@
-"""Reproduce a prerecorded published MiniF2F translation through all three evaluation entry points."""
-
 import argparse
 import json
 import tempfile
@@ -52,6 +50,6 @@ def qualify(output: Path):
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description="Reproduce a prerecorded published MiniF2F translation through all three evaluation entry points.")
     cli.add_argument("--output", type=Path, required=True)
     qualify(cli.parse_args().output)

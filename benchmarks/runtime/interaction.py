@@ -1,4 +1,3 @@
-"""Run native goal, typed-hole and verified-stack conformance."""
 import argparse
 import json
 from pathlib import Path
@@ -14,7 +13,7 @@ from itpeval.runtime.interaction import AgdaHoleSession, LeanTacticSession, Meta
 
 def probe(prover, prefix, cache):
     if prover == "metamath":
-        from itpeval.tests.conformance.metamath_base import project as base_project
+        from itpeval.qualification.metamath_base import project as base_project
         with TemporaryDirectory() as tmp:
             project = Path(tmp) / "project"
             base_project(project)
@@ -22,7 +21,7 @@ def probe(prover, prefix, cache):
     else:
         project = curated_project(prover)
         if prover in {"acl2", "agda"}:
-            project = ROOT / "tests/fixtures/projects" / prover / ("library" if prover == "acl2" else "interaction")
+            project = ROOT / "fixtures/projects" / prover / ("library" if prover == "acl2" else "interaction")
         extra = {}
         if prover == "rocq":
             aux = prefix / "auxiliary/rocq"
@@ -90,7 +89,7 @@ def probe(prover, prefix, cache):
             transitions.append(item)
         detail.update(declaration_id=target["declaration_id"], transitions=transitions)
         passed = bool(transitions) and transitions[-1]["height_after"] == 1
-        from itpeval.tests.conformance.metamath_base import check_prepared
+        from itpeval.qualification.metamath_base import check_prepared
         detail["verified_base"] = check_prepared(env)
         checks = detail["verified_base"]["checks"]
         operations = {"replay_stack": passed, "action_traces": passed and len(transitions) == 3,
@@ -131,7 +130,7 @@ def probe(prover, prefix, cache):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Run native goal, typed-hole and verified-stack conformance.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

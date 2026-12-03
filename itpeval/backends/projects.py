@@ -1,4 +1,3 @@
-"""Construct proof tasks from reviewed manifests in a locked research project."""
 from __future__ import annotations
 
 import json

@@ -1,5 +1,3 @@
-"""Compare in-memory Lean and Rocq proof branching with native checkpoint replay."""
-
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -89,7 +87,7 @@ def measure(prepared, actions, trials):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Compare in-memory Lean and Rocq proof branching with native checkpoint replay.")
     for name in ("prefix", "cache", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--trials", default=5, type=int)

@@ -1,5 +1,3 @@
-"""Qualify native proof search and action checkpoints with an independent replay."""
-
 import argparse
 from pathlib import Path
 
@@ -97,7 +95,7 @@ def qualify(prover, prefix, cache, output, report):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Qualify native proof search and action checkpoints with an independent replay.")
     parser.add_argument("--prover", required=True, choices=FIXTURES)
     for option in ("prefix", "cache", "output", "report"):
         parser.add_argument(f"--{option}", required=True, type=Path)

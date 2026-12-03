@@ -1,5 +1,3 @@
-"""Drive reviewed proof tasks through each prover's native interaction model."""
-
 from __future__ import annotations
 
 import re

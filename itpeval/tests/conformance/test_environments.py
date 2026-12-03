@@ -1,4 +1,3 @@
-"""Identity, source resolution and cache publication regressions."""
 import json
 import subprocess
 import tempfile
@@ -100,7 +99,7 @@ class EnvironmentContracts(unittest.TestCase):
         self.assertEqual(load_project(original.lock_path).spec, original.spec)
         local_cache = self.root / "worker-cache"
         reopened = load_project(original.lock_path, cache=local_cache)
-        self.assertEqual(reopened.cache, local_cache)
+        self.assertEqual(reopened.cache, local_cache.resolve())
         self.assertEqual(reopened.spec, original.spec)
         self.assertEqual(reopened.project, original.project)
         (self.project / "proof.mm").write_text("second")
@@ -173,7 +172,7 @@ class EnvironmentContracts(unittest.TestCase):
                     "toolchain_inputs": {"instrument": {"prefix_path": "auxiliary/instrument"}}}
         path.write_text(json.dumps(manifest))
         env = prepare_manifest(path, prefix=self.prefix, cache=self.cache)
-        self.assertEqual(dict(env.extra_inputs)["external/instrument"], instrument)
+        self.assertEqual(dict(env.extra_inputs)["external/instrument"], instrument.resolve())
         self.assertEqual(load_project(env.lock_path).environment_id, env.environment_id)
         instrument.write_text("tool version 2")
         with self.assertRaisesRegex(ValueError, "toolchain"):

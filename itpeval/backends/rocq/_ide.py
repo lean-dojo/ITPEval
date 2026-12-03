@@ -1,4 +1,3 @@
-"""Supervised RocqIDE transaction using the installed compiler's parser."""
 from __future__ import annotations
 
 import json

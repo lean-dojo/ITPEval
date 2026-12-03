@@ -1,4 +1,3 @@
-"""Read native PVS proof summaries from file checks and strategy replay."""
 import re
 
 

@@ -1,5 +1,3 @@
-"""Shared TPTP search and certificate-guided reconstruction for ground Horn clauses."""
-
 from __future__ import annotations
 
 import re

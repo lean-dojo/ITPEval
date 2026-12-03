@@ -1,4 +1,3 @@
-"""Native Mizar proof theses and structured article diagnostics."""
 from __future__ import annotations
 
 from dataclasses import dataclass

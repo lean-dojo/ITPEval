@@ -1,5 +1,3 @@
-"""CLI commands for standalone ATP runs and native proof replay."""
-
 from __future__ import annotations
 
 import argparse
@@ -53,7 +51,7 @@ def _require_distinct_outputs(args):
 def _hammer(args):
     _require_distinct_outputs(args)
     if args.demo:
-        root = Path(__file__).resolve().parents[1] / "tests/fixtures/projects/isabelle/hammer"
+        root = Path(__file__).resolve().parents[1] / "fixtures/projects/isabelle/hammer"
         prepared = prepare_project("isabelle", root, prefix=args.prefix, cache=args.cache)
     else:
         prepared = load_project(args.lock)
@@ -74,7 +72,7 @@ def _hammer(args):
 def _horn(args):
     _require_distinct_outputs(args)
     if args.demo:
-        root = Path(__file__).resolve().parents[1] / "tests/fixtures/projects" / args.horn_prover / "horn"
+        root = Path(__file__).resolve().parents[1] / "fixtures/projects" / args.horn_prover / "horn"
         prepared = prepare_project(args.horn_prover, root, prefix=args.prefix, cache=args.cache)
     else:
         prepared = load_project(args.lock)

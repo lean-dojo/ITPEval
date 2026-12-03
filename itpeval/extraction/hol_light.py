@@ -1,4 +1,3 @@
-"""Inspect top-level OCaml theorem bindings after HOL Light loads a project."""
 from collections import defaultdict
 from pathlib import Path
 

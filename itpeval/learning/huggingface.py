@@ -1,5 +1,3 @@
-"""Dataset loading and a native reward function for Hugging Face trainers."""
-
 from collections.abc import Callable, Mapping, Sequence
 import json
 from pathlib import Path

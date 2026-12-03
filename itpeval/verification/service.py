@@ -1,4 +1,3 @@
-"""Check constrained proof completions or fixed artifacts in a fresh workspace."""
 from __future__ import annotations
 
 import os

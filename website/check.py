@@ -1,4 +1,3 @@
-"""Validate the built documentation, or run the quickstart with an installed Lean."""
 import argparse
 from html.parser import HTMLParser
 import json
@@ -119,7 +118,7 @@ def check_quickstart():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Validate the built documentation, or run the quickstart with an installed Lean.")
     parser.add_argument("--native-quickstart", action="store_true", help="requires the installed package and Lean")
     args = parser.parse_args()
     if args.native_quickstart:

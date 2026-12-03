@@ -1,5 +1,3 @@
-"""Read all four goal classes after each parser-delimited Rocq command via RocqIDE."""
-
 import json
 import os
 import subprocess

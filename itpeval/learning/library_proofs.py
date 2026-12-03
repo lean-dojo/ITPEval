@@ -1,5 +1,3 @@
-"""Pair a checked library declaration with its complete, source-backed proof."""
-
 import json
 from bisect import bisect_left
 from collections import Counter, defaultdict

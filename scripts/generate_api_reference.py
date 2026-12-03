@@ -1,5 +1,3 @@
-"""Refresh the documented Python signatures from the checkout."""
-
 import argparse
 from html import escape
 from importlib import import_module
@@ -80,7 +78,7 @@ def render(markdown):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Refresh the documented Python signatures from the checkout.")
     parser.add_argument("--check", action="store_true", help="report stale signatures without writing")
     args = parser.parse_args()
     original = REFERENCE.read_text(encoding="utf-8")

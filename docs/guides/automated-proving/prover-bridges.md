@@ -19,7 +19,7 @@ Set `--timeout-s` for the supervised search deadline, `--solver-timeout-s` for t
 
 ## Search and replay in Lean
 
-A ready and permitted item is delivered, and delivery implies completion. Each Horn rule lists its premises. A fact has none. [Lean theorem](../../../itpeval/tests/fixtures/projects/lean4/horn/Delivery.lean) · [Horn input](../../../itpeval/tests/fixtures/projects/lean4/horn/horn.json)
+A ready and permitted item is delivered, and delivery implies completion. Each Horn rule lists its premises. A fact has none. [Lean theorem](../../../itpeval/fixtures/projects/lean4/horn/Delivery.lean) · [Horn input](../../../itpeval/fixtures/projects/lean4/horn/horn.json)
 
 ```bash
 # Run E and keep both the search receipt and the native proof attempt.
@@ -45,7 +45,7 @@ itpeval atp rocq-horn --demo --auto --solver e \
   --output build/rocq-horn.json --episodes-output build/rocq-horn-episodes.jsonl
 ```
 
-Use `--lock PATH --auto` for a reviewed proof slot with prebuilt imports. Discovery supports named local propositions and nondependent implication chains, and records skipped propositions. To supply a map, omit `--auto` to load `horn.json` or pass `--problem PATH`. A mismapped hypothesis can yield a solver theorem and a Rocq rejection. [Rocq theorem](../../../itpeval/tests/fixtures/projects/rocq/horn/Delivery.v) · [Hypothesis map](../../../itpeval/tests/fixtures/projects/rocq/horn/horn.json)
+Use `--lock PATH --auto` for a reviewed proof slot with prebuilt imports. Discovery supports named local propositions and nondependent implication chains, and records skipped propositions. To supply a map, omit `--auto` to load `horn.json` or pass `--problem PATH`. A mismapped hypothesis can yield a solver theorem and a Rocq rejection. [Rocq theorem](../../../itpeval/fixtures/projects/rocq/horn/Delivery.v) · [Hypothesis map](../../../itpeval/fixtures/projects/rocq/horn/horn.json)
 
 ## Search Agda and PVS goals with E or Vampire
 

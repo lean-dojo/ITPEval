@@ -1,4 +1,3 @@
-"""Small framed LSP client for a supervised Lean server transaction."""
 import json
 from pathlib import Path
 import subprocess

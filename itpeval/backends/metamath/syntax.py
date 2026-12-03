@@ -1,4 +1,3 @@
-"""Tokenize Metamath source while retaining original byte offsets."""
 import re
 
 

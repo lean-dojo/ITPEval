@@ -1,5 +1,3 @@
-"""Exercise scope, review, and strict final checks for native ACL2 automation."""
-
 import json
 import os
 from pathlib import Path

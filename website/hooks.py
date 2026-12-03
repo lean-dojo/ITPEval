@@ -1,4 +1,3 @@
-"""Build the documentation from release metadata and preserve repository-relative citations."""
 from io import BytesIO
 from html import escape
 import hashlib
@@ -77,7 +76,7 @@ def add_explorer_data(files, config):
     timing = json.loads((runtime / "cache-latency.json").read_bytes())
     timings = {}
     proofs = {}
-    fixtures = ROOT / "itpeval/tests/fixtures/projects"
+    fixtures = ROOT / "itpeval/fixtures/projects"
     for row in timing["rows"]:
         timings[row["prover"]] = {
             key: median(sample[key] for sample in row["samples"])
@@ -158,12 +157,23 @@ def on_files(files, config):
         else:
             styles.append(f'{selector}::before {{ display: none; }}')
     files.append(File.generated(config, "assets/prover-logos.css", content="\n".join(styles)))
-    # Preserve bookmarks to the Lean example after moving it under its prover.
-    target = "../../provers/lean4/mathlib-and-cslib/"
-    redirect = (f'<!doctype html><html lang="en"><title>Mathlib and CSLib</title>'
-                f'<script>location.replace("{target}" + location.search + location.hash)</script>'
-                f'<meta http-equiv="refresh" content="0;url={target}"><a href="{target}">Mathlib and CSLib</a></html>')
-    files.append(File.generated(config, "guides/lean-libraries/index.html", content=redirect))
+    # Preserve published page URLs, query strings and section bookmarks after moves.
+    redirects = {
+        "guides/lean-libraries/": "provers/lean4/mathlib-and-cslib/",
+        "architecture/": "contributing/architecture/",
+        "reference/extending-a-backend/": "contributing/add-backend/",
+        "runtime/release/": "contributing/release/",
+        "new_data_description/": "benchmarks/datasets/",
+        **{f"new_data_description/{name}/": f"benchmarks/datasets/{name}/" for name in (
+            "theorem-catalogues", "competition-problems", "mathematical-libraries",
+            "program-verification", "coverage-and-audit")},
+    }
+    for old, new in redirects.items():
+        target = Path(os.path.relpath(new, old)).as_posix() + "/"
+        redirect = ('<!doctype html><html lang="en"><title>Page moved</title>'
+                    f'<script>location.replace({json.dumps(target)} + location.search + location.hash)</script>'
+                    f'<meta http-equiv="refresh" content="0;url={target}"><a href="{target}">Page moved</a></html>')
+        files.append(File.generated(config, old + "index.html", content=redirect))
     license_path = ROOT / "LICENSE"
     license_uri, license_text = source_asset(license_path)
     files.append(File.generated(config, license_uri, content=license_text))

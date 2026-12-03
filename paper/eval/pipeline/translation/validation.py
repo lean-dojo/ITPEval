@@ -1,4 +1,3 @@
-"""Authorization of indexed source-signature constants in the historical translation benchmark."""
 import argparse
 import json
 import re

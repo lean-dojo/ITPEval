@@ -1,4 +1,3 @@
-"""`itpeval port`: the port tools as commands, for agents without MCP and for people."""
 from __future__ import annotations
 
 import json

@@ -1,4 +1,3 @@
-"""Inspect ACL2 world events and replay native proof-builder instructions."""
 from dataclasses import dataclass
 from itertools import islice
 import os

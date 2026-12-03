@@ -1,4 +1,3 @@
-"""Compare fresh and verified-base checking of a compressed, disjoint-variable proof."""
 import json
 import shutil
 from pathlib import Path
@@ -11,7 +10,7 @@ from itpeval.verification.service import verify
 
 
 def project(root):
-    source = ROOT / "tests/fixtures/projects/metamath/library"
+    source = ROOT / "fixtures/projects/metamath/library"
     shutil.copytree(source, root)
     stmt = "pair-rule $p |- pair x y $= ( pair-dv ) ABC $."
     manifest = CompletionManifest("client.mm", ("base.mm", "set-a1i.mm", "client.mm"), stmt, "pair-rule",

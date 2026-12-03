@@ -1,5 +1,3 @@
-"""Exercise automated search on separate HOL subgoals and export its feedback."""
-
 import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -116,7 +114,7 @@ def exercise(prover, solver, args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Exercise automated search on separate HOL subgoals and export its feedback.")
     for path in ("prefix", "cache", "work", "output"):
         parser.add_argument(f"--{path}", type=Path, required=True)
     parser.add_argument("--e", type=Path)

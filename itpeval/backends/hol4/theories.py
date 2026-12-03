@@ -1,4 +1,3 @@
-"""Build fixed HOL4 dependency theories at stable paths for native Holmake."""
 import fcntl
 import json
 import os

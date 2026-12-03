@@ -1,5 +1,3 @@
-"""Checkpoint compatibility for archived translation and task-bound evaluation."""
-
 from __future__ import annotations
 
 import hashlib

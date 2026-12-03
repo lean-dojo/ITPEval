@@ -1,5 +1,3 @@
-"""Check independent native continuations from committed Lean and Rocq states."""
-
 from copy import deepcopy
 import os
 from pathlib import Path

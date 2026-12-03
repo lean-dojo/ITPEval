@@ -1,5 +1,3 @@
-"""Locate the decoded clauses in an exact Sprig source file."""
-
 import json
 import re
 

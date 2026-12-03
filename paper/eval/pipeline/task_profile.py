@@ -1,5 +1,3 @@
-"""Bind evaluation to a trusted task and prepared environment selected by the caller."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass

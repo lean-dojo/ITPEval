@@ -1,4 +1,3 @@
-"""Install a pinned set of native theorem provers on Linux/x86-64."""
 from __future__ import annotations
 
 import argparse
@@ -220,7 +219,7 @@ def install_toolchain(prover: str, *, prefix: Path, cache: Path, jobs: int = 4,
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Install a pinned set of native theorem provers on Linux/x86-64.")
     parser.add_argument("provers", nargs="+", choices=["all", *sorted(LAUNCHERS)])
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)

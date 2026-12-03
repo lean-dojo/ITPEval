@@ -1,4 +1,3 @@
-"""Native adapter registry and reviewed single-slot proof tasks."""
 from __future__ import annotations
 
 import json
@@ -45,7 +44,7 @@ def project_prover_ids() -> tuple[str, ...]:
 def curated_project(prover: str) -> Path:
     if prover not in _manifest():
         raise ValueError(f"unknown prover {prover!r}")
-    return ROOT / "tests" / "fixtures" / "projects" / prover / "completion"
+    return ROOT / "fixtures" / "projects" / prover / "completion"
 
 
 def curated_task(prover: str, environment_id: str) -> TaskSpec:

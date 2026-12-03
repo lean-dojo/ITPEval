@@ -1,9 +1,3 @@
-"""Locate source declarations whose identifiers are supplied by the released indexes.
-
-These are source-occurrence records. Native extraction supplies elaborated names,
-types and proof evidence when the enclosing project is prepared and checked.
-"""
-
 import re
 from collections import defaultdict
 from pathlib import PurePosixPath

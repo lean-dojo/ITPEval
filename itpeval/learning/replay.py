@@ -1,5 +1,3 @@
-"""Replay one exported episode against a reviewed local task and export a trainer view."""
-
 import argparse
 import json
 from pathlib import Path
@@ -11,7 +9,7 @@ from itpeval.learning.episodes import export_jsonl, replay
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Replay one exported episode against a reviewed local task and export a trainer view.")
     parser.add_argument("episode", type=Path, help="one episode JSONL row")
     parser.add_argument("--lock", required=True, type=Path)
     parser.add_argument("--manifest", default="completion.json")

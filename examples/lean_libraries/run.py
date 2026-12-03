@@ -1,4 +1,3 @@
-"""Check and extract Words.lean using a built CSLib checkout and its Lake dependencies."""
 import argparse
 import json
 from pathlib import Path
@@ -34,7 +33,7 @@ def check_and_extract(project: Path, cslib: Path, prefix: Path, output: Path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Check and extract Words.lean using a built CSLib checkout and its Lake dependencies.")
     parser.add_argument("--cslib", type=Path, required=True, help="built CSLib checkout")
     parser.add_argument("--prefix", type=Path, required=True, help="prefix containing the matching lean4/bin/lean")
     parser.add_argument("--output", type=Path, required=True)

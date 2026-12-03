@@ -1,4 +1,3 @@
-"""The final gate for a port: everything the main theorems need is done, reviewed and checked natively."""
 from __future__ import annotations
 
 import hashlib

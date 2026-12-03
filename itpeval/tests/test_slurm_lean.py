@@ -1,4 +1,3 @@
-"""Opt-in two-node integration test on shared storage and stable Lean 4.36.0."""
 import hashlib
 import os
 from pathlib import Path

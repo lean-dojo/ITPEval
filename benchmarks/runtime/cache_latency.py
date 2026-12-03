@@ -1,4 +1,3 @@
-"""Time project preparation, lock loading and verification-result reuse on the same proof."""
 import argparse
 import os
 import platform
@@ -49,7 +48,7 @@ def measure(prover, prefix, cache, repeats):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Time project preparation, lock loading and verification-result reuse on the same proof.")
     parser.add_argument("--prefix", type=Path, required=True, help="installed native toolchains")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cache-parent", type=Path, help="directory for the temporary benchmark caches")

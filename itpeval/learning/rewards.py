@@ -1,5 +1,3 @@
-"""Map task evidence to trainer signals while accounting for every check."""
-
 from dataclasses import dataclass
 
 from itpeval.core.types import TaskSpec, VerificationEvidence

@@ -1,5 +1,3 @@
-"""Run generation and verification for one constrained task in a prepared environment."""
-
 from __future__ import annotations
 
 import argparse
@@ -51,7 +49,7 @@ def run(profile: TaskProfile, model: dict, output: Path, *, prerecorded: str | N
 
 
 def main(argv=None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Run generation and verification for one constrained task in a prepared environment.")
     parser.add_argument("lock", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--generate-only", action="store_true", help="write the generated response for post-hoc verification")

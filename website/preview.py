@@ -1,4 +1,3 @@
-"""Serve built documentation with an optional local Python kernel. Run from the repository root."""
 import os
 from pathlib import Path
 import re

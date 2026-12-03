@@ -1,5 +1,3 @@
-"""Export native extraction and proof episodes for local training."""
-
 from __future__ import annotations
 
 import argparse
@@ -422,7 +420,7 @@ def run_command(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Export native extraction and proof episodes for local training.")
     add_arguments(parser)
     return run_command(parser.parse_args())
 

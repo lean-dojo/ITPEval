@@ -1,4 +1,3 @@
-"""Identify the native launchers, runtimes and library trees used by an adapter."""
 from __future__ import annotations
 
 import os
@@ -18,15 +17,30 @@ LAUNCHERS = {
 }
 
 
-def _query(command, prefix: Path) -> str:
+def _query(command, prefix: Path, *, timeout_s=45) -> str:
     env = {k: os.environ[k] for k in ("PATH", "HOME", "USER", "LANG") if k in os.environ}
     env.update(ITPEVAL_PREFIX=str(prefix), LC_ALL="C")
     try:
         result = subprocess.run(command, capture_output=True, text=True, env=env, check=True,
-                                stdin=subprocess.DEVNULL, timeout=45)
+                                stdin=subprocess.DEVNULL, timeout=timeout_s)
     except (OSError, subprocess.SubprocessError) as exc:
         raise ValueError(f"unable to identify installed toolchain with {command[0]}") from exc
     return result.stdout.strip()
+
+
+def _workflow_problem(prover: str, prefix: Path, *, timeout_s=20) -> str | None:
+    """Check prerequisites that a successful compiler version query cannot show."""
+    if prover == "rocq":
+        ide = (prefix / "rocq/bin/rocq").resolve().with_name("coqidetop")
+        if not ide.is_file() or not os.access(ide, os.X_OK):
+            return (f"Rocq extraction and interaction require an executable {ide}; "
+                    "install coqide-server matching your Rocq version and expose coqidetop beside the compiler")
+    elif prover == "agda":
+        help_text = _query([prefix / "agda/bin/agda", "--help"], prefix, timeout_s=timeout_s)
+        if "--no-write-interfaces" not in help_text:
+            return ("Agda strict checking and extraction require --no-write-interfaces; "
+                    "install a supporting Agda build (the pinned profiles use 2.9.0)")
+    return None
 
 
 def resolved_inputs(prover: str, prefix: Path, *, external=False) -> dict[str, Path]:

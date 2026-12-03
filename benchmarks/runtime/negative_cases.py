@@ -1,4 +1,3 @@
-"""Exercise malformed reviewed submissions and missing completions with each native backend."""
 import argparse
 import json
 import shutil
@@ -55,7 +54,7 @@ def qualify(prover, prefix, cache, output):
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description="Exercise malformed reviewed submissions and missing completions with each native backend.")
     cli.add_argument("--prefix", type=Path, required=True)
     cli.add_argument("--cache", type=Path, required=True)
     cli.add_argument("--output", type=Path, required=True)

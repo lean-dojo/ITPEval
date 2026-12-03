@@ -1,5 +1,3 @@
-"""Exercise portable checkpoints and independent document forks on native provers."""
-
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -38,7 +36,7 @@ def exercise(prover, prefix, cache):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Exercise portable checkpoints and independent document forks on native provers.")
     parser.add_argument("--prefix", type=Path, default=default_prefix())
     parser.add_argument("--provers", nargs="+", choices=prover_ids(), default=prover_ids())
     parser.add_argument("--workers", type=int, default=3)

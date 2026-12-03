@@ -1,5 +1,3 @@
-"""Check batched ACL2 and Metamath action restoration with native provers."""
-
 from dataclasses import replace
 import json
 import os

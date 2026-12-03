@@ -1,5 +1,3 @@
-"""Sample versioned tasks and construct training rows from checked trajectories."""
-
 from collections.abc import Iterable, Iterator
 from heapq import nsmallest
 

@@ -1,4 +1,3 @@
-"""Library-dependent artifact checks sourced from the ten pinned extraction projects."""
 from itpeval.backends.registry import ROOT
 from itpeval.core.types import Artifact, Budgets, TaskSpec
 from itpeval.environments import prepare_project
@@ -21,7 +20,7 @@ EXTENSIONS = {".lean", ".v", ".thy", ".ml", ".sml", ".lisp", ".agda", ".mm", ".m
 
 
 def prepare(prover, prefix, cache):
-    project = ROOT / "tests/fixtures/projects" / prover / "library"
+    project = ROOT / "fixtures/projects" / prover / "library"
     libraries = {"local_modules": project} if prover == "lean4" else {}
     prepared = prepare_project(prover, project, prefix=prefix, cache=cache, libraries=libraries)
     entry, good, bad = CASES[prover]

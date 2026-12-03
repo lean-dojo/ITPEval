@@ -1,5 +1,3 @@
-"""Check that Rocq confirms the exact goal and rejects wrong premise mappings."""
-
 import json
 import os
 import tempfile
@@ -14,7 +12,7 @@ from itpeval.environments import prepare_project
 from itpeval.learning.assisted import episode_from_search
 
 
-FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/projects/rocq/horn"
+FIXTURE = Path(__file__).resolve().parents[2] / "fixtures/projects/rocq/horn"
 
 
 @unittest.skipUnless(os.getenv("ITPEVAL_REAL_ATP_PREFIX"), "set ITPEVAL_REAL_ATP_PREFIX for native Rocq Horn checks")

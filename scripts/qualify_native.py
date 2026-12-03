@@ -1,4 +1,3 @@
-"""Run the native release qualification for each selected prover from an installed wheel."""
 import argparse
 import concurrent.futures
 import fcntl
@@ -65,7 +64,7 @@ def _run(prover, args):
 
         commands = [("-m", module, "--prover", prover, *common) for module in
                     ("itpeval.learning.qualification", "eval.pipeline.qualification",
-                     "itpeval.tests.conformance.extraction", "itpeval.tests.conformance.task_policy")]
+                     "itpeval.qualification.extraction", "itpeval.qualification.task_policy")]
         commands.append(("-m", "itpeval.cli", "--run-dir", output / prover / "smoke", "check",
                          "--task", "arith_2_plus_2", prover))
         commands.append((ROOT / "benchmarks/runtime/negative_cases.py", "--prover", prover, "--prefix", args.prefix,
@@ -77,8 +76,8 @@ def _run(prover, args):
             for future in concurrent.futures.as_completed(futures):
                 future.result()
         if prover == "lean4":
-            run("-m", "itpeval.tests.conformance.lean_tools", *common)
-            run("-m", "itpeval.tests.conformance.equivalence", *common)
+            run("-m", "itpeval.qualification.lean_tools", *common)
+            run("-m", "itpeval.qualification.equivalence", *common)
             run("-m", "itpeval.learning.goal_search", "--prefix", args.prefix, "--cache", args.cache,
                 "--output", output / prover / "goal-search.jsonl")
         if prover == "rocq":
@@ -100,7 +99,7 @@ def _run(prover, args):
             "--prefix", args.prefix, "--cache", args.cache, "--report", report,
             "--output", output / prover / "document-sessions.jsonl")
         if prover in {"acl2", "agda", "metamath", "mizar", "pvs"}:
-            run("-m", "itpeval.tests.conformance.interactive_search", "--prover", prover, *common)
+            run("-m", "itpeval.qualification.interactive_search", "--prover", prover, *common)
         if prover in {"hol4", "hol-light"}:
             run(ROOT / "benchmarks/runtime/hol_branches.py", "--prover", prover, "--prefix", args.prefix,
                 "--cache", args.cache, "--output", output / prover / "hol-branches.json", "--report", report)
@@ -145,7 +144,7 @@ def _run(prover, args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Run the native release qualification for each selected prover from an installed wheel.")
     for name in ("prefix", "cache", "output", "distributions"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--python", type=Path, default=Path(sys.executable), help="interpreter with this wheel installed")

@@ -1,4 +1,8 @@
-# Statement Corpus Extension Prompt
+# Dataset-construction prompt
+
+This historical prompt records the instructions used to coordinate statement translation and review. Its supported corpora describe the construction workflow's scope. The [released dataset inventory](../../docs/benchmarks/datasets/index.md) defines public dataset membership; MATP-Bench is not included in that release.
+
+## Translation instructions
 
 Coordinate statement translation only. Do not translate or attempt proofs, or
 add proof-related checks or metadata. Include only the target syntax required

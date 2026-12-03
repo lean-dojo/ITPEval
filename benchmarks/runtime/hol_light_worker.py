@@ -1,4 +1,3 @@
-"""Exercise warm proof branches, local imports, and worker retirement on Linux."""
 from __future__ import annotations
 
 import argparse
@@ -34,7 +33,7 @@ let () =
 
 
 def _locked(name, prefix, cache):
-    project = ROOT / "tests/fixtures/projects/hol-light" / name
+    project = ROOT / "fixtures/projects/hol-light" / name
     return prepare_project("hol-light", project, prefix=prefix, cache=cache)
 
 
@@ -163,7 +162,7 @@ def deadline(prefix, root):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Exercise warm proof branches, local imports, and worker retirement on Linux.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report", type=Path, help="publish a warm proof-session qualification receipt")

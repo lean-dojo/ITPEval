@@ -1,4 +1,3 @@
-"""Read the native DB after Holmake builds the project's exported theories."""
 from collections import defaultdict
 from itertools import groupby
 from pathlib import Path

@@ -1,4 +1,3 @@
-"""Exercise native ACL2, Agda, Isabelle, Metamath, Mizar and Rocq proof feedback."""
 from __future__ import annotations
 
 import argparse
@@ -136,7 +135,7 @@ PROBES = {"acl2": acl2, "agda": agda, "isabelle": isabelle, "metamath": metamath
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Exercise native ACL2, Agda, Isabelle, Metamath, Mizar and Rocq proof feedback.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -145,7 +144,7 @@ def main():
     reports = []
     for prover in args.prover or PROBES:
         if prover in {"acl2", "agda", "isabelle"}:
-            project = ROOT / "tests/fixtures/projects" / prover / "interaction"
+            project = ROOT / "fixtures/projects" / prover / "interaction"
         else:
             project = curated_project(prover)
         prepared = prepare_project(prover, project, prefix=args.prefix, cache=args.cache)

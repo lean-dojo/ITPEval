@@ -4,6 +4,16 @@
 
 `DocumentSession(task, prepared)` checks source edits across all ten built-in provers. `submit(handle, candidate)` returns a revision handle and evidence. `reset()` starts a new generation and invalidates old handles, `replay(candidates)` resets and checks a sequence of edits, and `finalize(handle)` runs a fresh check. [Native goal sessions](native-interaction.md)
 
+## Submit a complete document
+
+`verify_document(task, document, prepared=prepared)` accepts a UTF-8 string or bytes containing the complete entrypoint. The service supplies its locked sibling files. To submit the entire file set, pass `Artifact.from_files(entrypoint, files)`, where `files` maps project-relative names to bytes. The submission must preserve the [task's fixed source boundaries](../../reference/task-manifests.md#submitting-a-document-revision).
+
+The service extracts the proof from its slot and applies the same native target checks as `verify`. Evidence includes `submitted_artifact:<id>` in `evidence_references`; after a native check, `artifact_id` identifies the assembled checker input. A changed target, missing declaration, added assumption or changed sibling produces `not_run`, `policy_rejected` and `target_preservation="violated"`, with the submitted artifact's ID. An authorized empty slot produces `incomplete`.
+
+`DocumentSession.submit_document(handle, document)` records each whole-document submission as a revision, including policy rejections. `finalize(handle)` verifies that exact revision again. `replay_documents(documents)` resets the session and returns observations in submission order. A subsequent `submit(handle, candidate)` switches back to fragment input.
+
+The CLI accepts either form through `verify-task --document-file FILE` or `verify-task --artifact-json BUNDLE.json`.
+
 ## Fork and save a document
 
 Call `fork(handle)` to try an alternate edit while keeping the original revision. Save `checkpoint(handle)` to resume from another process with the same prepared environment.

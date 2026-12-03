@@ -1,5 +1,3 @@
-"""Dataset exports, premise-selection records and grouped benchmark partitions."""
-
 import json
 from collections import defaultdict
 from hashlib import sha256

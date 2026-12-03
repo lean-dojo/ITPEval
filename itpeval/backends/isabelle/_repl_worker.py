@@ -1,4 +1,3 @@
-"""One disposable Isa-REPL server and client under the runtime's job supervisor."""
 import json
 import os
 import socket

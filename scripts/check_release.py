@@ -1,4 +1,3 @@
-"""Check the native receipts and cross-route identities of a Linux release."""
 import argparse
 import base64
 import hashlib
@@ -253,7 +252,7 @@ def check(reports, provers=None, distributions=None, *, historical=False):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Check the native receipts and cross-route identities of a Linux release.")
     parser.add_argument("reports", nargs="+", type=Path)
     parser.add_argument("--prover", action="append", choices=prover_ids(), help="check a single CI matrix shard")
     mode = parser.add_mutually_exclusive_group()

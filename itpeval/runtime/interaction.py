@@ -1,4 +1,3 @@
-"""Native goal observations and checked trace replay for capability-aware agents."""
 from __future__ import annotations
 
 from collections.abc import Iterable

@@ -1,5 +1,3 @@
-"""Export an observed HOL4 branch with the installed HOLyHammer translator."""
-
 from __future__ import annotations
 
 import os

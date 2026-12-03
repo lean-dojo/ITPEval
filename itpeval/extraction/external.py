@@ -1,5 +1,3 @@
-"""Collect a locked external extractor's version-one JSONL records."""
-
 import json
 from dataclasses import replace
 from pathlib import Path

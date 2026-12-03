@@ -1,5 +1,3 @@
-"""Export released benchmark references in Hugging Face and TRL dataset shapes."""
-
 from __future__ import annotations
 
 import argparse
@@ -364,7 +362,7 @@ def run_command(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Export released benchmark references in Hugging Face and TRL dataset shapes.")
     add_arguments(parser)
     args = parser.parse_args()
     try:

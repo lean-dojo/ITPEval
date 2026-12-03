@@ -1,5 +1,3 @@
-"""Exercise the typed adapter contract with Sprig outside the package tree."""
-
 import json
 import os
 from pathlib import Path

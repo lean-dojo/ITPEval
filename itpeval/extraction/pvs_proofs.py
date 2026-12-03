@@ -1,4 +1,3 @@
-"""Locate authored PVS strategies and replay each theory against its locked sources."""
 import re
 from collections import defaultdict
 from pathlib import Path

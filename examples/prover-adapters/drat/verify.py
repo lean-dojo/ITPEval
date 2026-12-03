@@ -1,5 +1,3 @@
-"""Run the pinned DRAT-trim checker on the exact staged DIMACS and proof files."""
-
 import argparse
 from hashlib import sha256
 import json
@@ -38,7 +36,7 @@ def dimacs_target(source_path, source):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Run the pinned DRAT-trim checker on the exact staged DIMACS and proof files.")
     parser.add_argument("--request", type=Path, required=True)
     request = json.loads(parser.parse_args().request.read_bytes())
     if request["schema_version"] != 1 or request["operation"] != "proof_completion":

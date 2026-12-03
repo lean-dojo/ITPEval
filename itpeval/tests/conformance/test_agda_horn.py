@@ -1,5 +1,3 @@
-"""Exercise Agda ground Horn discovery, solver attribution and native replay."""
-
 import json
 import os
 from pathlib import Path

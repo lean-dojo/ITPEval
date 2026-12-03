@@ -1,4 +1,3 @@
-"""Measure fresh-checker work and pooled throughput on reviewed completion tasks."""
 import argparse
 import os
 from dataclasses import replace
@@ -69,7 +68,7 @@ def sample(prover, prefix, cache, workers, count, workload="completion", cpu_sec
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Measure fresh-checker work and pooled throughput on reviewed completion tasks.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--provers", nargs="+", choices=prover_ids(), default=list(prover_ids()))

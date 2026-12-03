@@ -65,7 +65,7 @@ Each target gets an editable `Ported` file with its native extension. The JSON r
 | Autoformalization | A theorem statement in English | A formal statement | Lean 4 alone, or Lean 4, Rocq, Isabelle/HOL and HOL Light together |
 | Auto-informalization | One or more formal versions of a theorem | An English statement of its assumptions and conclusion | The same two configurations, as the middle step of a round trip |
 | Cross-prover statement translation | A formal statement in one prover | A formal statement in another | Ten provers, 90 directed source–target pairs |
-| Cross-prover proof translation | A proof in one prover | A complete proof file for another | The released proof data covers the original four provers |
+| Cross-prover proof translation | A proof in one prover | A complete proof file for another | Lean 4, Rocq, Isabelle/HOL and HOL Light |
 
 ## Autoformalization
 
@@ -130,7 +130,7 @@ Use `--cycle 1` in both commands for Lean alone. Cycle 2 saves the English descr
 
 Lean BEq tries to prove both $G \Rightarrow R$ and $R \Rightarrow G$ for a generated statement $G$ and reference $R$. Read each direction separately. If the budget expires before both proofs are found, the result is *equivalence not established*. [Paper, §3.4](https://arxiv.org/html/2607.19407v1#S3.SS4)
 
-Run BEq on verified Lean-target **statement translations** saved by the translation pipeline. Give it the results JSONL for your run. The checker resolves Lean references from the published records or the extended statement shards. For declarations in your own prepared Lean project, the Python API also exposes a bidirectional check. [Python API](../reference/python.md)
+Run BEq on verified Lean-target **statement translations** saved by the translation pipeline. Give it the results JSONL for your run. The checker resolves Lean references from the statement shards or the archived paper records. For declarations in your own prepared Lean project, the Python API also exposes a bidirectional check. [Python API](../reference/python.md)
 
 ```bash
 # Supply the verified translation results file as the positional argument.

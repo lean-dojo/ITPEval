@@ -1,4 +1,3 @@
-"""Observe native HOL tactics at the proof slot of a locked completion task."""
 from __future__ import annotations
 
 import os

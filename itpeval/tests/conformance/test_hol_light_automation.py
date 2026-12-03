@@ -1,5 +1,3 @@
-"""Check scoped HOL Light first-order automation against the native kernel."""
-
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path

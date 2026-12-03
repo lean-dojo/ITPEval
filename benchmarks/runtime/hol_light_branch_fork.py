@@ -1,4 +1,3 @@
-"""Compare HOLProofSession traces from fresh processes and disposable forked children."""
 from __future__ import annotations
 
 import argparse
@@ -57,7 +56,7 @@ def _fork_batch(root, prefix, entrypoint, jobs):
 
 
 def experiment(prefix, cache):
-    fixture = ROOT / "tests/fixtures/projects/hol-light/interaction"
+    fixture = ROOT / "fixtures/projects/hol-light/interaction"
     prepared = prepare_project("hol-light", fixture, prefix=prefix, cache=cache)
     task = build_task(prepared)
     session = HOLProofSession(task, prepared)
@@ -163,7 +162,7 @@ def experiment(prefix, cache):
             "identical_trace_bytes": byte_matches,
             "isolation": {"child_binding": True, "environment_variable": True, "load_path": True},
             "protocol": {
-                "fixture": "itpeval/tests/fixtures/projects/hol-light/interaction",
+                "fixture": "itpeval/fixtures/projects/hol-light/interaction",
                 "run": "Two cold references and one static batch started together. The batch ran one child at a time.",
                 "scope": "One conjunction fixture. The cold comparisons cover a successful leaf edit and a rejected tactic.",
                 "timer": "Cold and batch wall time exclude staging and lock validation. Child time covers fork through wait.",
@@ -181,7 +180,7 @@ def experiment(prefix, cache):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Compare HOLProofSession traces from fresh processes and disposable forked children.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

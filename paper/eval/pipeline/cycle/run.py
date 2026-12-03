@@ -270,8 +270,7 @@ def run_cycle(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cycle",   choices=["1", "2", "both"], default="both",
                         help="Which cycle(s) to run (default: both)")
     parser.add_argument("--model",   help="Model label(s), comma-separated (default: all)")

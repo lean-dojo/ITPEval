@@ -1,5 +1,3 @@
-"""Import a released ITPEval checkout as an independently reconstructible corpus."""
-
 import argparse
 import json
 import subprocess
@@ -223,7 +221,7 @@ def import_release(checkout, destination, *, duplicate_groups=(), build_revision
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Import a released ITPEval checkout as an independently reconstructible corpus.")
     parser.add_argument("checkout", type=Path)
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()

@@ -1,5 +1,3 @@
-"""Run the SDK, sync, submit/collect, post-hoc and trainer entry points against a native checker."""
-
 from __future__ import annotations
 
 import argparse
@@ -105,7 +103,7 @@ def qualify(prover, prefix, cache, output, report, *, workers=1):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Run the SDK, sync, submit/collect, post-hoc and trainer entry points against a native checker.")
     parser.add_argument("--prover", required=True, choices=prover_ids())
     parser.add_argument("--workers", type=int, default=1, help="maximum simultaneous independent route checks")
     for key in ("prefix", "cache", "output", "report"):

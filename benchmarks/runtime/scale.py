@@ -1,4 +1,3 @@
-"""Compare worker counts on distinct native proof-completion jobs."""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -100,7 +99,7 @@ def sample(jobs, workers):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Compare worker counts on distinct native proof-completion jobs.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cache-parent", type=Path)

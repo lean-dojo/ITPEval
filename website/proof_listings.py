@@ -1,4 +1,3 @@
-"""Typeset the native source excerpts on the prover guides."""
 import re
 
 from bs4 import BeautifulSoup

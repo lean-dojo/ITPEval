@@ -1,4 +1,3 @@
-"""Native verification and reuse of a fixed Metamath database include closure."""
 import fcntl
 import json
 import re

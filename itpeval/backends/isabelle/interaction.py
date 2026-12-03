@@ -1,4 +1,3 @@
-"""Observe stock Isar proof states or branch with the optional Isa-REPL."""
 from __future__ import annotations
 
 import importlib.util

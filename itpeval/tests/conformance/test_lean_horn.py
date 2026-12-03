@@ -1,5 +1,3 @@
-"""Check the ground Horn fragment and optional native Lean replay."""
-
 import json
 import os
 import tempfile
@@ -13,7 +11,7 @@ from itpeval.environments import prepare_project
 from itpeval.runtime.interaction import LeanTacticSession
 
 
-FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/projects/lean4/horn"
+FIXTURE = Path(__file__).resolve().parents[2] / "fixtures/projects/lean4/horn"
 PREFIX_FIXTURE = FIXTURE.parent / "horn-prefix"
 INTRODUCTIONS = ("intro hready hpermitted", "intro hdelivered hcomplete")
 

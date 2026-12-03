@@ -1,4 +1,3 @@
-"""Command-line options for drafting and checking one native statement."""
 import shlex
 import sys
 from pathlib import Path

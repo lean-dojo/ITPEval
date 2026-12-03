@@ -1,4 +1,3 @@
-"""Local content store. Only fully written snapshots become visible to readers."""
 from __future__ import annotations
 
 import fcntl

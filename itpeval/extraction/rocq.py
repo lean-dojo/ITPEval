@@ -1,5 +1,3 @@
-"""Read native .glob occurrences and query exported types after section discharge."""
-
 import json
 import re
 import sys

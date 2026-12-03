@@ -1,4 +1,3 @@
-"""Inspect typechecked PVS theory objects, including generated TCC origins."""
 from collections import defaultdict
 from pathlib import Path
 

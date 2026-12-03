@@ -1,4 +1,3 @@
-"""Run a pinned detached certificate checker and bind its receipt to the task."""
 from __future__ import annotations
 
 import json

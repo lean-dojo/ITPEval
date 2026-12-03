@@ -1,5 +1,3 @@
-"""Exercise native search and checked episode replay on five proof assistants."""
-
 import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -79,7 +77,7 @@ def exercise(name, args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Exercise native search and checked episode replay on five proof assistants.")
     for name in ("prefix", "cache", "work", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     args = parser.parse_args()

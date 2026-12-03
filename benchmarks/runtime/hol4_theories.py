@@ -1,4 +1,3 @@
-"""Compare fresh HOL4 theory builds with immutable precompiled dependencies."""
 import argparse
 import json
 from pathlib import Path
@@ -12,7 +11,7 @@ from itpeval.runtime.process import run_process
 
 
 def measure(prefix, cache):
-    env = prepare_project("hol4", ROOT / "tests/fixtures/projects/hol4/library", prefix=prefix, cache=cache)
+    env = prepare_project("hol4", ROOT / "fixtures/projects/hol4/library", prefix=prefix, cache=cache)
     deps = ("baseScript.sml", "refuteUnusedScript.sml")
     start = monotonic()
     build = prepare_theories(env, deps)
@@ -49,7 +48,7 @@ def measure(prefix, cache):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Compare fresh HOL4 theory builds with immutable precompiled dependencies.")
     for key in ("prefix", "cache", "output"):
         parser.add_argument("--" + key, type=Path, required=True)
     args = parser.parse_args()

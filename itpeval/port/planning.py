@@ -1,4 +1,3 @@
-"""Explain a theorem's source evidence alongside the agent's current target plan."""
 from __future__ import annotations
 
 from . import ledger

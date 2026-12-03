@@ -7,8 +7,8 @@
 
 Statement translation uses the same ten-prover input for every direction.
 Proof translation uses the available records in `proofs.json`; cycle utilities
-use `minif2f_nl4itp.jsonl`. The archived `stmts.json` is retained for the existing
-Lean-target BEq runner and is not a selectable statement-translation corpus.
+use `minif2f_nl4itp.jsonl`. The archived `stmts.json` is retained for reproducing
+the paper's four-prover runs and for the Lean-target BEq runner.
 
 ## Records and identities
 

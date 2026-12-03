@@ -1,5 +1,3 @@
-"""A bounded Metamath search over visible assertions with the requested conclusion."""
-
 from __future__ import annotations
 
 import argparse
@@ -62,7 +60,7 @@ def search(prepared, cache: Path, output: Path, *, qualification_report=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="A bounded Metamath search over visible assertions with the requested conclusion.")
     parser.add_argument("--prefix", required=True, type=Path)
     parser.add_argument("--cache", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)

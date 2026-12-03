@@ -1,4 +1,3 @@
-"""Transport native observations without parsing a prover's interactive display."""
 from __future__ import annotations
 
 import json

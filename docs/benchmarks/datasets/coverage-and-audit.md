@@ -1,12 +1,12 @@
 # Proof coverage and inventory audit
 
-Check which datasets include proofs, how statement alignment was reviewed, and how to reproduce the counts.
+Check which datasets include proofs, how statement alignment was reviewed, and how coverage is counted.
 
 <span id="10-proof-data-availability"></span>
 
 ## Proof data availability
 
-The proof export uses evaluation `theorem_id` 1–74, with one record per item in **Lean 4, Rocq, Isabelle/HOL and HOL Light**. Membership comes only from the export. [Proof records](../../paper/eval/data/proofs.json)
+The proof export uses evaluation `theorem_id` 1–74, with one record per item in **Lean 4, Rocq, Isabelle/HOL and HOL Light**. Membership comes only from the export. [Proof records](../../../paper/eval/data/proofs.json)
 
 | Source | Aligned proof items | Proof records | Overlap with ten-prover statement items |
 |---|---:|---:|---:|
@@ -17,14 +17,17 @@ The proof export uses evaluation `theorem_id` 1–74, with one record per item i
 The export includes all 16 Babel topics, including `supinf`, and the 58 catalogue entries marked in [Appendix A](theorem-catalogues.md#appendix-a-exact-hundred-theorems-membership). A Babel file counts once even if it contains several lemmas.
 
 <span id="11-extension-and-validation-boundaries"></span>
+<span id="extension-and-validation-boundaries"></span>
 
-## Extension and validation boundaries
+## Statement provenance and validation
 
-### What the ten-prover extension changes
+<span id="what-the-ten-prover-extension-changes"></span>
 
-The extension imports formal representations, fills missing statements and records reviewed resolutions where sources disagree. [Extension specification](../../paper/corpus-extension/statement_translation_prompt.md)
+### How statements are constructed
 
-| Source | Authority for the extended statement |
+The dataset combines imported formal representations with translated statements and records reviewed resolutions where sources disagree. The [dataset-construction prompt](../../../paper/corpus-extension/statement_translation_prompt.md) records the translation and review procedure. Its supported source list includes MATP-Bench, which is not part of the released dataset; released membership is listed in the [dataset inventory](index.md).
+
+| Source | Authority for the statement |
 |---|---|
 | Babel-formal | Lean/Rocq topic development; other original prover files provide secondary context |
 | Hundred Theorems | Indexed theorem identity, actual source statements and any reviewed specification |
@@ -35,9 +38,9 @@ The extension imports formal representations, fills missing statements and recor
 | Thousand Theorems | Indexed prover declarations and pinned source files, not just theorem titles |
 | VERINA | Official Lean program, helpers, contract and correctness proposition |
 
-The reviewed Why3 changes include arithmetic and string-model axioms and a missing distinct-index premise. [Semantic resolutions](../../paper/corpus-extension/semantic_canonical_resolutions.json) · [Why3 corrections](../../paper/data/ntp4vc/data/corrected_why3_sources/README.md)
+The reviewed Why3 changes include arithmetic and string-model axioms and a missing distinct-index premise. [Semantic resolutions](../../../paper/corpus-extension/semantic_canonical_resolutions.json) · [Why3 corrections](../../../paper/data/ntp4vc/data/corrected_why3_sources/README.md)
 
-Statement records can carry definitions, assumptions, imports and a proof placeholder. The inventory checks membership and metadata. Native checks assess typechecking or proof completion, and equivalence checks compare statements’ meaning. [Evaluation checks](../guides/formalization-and-translation.md)
+Statement records can carry definitions, assumptions, imports and a proof placeholder. The inventory checks membership and metadata. Native checks assess typechecking or proof completion, and equivalence checks compare statements’ meaning. [Evaluation checks](../../guides/formalization-and-translation.md)
 
 ### Length and complexity: measured scope matters
 
@@ -73,21 +76,14 @@ Long Hundred Theorems and nTP4VC files often carry library definitions or standa
   that protocol.
 - **Original task and translation task differ.** A benchmark's proof-synthesis or
   code-generation results do not directly measure cross-prover translation difficulty.
-  No original-paper model success rate is presented as a result of this extension.
+  Model success rates from source-dataset papers do not measure translation performance on this dataset.
 
 <span id="12-reproducing-the-local-counts"></span>
+<span id="reproducing-the-local-counts"></span>
 
-## Reproducing the local counts
+## Counting method
 
-Run the accompanying standard-library-only [audit script](../../paper/audit_extended_dataset.py)
-from the repository root:
-
-```bash
-# Write the inventory audit as JSON for later comparison.
-python3 paper/audit_extended_dataset.py > /tmp/extended-dataset-audit.json
-```
-
-The audit reports included and excluded IDs, missing representations, source metadata, Lean file sizes and proof membership. It verifies all eight statement totals and the **74 proof items, 296 records and 73 overlapping identities** using only Python’s standard library.
+The coverage tables use the following counting rules:
 
 1. Match canonical dataset-scoped identities, not the minimum of ten directory sizes.
 2. Restrict to the ten standard prover extensions; omit ACL2r and generated build files.

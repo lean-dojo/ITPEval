@@ -1,4 +1,3 @@
-"""Whole-document submissions through the SDK, native CLI and revision sessions."""
 import json
 import os
 import subprocess

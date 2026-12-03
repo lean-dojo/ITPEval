@@ -1,5 +1,3 @@
-"""Export a DIMACS input and its reviewed UNSAT target."""
-
 import argparse
 from hashlib import sha256
 import json
@@ -35,7 +33,7 @@ def _records(entrypoint):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Export a DIMACS input and its reviewed UNSAT target.")
     parser.add_argument("--entrypoint", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

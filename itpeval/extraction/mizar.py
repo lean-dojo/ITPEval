@@ -1,5 +1,3 @@
-"""Read accommodated MML articles, registrations and checked trees from native verifier XML."""
-
 import re
 import xml.etree.ElementTree as ET
 from collections import defaultdict

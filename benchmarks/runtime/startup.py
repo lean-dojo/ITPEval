@@ -1,4 +1,3 @@
-"""Measure fresh native startup with minimal input, independently of proof candidate work."""
 import argparse
 import json
 import os
@@ -77,7 +76,7 @@ def sample(prover, prefix, cache, output):
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description="Measure fresh native startup with minimal input, independently of proof candidate work.")
     for key in ("prefix", "cache", "output"):
         cli.add_argument("--"+key, type=Path, required=True)
     cli.add_argument("--prover", action="append", choices=prover_ids())

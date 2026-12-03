@@ -1,4 +1,3 @@
-"""Capture the selected theorem's native Print Assumptions report separately from compiler output."""
 import re
 
 

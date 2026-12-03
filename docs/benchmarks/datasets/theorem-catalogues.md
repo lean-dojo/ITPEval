@@ -6,11 +6,11 @@
 
 The statement export includes all **100** results from Freek Wiedijk’s catalogue, one item per catalogue number and one record per prover. [Formalizing 100 Theorems](https://www.cs.ru.nl/~freek/100/)
 
-The local index retains titles, prover-specific identifiers and source links. Examples range from Cayley–Hamilton (49) and the central limit theorem (47) to incompleteness (6). [Local index](../../paper/data/hundred-theorems/data/index.json)
+The local index retains titles, prover-specific identifiers and source links. Examples range from Cayley–Hamilton (49) and the central limit theorem (47) to incompleteness (6). [Local index](../../../paper/data/hundred-theorems/data/index.json)
 
 Appendix A lists all 100 titles and marks the 58 entries in the proof export. [Catalogue membership](#appendix-a-exact-hundred-theorems-membership)
 
-Some files keep library definitions and supporting declarations. Item 86 develops the lower Lebesgue integral. The formal target comes from the contract, source identifiers and reviewed resolutions. [Item 86](../../paper/data/hundred-theorems/data/stmts/lean4/086_lebesgue_measure_and_integration.lean)
+Some files keep library definitions and supporting declarations. Item 86 develops the lower Lebesgue integral. The formal target comes from the contract, source identifiers and reviewed resolutions. [Item 86](../../../paper/data/hundred-theorems/data/stmts/lean4/086_lebesgue_measure_and_integration.lean)
 
 Files live at `paper/data/hundred-theorems/data/stmts/<prover>/<NNN>_<slug>.<ext>`. Catalogue numbers and global evaluation `theorem_id` are separate identifiers.
 
@@ -20,7 +20,7 @@ Files live at `paper/data/hundred-theorems/data/stmts/<prover>/<NNN>_<slug>.<ext
 
 The 1000+ Theorems project tracks named results from Wikipedia and links to their formalizations. ITPEval uses a selection of its catalogue IDs and recorded subject codes. [Catalogue](https://1000-plus.github.io/) · [Project description](https://1000-plus.github.io/about/)
 
-The index lists **1,198** catalogue entries. The local extension selects **232** and has all ten representations for **227**. The index’s older `_stats.formalized_in_any = 202` describes the catalogue import. [Imported index](../../paper/data/thousand-theorems/data/index.json)
+The index lists **1,198** catalogue entries. The candidate pool contains **232** entries; the dataset includes the **227** with representations in all ten provers. The index’s older `_stats.formalized_in_any = 202` describes the catalogue import. [Imported index](../../../paper/data/thousand-theorems/data/index.json)
 
 <span id="exact-mathematical-domain-breakdown_1"></span>
 
@@ -66,7 +66,7 @@ The five excluded identities are `Q189136` (mean value theorem), `Q338886`
 (divergence theorem), `Q5165492` (continuous mapping theorem), `Q5445112`
 (Fernique), and `Q642620` (Krein–Milman).
 
-Indexed declarations and pinned sources guide the extension. References include Mathlib, Rocq, Isabelle/HOL and AFP, HOL Light, Metamath’s `set.mm` and Mizar’s MML. The table covers the 227 retained items.
+Indexed declarations and pinned sources provide the references for the statements. References include Mathlib, Rocq, Isabelle/HOL and AFP, HOL Light, Metamath’s `set.mm` and Mizar’s MML. The table covers the 227 retained items.
 
 **Files:** `paper/data/thousand-theorems/data/stmts/<prover>/<QID>_<slug>.<ext>`.
 Retain suffixes such as `Q180345X` and `Q1067156X`: these identify separate catalogue

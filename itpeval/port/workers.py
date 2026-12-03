@@ -1,4 +1,3 @@
-"""Let coding agents fill disjoint target proof slots and check each file in its real project."""
 from __future__ import annotations
 
 import json

@@ -74,6 +74,10 @@ Try the quickstart, check your own file, or run `itpeval practice` with a prover
 
 Run `itpeval toolchains status` to see the launchers and versions in your active prefix. Give it prover IDs to check a subset or add `--json` for a script. Set `ITPEVAL_PREFIX` or pass `itpeval --prefix DIR toolchains status` to inspect a different installation.
 
+The status check also requires Rocq's executable `coqidetop` helper and Agda's `--no-write-interfaces` flag for their extraction workflows. Missing prerequisites produce `unavailable` with setup guidance and a nonzero exit status, even if the compiler can report its version. `available` is a prerequisite check, not full native qualification.
+
+The bundled `itpeval dataset lean4` example uses the Lean versions in the pinned profiles because it includes a fixed Mathlib source snapshot. With another Lean version, use `--project DIR --entrypoint FILE` to extract your own matching sources.
+
 ## Install the stable releases
 
 The stable profile pins the releases listed below as of November 19, 2026. Use this checkout on x86-64 Linux or WSL and give these builds their own prefix. Replace `all` with prover IDs for a subset. [Build dependencies](../../.github/workflows/conformance.yml) · [Stable profile](../../itpeval/environments/linux-x86_64-stable.json)

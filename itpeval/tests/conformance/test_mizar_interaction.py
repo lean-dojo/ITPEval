@@ -1,5 +1,3 @@
-"""Native attachment, revision and replay checks for the reviewed Mizar article."""
-
 import json
 import os
 from pathlib import Path

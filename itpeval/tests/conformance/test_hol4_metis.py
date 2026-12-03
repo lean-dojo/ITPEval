@@ -1,5 +1,3 @@
-"""Check reviewed Metis on individual pending goals in an installed HOL4."""
-
 import os
 import tempfile
 import unittest
@@ -10,7 +8,7 @@ from itpeval.environments import prepare_project
 from itpeval.runtime.proof_driver import NativeProofAction, NativeProofDriver
 
 
-FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/projects/hol4/metis"
+FIXTURE = Path(__file__).resolve().parents[2] / "fixtures/projects/hol4/metis"
 
 
 @unittest.skipUnless(os.getenv("ITPEVAL_REAL_ATP_PREFIX"), "set ITPEVAL_REAL_ATP_PREFIX for native HOL4 checks")

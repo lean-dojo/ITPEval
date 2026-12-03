@@ -1,4 +1,3 @@
-"""Check disjoint sets of labels against one unchanged Metamath source database."""
 import re
 from pathlib import Path
 

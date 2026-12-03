@@ -8,7 +8,7 @@ From the ITPEval checkout, submit this job with Metamath installed. Put the tool
 
 ```bash
 sbatch --nodes=2 --ntasks-per-node=1 --cpus-per-task=1 --time=00:15:00 \
-  --wrap='itpeval fleet collect metamath --project itpeval/tests/fixtures/projects/metamath/library --entrypoint base.mm client.mm --output build/mm-training'
+  --wrap='itpeval fleet collect metamath --project itpeval/fixtures/projects/metamath/library --entrypoint base.mm client.mm --output build/mm-training'
 ```
 
 When the job finishes, open `build/mm-training/data/full_proofs.jsonl` and look for `pair-rule`. You’ll see `<PROOF>` where the labels used to be. The completion gives you the exact sequence Metamath checked. In the same directory, `pretraining.jsonl` holds source text, `retrieval.jsonl` holds observed premise pairs when available, and `manifest.json` counts the rows. [Proof forms and evidence by prover](../guides/training-data/export-a-dataset.md#train-a-whole-proof-generator)
@@ -40,7 +40,7 @@ Inside your CPU allocation, run the following from the checkout.
 
 ```bash
 itpeval fleet collect metamath \
-  --project itpeval/tests/fixtures/projects/metamath/completion \
+  --project itpeval/fixtures/projects/metamath/completion \
   --attempts attempts.jsonl --output build/proof-training
 ```
 

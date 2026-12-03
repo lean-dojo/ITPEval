@@ -1,5 +1,3 @@
-"""Extract a named declaration, construct its task, repair a proof and replay the episode."""
-
 from __future__ import annotations
 
 import argparse
@@ -93,7 +91,7 @@ def run_prepared(prepared, cache: Path, output: Path, *, manifest_path: str = "c
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Extract a named declaration, construct its task, repair a proof and replay the episode.")
     select = parser.add_mutually_exclusive_group(required=True)
     select.add_argument("--prover", choices=prover_ids())
     select.add_argument("--lock", type=Path, help="prepared environment for a reviewed project task")

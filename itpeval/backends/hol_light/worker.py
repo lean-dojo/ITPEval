@@ -1,4 +1,3 @@
-"""Opt-in preloaded HOL Light process for the packaged, reviewed proof projects."""
 from __future__ import annotations
 
 from contextlib import ExitStack

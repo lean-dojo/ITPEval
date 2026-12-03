@@ -1,5 +1,3 @@
-"""Occurrence identities and source-grounded declaration records."""
-
 from dataclasses import dataclass
 
 from .records import Record

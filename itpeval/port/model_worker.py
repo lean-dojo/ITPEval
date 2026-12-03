@@ -1,4 +1,3 @@
-"""A Fleet proof writer for ITPEval's configured chat model or a local chat endpoint."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +9,7 @@ from itpeval.drafting.transport import translate
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="A Fleet proof writer for ITPEval's configured chat model or a local chat endpoint.")
     parser.add_argument("--model")
     parser.add_argument("--base-url")
     parser.add_argument("--max-tokens", type=int, default=2048)

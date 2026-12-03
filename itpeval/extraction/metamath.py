@@ -1,5 +1,3 @@
-"""Read verified Metamath statements, scoped hypotheses and direct proof references."""
-
 import itertools
 import re
 

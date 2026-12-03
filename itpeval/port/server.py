@@ -1,8 +1,3 @@
-"""Tools for coding agents that port a library between provers, served over stdio.
-
-Install with `pip install 'itpeval[agent]'`. The server speaks MCP on standard
-input and output and opens no network port.
-"""
 from __future__ import annotations
 
 import asyncio

@@ -1,5 +1,3 @@
-"""Evidence-bearing correspondences between versioned source artifacts."""
-
 from dataclasses import dataclass
 
 from itpeval.core.records import Record

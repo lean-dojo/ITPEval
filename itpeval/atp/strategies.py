@@ -1,5 +1,3 @@
-"""Bounded native search over a private proof-state revision."""
-
 from __future__ import annotations
 
 from collections import deque

@@ -1,4 +1,3 @@
-"""Prepare and reload an environment independently of an evaluation or trainer."""
 from __future__ import annotations
 
 import json
@@ -152,7 +151,7 @@ def prepare_project(prover: str, project: Path, *, prefix: Path, cache: Path,
     for name, value in options.items():
         if not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_.]*", name) or any(c in value for c in "\r\n\0"):
             raise ValueError(f"invalid Lean checker option {name!r}")
-    fixtures = PACKAGE / "tests" / "fixtures" / "projects"
+    fixtures = PACKAGE / "fixtures" / "projects"
     if project.is_relative_to(fixtures):
         # A packaged example has the same identity in a wheel and in a checkout.
         label = f"itpeval/{project.relative_to(fixtures).as_posix()}"

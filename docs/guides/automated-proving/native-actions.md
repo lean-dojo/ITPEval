@@ -12,7 +12,7 @@ For the provers below, `driver.suggest_atp()` tries native actions on a fork. It
 
 [Native search results](../../../benchmarks/runtime/native-search.json)
 
-Mizar needs transitivity of set inclusion. The task permits the local theorem `Th1` and the irrelevant `TARSKI:2` so you can compare their checker verdicts. [Mizar article](../../../itpeval/tests/fixtures/projects/mizar/justifications/hello.miz)
+Mizar needs transitivity of set inclusion. The task permits the local theorem `Th1` and the irrelevant `TARSKI:2` so you can compare their checker verdicts. [Mizar article](../../../itpeval/fixtures/projects/mizar/justifications/hello.miz)
 
 ```python
 from pathlib import Path

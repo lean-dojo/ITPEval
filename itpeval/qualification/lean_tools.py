@@ -1,4 +1,3 @@
-"""Qualify LeanDojo tactic traces and two Pantograph branches against the installed compiler."""
 import argparse
 import json
 import os
@@ -49,7 +48,7 @@ def qualify(prefix, cache, output, report, instruments=None):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Qualify LeanDojo tactic traces and two Pantograph branches against the installed compiler.")
     for option in ("prefix", "cache", "output", "report"):
         parser.add_argument("--" + option, required=True, type=Path)
     parser.add_argument("--instruments", type=Path, help="the two installed instruments and their build receipt")

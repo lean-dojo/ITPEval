@@ -1,5 +1,3 @@
-"""One CPU GRPO step with a local tiny model and two native Metamath rewards."""
-
 import argparse
 from importlib.metadata import version
 from pathlib import Path
@@ -83,7 +81,7 @@ def train_one_step(prepared, output: Path):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="One CPU GRPO step with a local tiny model and two native Metamath rewards.")
     for name in ("prefix", "cache", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
     args = parser.parse_args()

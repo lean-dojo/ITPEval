@@ -1,4 +1,3 @@
-"""Locate native shell adapters for the CLI and run_itp's file-checking interface."""
 from __future__ import annotations
 
 import os

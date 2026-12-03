@@ -1,5 +1,3 @@
-"""Compare per-command Rocq checkpoint restoration with one IDE transaction."""
-
 import argparse
 import json
 from hashlib import sha256
@@ -114,7 +112,7 @@ def measure(prepared, trials):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Compare per-command Rocq checkpoint restoration with one IDE transaction.")
     for option in ("prefix", "cache", "output"):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--trials", type=int, default=5)

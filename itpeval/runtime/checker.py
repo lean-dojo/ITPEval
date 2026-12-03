@@ -1,4 +1,3 @@
-"""Single checker launch path shared by strict and benchmark compatibility modes."""
 from pathlib import Path
 from threading import Event
 

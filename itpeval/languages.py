@@ -1,5 +1,3 @@
-"""Bundled prover IDs and the filenames people use in their projects."""
-
 # The first suffix is what we write for a new statement. A port also scans the
 # other spellings, including literate Agda and ACL2 books named *.lisp.
 SOURCE_SUFFIXES = {

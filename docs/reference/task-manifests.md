@@ -79,7 +79,7 @@ def check_fragment(lock_path: Path, candidate: str):
     return verify(task, candidate, prepared=prepared).to_dict()
 ```
 
-`curated_task(prover, environment_id)` provides a small packaged benchmark with reviewed target witnesses. `build_task(prepared, manifest_path)` builds the project's own target. The returned records share the same verification, session, scheduling and reward interfaces. Artifact and statement checks report checker acceptance separately from proof completion.
+`curated_task(prover, environment_id)` provides a bundled proof task with checks that the candidate proves the chosen theorem. `build_task(prepared, manifest_path)` builds the project's own target. The returned records share the same verification, session, scheduling and reward interfaces. Artifact and statement checks report checker acceptance separately from proof completion.
 
 Prepare a resolved toolchain and library configuration with `itpeval --prefix PREFIX prepare --manifest ENVIRONMENT.json --cache CACHE`. The manifest supplies the prover, project, libraries, imports and options. Alternatively, `itpeval --prefix PREFIX prepare PROVER --project DIR --cache CACHE` freezes a local project directly. Both commands print the path to the resulting lock. `verify-task --lock LOCK --candidate FRAGMENT` checks the project's default completion manifest.
 
@@ -88,8 +88,4 @@ For Metamath, PVS, Isabelle's single-proposition lemma profile, Agda, ACL2 and M
 
 ## Submitting a document revision
 
-`verify_document(task, document, prepared=prepared)` accepts a UTF-8 string or bytes containing the complete entrypoint. The service supplies its locked siblings. To submit the entire file set, pass `Artifact.from_files(entrypoint, files)`, where `files` maps project-relative names to bytes. Each sibling, the entrypoint path, and the bytes before and after the proof slot must match the reviewed task. Both the original project source and the instrumented source produced by `assemble` are supported.
-
-The service extracts the submitted proof from its slot and checks it with the same native target witness used by `verify`. Evidence includes `submitted_artifact:<id>` in `evidence_references`. For a native check, `artifact_id` identifies the assembled checker input. A changed target, missing declaration, added assumption, or changed sibling gets `not_run`, `policy_rejected`, and `target_preservation="violated"`, with the submitted artifact's ID. An authorized empty slot gets `incomplete`.
-
-`DocumentSession.submit_document(handle, document)` records each whole-document submission as a revision, including policy rejections. Calling `finalize(handle)` verifies that exact revision again. `replay_documents(documents)` resets the session and returns each revision’s observation in submission order. A subsequent `submit(handle, candidate)` switches back to fragment input. The CLI exposes both document forms through `verify-task --document-file FILE` and `verify-task --artifact-json BUNDLE.json`.
+A complete-document submission must preserve the entrypoint path, sibling files and bytes outside the proof slot. Both the original project source and the instrumented source produced by `assemble` are supported. See [Submit a complete document](../runtime/execution/document-revisions.md#submit-a-complete-document) for Python and CLI usage, revision replay and evidence fields.

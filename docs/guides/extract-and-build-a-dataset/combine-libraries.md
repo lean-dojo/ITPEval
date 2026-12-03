@@ -54,4 +54,4 @@ print(next(iter(mathlib))["statement"])
 
 `split="train"` selects the loader’s default name for this file. Assign your training and evaluation partitions before building model inputs. [Keep related examples together](../training-data/choose-a-view.md#keep-related-examples-together)
 
-The collection reads the shared extraction format, so a future prover can join as soon as an exporter produces a conforming bundle. To run extraction directly in ITPEval, register a native extraction backend and its environment setup. Proof tasks and live checker rewards need the corresponding verifier. [Add a prover backend](../../reference/extending-a-backend.md)
+The collection reads the shared extraction format, so a future prover can join as soon as an exporter produces a conforming bundle. To run extraction directly in ITPEval, register a native extraction backend and its environment setup. Proof tasks and live checker rewards need the corresponding verifier. [Add a prover backend](../../contributing/add-backend.md)

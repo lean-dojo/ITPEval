@@ -1,5 +1,3 @@
-"""Run first-order automation on one reviewed native HOL goal."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass

@@ -1,5 +1,3 @@
-"""Run a local automated theorem prover and preserve its native result."""
-
 from __future__ import annotations
 
 import os

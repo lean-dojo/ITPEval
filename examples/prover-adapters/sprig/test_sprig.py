@@ -1,4 +1,3 @@
-"""Check search against truth-table semantics and exercise the independent kernel."""
 from itertools import combinations, product
 import unittest
 

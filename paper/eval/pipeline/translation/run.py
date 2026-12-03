@@ -217,7 +217,8 @@ def main(argv=None) -> None:
                         help="Translate statements or full proofs (default: stmts)")
     parser.add_argument("--sources",       help="Benchmark sources, comma-separated (default: all)")
     parser.add_argument("--corpus", choices=["extended", "published", "proofs"],
-                        help="select the archived four-prover statement population with published")
+                        help="Statement translations use the ten-prover dataset by default; "
+                             "published selects archived four-prover paper records")
     parser.add_argument("--output", type=Path, help="result path for a new generation run")
     parser.add_argument("--src",           help="Filter to this source prover")
     parser.add_argument("--tgt",           help="Filter to this target prover")

@@ -1,4 +1,3 @@
-"""Operations shared by the `itpeval port` command and the agent tool server."""
 from __future__ import annotations
 
 import re

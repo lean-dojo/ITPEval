@@ -1,5 +1,3 @@
-"""Check that initial Isabelle observations belong to the locked declaration."""
-
 import json
 import os
 import tempfile
@@ -11,7 +9,7 @@ from itpeval.environments import prepare_project
 from itpeval.runtime.proof_driver import NativeProofAction, NativeProofDriver
 
 
-FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/projects/isabelle/hammer"
+FIXTURE = Path(__file__).resolve().parents[2] / "fixtures/projects/isabelle/hammer"
 FAILING_PROOF = "by (rule FalseE)"
 
 

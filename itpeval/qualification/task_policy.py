@@ -1,5 +1,3 @@
-"""Exercise fixed targets and assumptions using the selected prover's document syntax."""
-
 from __future__ import annotations
 
 import argparse
@@ -85,7 +83,7 @@ def qualify(prover, prefix, cache, output, report):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Exercise fixed targets and assumptions using the selected prover's document syntax.")
     parser.add_argument("--prover", action="append", choices=prover_ids())
     for key in ("prefix", "cache", "output", "report"):
         parser.add_argument("--" + key, required=True, type=Path)

@@ -1,5 +1,3 @@
-"""Search an explicit ground Horn problem and replay its proof in Rocq."""
-
 from __future__ import annotations
 
 import hashlib

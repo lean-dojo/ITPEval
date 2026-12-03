@@ -1,8 +1,8 @@
-"""CLI bindings for the public environment, extraction and verification services."""
 from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 
 from itpeval.backends.projects import build_task
@@ -113,6 +113,16 @@ def _dataset(args):
         project = args.project or LIBRARY / args.prover / "library"
         prepared = prepare_project(args.prover, project, prefix=Path(args.prefix), cache=args.cache)
         entrypoint = args.entrypoint or ENTRY[args.prover]
+        if args.prover == "lean4" and args.project is None:
+            from itpeval.environments.install import PROFILES
+
+            versions = {json.loads(path.read_bytes())["versions"]["lean4"] for path in PROFILES.values()}
+            version = prepared.build["version"]
+            found = re.search(r"\bversion ([^,\s)]+)", version)
+            if found is None or found[1] not in versions:
+                raise ValueError(f"the bundled Lean/Mathlib sample uses the pinned Lean versions "
+                                 f"{', '.join(sorted(versions))}; found {version}. Install a pinned build "
+                                 "or use --project and --entrypoint with sources matching your Lean version")
     result, premises = export_dataset(prepared, entrypoint, args.output, timeout_s=args.timeout_s,
                                      context_storage=args.context_storage, premise_visibility=args.premise_visibility)
     paths = {"declarations": result.path / "declarations.jsonl", "premises": premises}

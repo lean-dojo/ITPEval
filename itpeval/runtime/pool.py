@@ -1,4 +1,3 @@
-"""Bounded worker pool for supervised verification jobs."""
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 

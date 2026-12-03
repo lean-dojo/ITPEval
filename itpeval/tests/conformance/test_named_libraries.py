@@ -1,4 +1,3 @@
-"""Verify against inputs supplied outside the project in Rocq and Agda."""
 import os
 import subprocess
 import tempfile

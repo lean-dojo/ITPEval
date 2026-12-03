@@ -1,5 +1,3 @@
-"""Exercise mixed-prover exports and the provenance of shared declarations."""
-
 import importlib.util
 import json
 from pathlib import Path

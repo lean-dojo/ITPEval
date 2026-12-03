@@ -417,7 +417,9 @@ def main(argv=None) -> None:
     p_submit.add_argument("--mode",    choices=["stmts", "proofs"], default="stmts",
                           help="Translate statements or full proofs (default: stmts)")
     p_submit.add_argument("--sources", help="Comma-separated benchmark names (default: all)")
-    p_submit.add_argument("--corpus", choices=["extended", "published", "proofs"])
+    p_submit.add_argument("--corpus", choices=["extended", "published", "proofs"],
+                          help="Statement translations use the ten-prover dataset by default; "
+                               "published selects archived four-prover paper records")
     p_submit.add_argument("--src", help="Filter to one source prover")
     p_submit.add_argument("--tgt", help="Filter to one target prover")
     p_submit.add_argument("--dry-run", action="store_true", help="Preview selection and first prompt without submitting")

@@ -1,5 +1,3 @@
-"""Emit source-grounded clauses and resolution dependencies for ITPEval."""
-
 import argparse
 import hashlib
 import json
@@ -60,7 +58,7 @@ def _records(entrypoint):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Emit source-grounded clauses and resolution dependencies for ITPEval.")
     parser.add_argument("--entrypoint", required=True)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()

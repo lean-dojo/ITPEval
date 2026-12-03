@@ -1,5 +1,3 @@
-"""Compare per-action PVS restoration with replay in a single transaction."""
-
 import argparse
 from pathlib import Path
 from statistics import median
@@ -12,7 +10,7 @@ from itpeval.runtime.proof_driver import NativeProofAction, NativeProofDriver
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Compare per-action PVS restoration with replay in a single transaction.")
     for argument in ("prefix", "cache", "output"):
         parser.add_argument("--" + argument, type=Path, required=True)
     args = parser.parse_args()

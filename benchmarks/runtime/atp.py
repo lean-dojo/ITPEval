@@ -1,5 +1,3 @@
-"""Pilot the two ATP engines and the cost of Sledgehammer plus native replay."""
-
 import argparse
 import platform
 from datetime import datetime, timezone
@@ -15,7 +13,7 @@ from itpeval.environments.cache import write_json
 from itpeval.verification.service import verify
 
 
-FIXTURES = Path(__file__).resolve().parents[2] / "itpeval/tests/fixtures/projects"
+FIXTURES = Path(__file__).resolve().parents[2] / "itpeval/fixtures/projects"
 STANDALONE = {
     "socrates.p": "theorem",
     "counterexample.p": "counter_satisfiable",
@@ -106,7 +104,7 @@ def benchmark(prefix, *, trials=3, search_timeout_s=30, solver_timeout_s=5):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Pilot the two ATP engines and the cost of Sledgehammer plus native replay.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--raw-output", type=Path, help="optional full TSTP and replay evidence")

@@ -1,5 +1,3 @@
-"""Keep rejected native commands replayable without treating them as full proofs."""
-
 import json
 import os
 import unittest

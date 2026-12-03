@@ -2,7 +2,7 @@
 
 ## Ask an ATP during an interactive proof
 
-In Lean and Rocq, introducing a hypothesis can leave a goal the Horn bridge supports. Here `intro hp.` changes `p -> q` to `q` and adds `hp : p`. The bridge can then use `hpq : p -> q`. Rocq checks the complete proof with the introduction in place. [Rocq theorem](../../../itpeval/tests/fixtures/projects/rocq/horn-prefix/Implication.v)
+In Lean and Rocq, introducing a hypothesis can leave a goal the Horn bridge supports. Here `intro hp.` changes `p -> q` to `q` and adds `hp : p`. The bridge can then use `hpq : p -> q`. Rocq checks the complete proof with the introduction in place. [Rocq theorem](../../../itpeval/fixtures/projects/rocq/horn-prefix/Implication.v)
 
 ```python
 from pathlib import Path
@@ -47,7 +47,7 @@ itpeval atp resume --lock path/to/lock.json \
 
 HOL4’s `METIS_TAC []` and HOL Light’s `ASM_MESON_TAC []` run first-order search with the assumptions of the selected goal. The driver can try either tactic on a private branch. A result of `progress` closes that subgoal and leaves its siblings available. A result of `accepted` includes the fresh checker verdict for the complete theorem. [HOL4 Metis reference](https://hol-theorem-prover.org/docs/trindemossen-2/Reference/bossLib.METIS_TAC) · [HOL Light MESON reference](https://www.cl.cam.ac.uk/~jrh13/hol-light/HTML/ASM_MESON_TAC.html)
 
-The bundled HOL4 example introduces three assumptions, then splits the conclusion into `q n` and `r n`. First solve `r n` using both implication rules. Then solve `q n` using the first rule. [HOL4 source](../../../itpeval/tests/fixtures/projects/hol4/metis/helloScript.sml) · [HOL Light source](../../../itpeval/tests/fixtures/projects/hol-light/automation/hello.ml)
+The bundled HOL4 example introduces three assumptions, then splits the conclusion into `q n` and `r n`. First solve `r n` using both implication rules. Then solve `q n` using the first rule. [HOL4 source](../../../itpeval/fixtures/projects/hol4/metis/helloScript.sml) · [HOL Light source](../../../itpeval/fixtures/projects/hol-light/automation/hello.ml)
 
 ```python
 from pathlib import Path
@@ -70,7 +70,7 @@ right = driver.suggest_atp(solver="native", goal_path=(0, 1))
 remaining = driver.apply_atp(right).observation.native["goals"]
 print(right.outcome, remaining[0]["path"])
 
-# Close the last branch and read the independent strict check.
+# Close the last branch, then recheck the completed proof with the native prover.
 left = driver.suggest_atp(solver="native", goal_path=(0, 0))
 driver.apply_atp(left)
 print(left.outcome, left.verification.checker_outcome)

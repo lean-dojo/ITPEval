@@ -1,5 +1,3 @@
-"""Standalone TPTP search and native proof replay in Isabelle, Lean, and Rocq."""
-
 from .hol import HOLSearchEvidence
 from .isabelle import HammerEvidence, PremisePool, SuggestedProof, run_sledgehammer
 from .lean import (

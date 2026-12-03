@@ -1,5 +1,3 @@
-"""Native statement formats, prompt instructions, and checker budgets."""
-
 PROVER_DISPLAY = {
     "lean4":     "Lean 4",
     "rocq":      "Rocq (Coq)",

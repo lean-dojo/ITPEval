@@ -1,4 +1,3 @@
-"""Render published Linux performance tables from the native JSON measurements."""
 import argparse
 import json
 import re
@@ -112,7 +111,7 @@ def render():
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description="Render published Linux performance tables from the native JSON measurements.")
     cli.add_argument("--output", type=Path, default=DOCS, help="directory for the rendered chapters")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()

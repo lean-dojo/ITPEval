@@ -1,5 +1,3 @@
-"""Recheck document episodes and export trainer-ready examples."""
-
 from __future__ import annotations
 
 import json

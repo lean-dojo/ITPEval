@@ -1,4 +1,3 @@
-"""Acceptance of byte-range edits against trusted, positively specified tasks."""
 from base64 import b64decode, b64encode
 from dataclasses import replace
 import json

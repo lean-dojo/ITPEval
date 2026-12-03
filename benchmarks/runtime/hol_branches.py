@@ -1,4 +1,3 @@
-"""Check native HOL goal edits, independent branches, and portable tactic replay."""
 from __future__ import annotations
 
 import argparse
@@ -25,7 +24,7 @@ def rejects(action):
 
 
 def exercise(prover, prefix, cache):
-    prepared = prepare_project(prover, ROOT / "tests/fixtures/projects" / prover / "interaction",
+    prepared = prepare_project(prover, ROOT / "fixtures/projects" / prover / "interaction",
                                prefix=prefix, cache=cache)
     task = build_task(prepared)
     if prover == "hol-light" and ForkedHOLLight.supports_project(prepared):
@@ -101,7 +100,7 @@ def _exercise(task, prepared, **options):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Check native HOL goal edits, independent branches, and portable tactic replay.")
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

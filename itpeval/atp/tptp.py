@@ -1,5 +1,3 @@
-"""Snapshot a TPTP problem and resolve its file dependencies."""
-
 from __future__ import annotations
 
 import re

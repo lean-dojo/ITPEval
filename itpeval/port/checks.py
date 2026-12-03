@@ -1,9 +1,3 @@
-"""Native checks for ported files: the prover's own tools plus a scan for escape hatches.
-
-A file can compile and still prove nothing (`sorry` under quick_and_dirty, a new
-axiom, a skipped proof). The scan lists such constructs with their lines so a port
-counts a declaration as done only when the prover accepts it and nothing was waived.
-"""
 from __future__ import annotations
 
 import hashlib

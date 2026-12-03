@@ -1,5 +1,3 @@
-"""Search at a saved interactive revision and bind any suggestion to that revision."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, replace

@@ -1,4 +1,3 @@
-"""Observe Rocq proof commands through RocqIDE or a locked Pétanque shell."""
 from __future__ import annotations
 
 from copy import deepcopy

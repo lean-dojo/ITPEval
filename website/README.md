@@ -1,6 +1,6 @@
 # Maintain the ITPEval documentation site
 
-Edit pages in `docs/`, navigation in `mkdocs.yml`, and the theme in `website/theme/`. The prover profiles list artwork sources and walkthrough settings. [Prover profiles](provers.json)
+Edit guides in `docs/`, navigation in `mkdocs.yml`, and the theme in `website/theme/`. Prover pages and the prover directory table are generated from `website/provers.json` and `scripts/generate_capabilities.py`. The directory’s introduction is edited by hand.
 
 ## Preview a change
 
@@ -36,7 +36,7 @@ Add pages to `mkdocs.yml` and link to them from the relevant guide. Put platform
 
 The sidebar and header use the order in `mkdocs.yml`. Put a section’s landing page first. For a nested section with its own overview, give the overview the same navigation label as the section. Link directly to chapters and preserve old fragment IDs when moving content.
 
-For a backend change, update its fixture and evidence, then run `python -m scripts.generate_capabilities` before rebuilding the site.
+`python -m scripts.generate_capabilities` rewrites the individual prover pages and `docs/reference/capabilities.md`, and updates marked tables in `docs/provers/index.md` and `docs/start/proof-completion.md`. Edit prover descriptions, library instructions, artwork and walkthrough settings in `website/provers.json`; edit shared page structure in `scripts/generate_capabilities.py`. For a backend change, update its fixture and evidence before regenerating these pages. Other documentation, including `docs/provers/lean4/mathlib-and-cslib.md`, is edited directly.
 
 After changing a documented Python signature, run `python -m scripts.generate_api_reference`. It updates the signature blocks in the function reference. CI checks those blocks against the checkout.
 

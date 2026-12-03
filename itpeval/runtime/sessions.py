@@ -1,4 +1,3 @@
-"""Document revision sessions. Each check starts its own native process."""
 from base64 import b64decode, b64encode
 from dataclasses import dataclass
 from threading import RLock

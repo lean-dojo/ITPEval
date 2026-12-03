@@ -1,4 +1,3 @@
-"""Run one reviewed positive and negative proof per selected prover in an allocation."""
 import argparse
 import json
 import os
@@ -11,7 +10,7 @@ from itpeval.environments.cache import write_json
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Run one reviewed positive and negative proof per selected prover in an allocation.')
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="new directory on shared storage")
     parser.add_argument("--provers", nargs="+", choices=prover_ids(), default=prover_ids())

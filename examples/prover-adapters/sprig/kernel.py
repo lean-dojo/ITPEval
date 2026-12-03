@@ -1,4 +1,3 @@
-"""Sprig's certificate checker for classical propositional resolution."""
 from __future__ import annotations
 
 import re

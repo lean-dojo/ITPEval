@@ -1,5 +1,3 @@
-"""Build the wheel and sdist. Install each in a fresh venv and exercise packaged assets."""
-
 from __future__ import annotations
 
 import argparse
@@ -57,7 +55,7 @@ for name in ('lean4/library/Mathlib/LICENSE', 'rocq/library/StrictProp.v', 'rocq
              'acl2/automation/completion.json', 'agda/auto/Compose.agda', 'agda/auto/right-zero.json',
              'mizar/justifications/completion.json', 'pvs/grind/doubling.pvs',
              'lean4/portfolio/Disjunction.lean', 'agda/horn/DeliveryHorn.agda', 'pvs/horn/propagation.pvs'):
-    assert (ROOT / 'tests/fixtures/projects' / name).is_file()
+    assert (ROOT / 'fixtures/projects' / name).is_file()
 assert set(ADAPTERS) <= set(prover_ids())
 for prover in prover_ids():
     backend = importlib.import_module('itpeval.backends.' + prover.replace('-', '_')).backend
@@ -257,7 +255,7 @@ def check(native_report: Path | None = None, cache: Path | None = None, provers=
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Build the wheel and sdist. Install each in a fresh venv and exercise packaged assets.")
     parser.add_argument("--native-report", type=Path, help="check a proof for all ten tools in both installations")
     parser.add_argument("--cache", type=Path, help="shared disposable environment cache for all-ten checks")
     parser.add_argument("--prover", action="append", help="restrict native distribution checks to this prover")

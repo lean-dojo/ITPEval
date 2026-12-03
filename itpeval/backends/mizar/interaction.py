@@ -1,5 +1,3 @@
-"""Reviewed Mizar article revisions with native thesis and diagnostic feedback."""
-
 from dataclasses import dataclass
 from typing import Literal
 

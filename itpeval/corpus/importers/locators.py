@@ -1,5 +1,3 @@
-"""Source spans reviewed against hash-pinned benchmark statement artifacts."""
-
 # Each tuple contains the declaration identifier (None for anonymous declarations),
 # native declaration kind, and an exact identifying fragment of the original source.
 LOCATORS = {

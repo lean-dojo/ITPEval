@@ -1,4 +1,3 @@
-"""Read global facts and constant signatures from a freshly loaded HOL theory."""
 from collections import defaultdict
 from itertools import groupby
 from pathlib import Path

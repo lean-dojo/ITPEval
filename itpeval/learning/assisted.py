@@ -1,5 +1,3 @@
-"""Turn native checker feedback from solver suggestions into proof episodes."""
-
 from __future__ import annotations
 
 from itpeval.atp import HammerEvidence, LeanHornEvidence, RocqHornEvidence

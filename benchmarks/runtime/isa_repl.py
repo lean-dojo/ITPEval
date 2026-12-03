@@ -1,4 +1,3 @@
-"""Qualify Isa-REPL proof-state rollback in an isolated HOL process."""
 import argparse
 import json
 from pathlib import Path
@@ -11,7 +10,7 @@ from itpeval.learning.qualification import _record
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Qualify Isa-REPL proof-state rollback in an isolated HOL process.")
     for name in ("prefix", "cache", "integrations", "output", "report"):
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()

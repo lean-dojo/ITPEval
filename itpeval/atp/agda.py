@@ -1,5 +1,3 @@
-"""Search a ground Horn abstraction of one typed Agda interaction point."""
-
 from __future__ import annotations
 
 from collections import Counter

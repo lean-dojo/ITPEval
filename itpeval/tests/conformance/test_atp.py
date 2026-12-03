@@ -1,4 +1,3 @@
-"""Exercise the ATP evidence contract and optional native integrations."""
 import os
 import json
 import tempfile
@@ -16,7 +15,7 @@ from itpeval.environments import prepare_project
 from itpeval.runtime.process import ProcessResult
 
 
-FIXTURES = Path(__file__).resolve().parents[1] / "fixtures/projects"
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures/projects"
 
 
 class TPTPStagingTests(unittest.TestCase):

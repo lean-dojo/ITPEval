@@ -1,4 +1,3 @@
-"""Run a dependency graph inside one existing Slurm allocation."""
 from __future__ import annotations
 
 import json

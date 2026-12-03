@@ -1,5 +1,3 @@
-"""Collect and replay native goal/action trajectories with final verifier evidence."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass

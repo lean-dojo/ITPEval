@@ -1,5 +1,3 @@
-"""Bounded mutual implication for two Lean propositions in one extracted environment."""
-
 from __future__ import annotations
 
 import json

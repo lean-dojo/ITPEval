@@ -79,7 +79,7 @@ Collection can resume and uses the same verifier as synchronous runs. Completed 
 
 ## Existing BEq and cycle experiments
 
-The historical BEq runner accepts verified Lean 4 statement translations. Published records use `data/stmts.json`. Extended records use their dataset, theorem and target prover to find the reference in the checksum-verified shards. The result retains both directional checks and reports “equivalence not established” when bounded search is unsuccessful. Use `--output-dir PATH` to select a new result directory. The checker for extracted Lean declarations is documented separately. [Declaration equivalence](../../docs/reference/python.md)
+The BEq runner accepts verified Lean 4 statement translations. Dataset records use their source, theorem and target prover to find the reference in the checksum-verified shards. Archived paper records use `data/stmts.json`. The result retains both directional checks and reports “equivalence not established” when bounded search is unsuccessful. Use `--output-dir PATH` to select a new result directory. The checker for extracted Lean declarations is documented separately. [Declaration equivalence](../../docs/reference/python.md)
 
 The following command replays a published MiniF2F Lean→Rocq statement through synchronous generation, batch submit/collect and post-hoc verification. It uses recorded text and the local Rocq installation. Each result retains the raw fenced response, the extracted statement, and its native acceptance with an unbound target.
 

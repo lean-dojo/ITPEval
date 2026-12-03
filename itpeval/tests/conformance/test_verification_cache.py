@@ -1,4 +1,3 @@
-"""Exercise reuse and invalidation with a real Metamath proof."""
 import os
 import tempfile
 import unittest

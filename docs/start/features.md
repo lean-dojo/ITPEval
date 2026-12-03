@@ -30,4 +30,4 @@ If you have a proof open, start with that file. If you’re trying ITPEval for t
 
 - [Build and check on Slurm](../runtime/slurm.md) or [schedule a batch of independent checks](../runtime/execution/scheduling.md).
 - [Reuse verdicts, imports and warm workers](../runtime/execution/cache.md).
-- [Add a prover backend](../reference/extending-a-backend.md) or [give your coding agent a prover skill](../agents/index.md).
+- [Add a prover backend](../contributing/add-backend.md) or [give your coding agent a prover skill](../agents/index.md).

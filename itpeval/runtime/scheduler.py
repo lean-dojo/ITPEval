@@ -1,4 +1,3 @@
-"""Bounded native checks with fair dispatch across provers and environments."""
 from collections import Counter, OrderedDict, deque
 from concurrent.futures import FIRST_COMPLETED, wait
 from dataclasses import dataclass

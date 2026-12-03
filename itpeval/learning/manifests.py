@@ -1,5 +1,3 @@
-"""Content-addressed run configuration and atomic checkpoint manifest validation."""
-
 from __future__ import annotations
 
 import json

@@ -1,5 +1,3 @@
-"""Portable records for document edits, checker feedback, and final verification."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass

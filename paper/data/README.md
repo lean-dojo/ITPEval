@@ -3,7 +3,7 @@
 The primary statement corpus has 2,634 dataset-scoped items represented in all
 ten provers, across Babel-formal, Hundred Theorems, miniF2F, PutnamBench, nTP4VC,
 Logipedia, Thousand Theorems, and VERINA. See
-[the exact coverage description](../../docs/new_data_description.md).
+[the exact coverage description](../../docs/benchmarks/datasets/index.md).
 
 ## Source layout
 
@@ -23,7 +23,7 @@ miniF2F aliases and nTP4VC filename normalization are explicit in
 nTP4VC includes the selected 600 candidate identities, the selection list, and
 Why3 source/repair records. Source statements that were symlinks in the development
 checkout are materialized as ordinary files. No external git checkout is needed
-to build or audit this release. Putnam metadata used by the audit is bundled in
+to build or validate this release. Putnam problem metadata is bundled in
 `putnambench/data/upstream_problem_metadata.json`.
 
 Archived source exports stay at `data/{babel-formal,hundred-theorems,minif2f}/`
@@ -35,11 +35,10 @@ for retained reference and proof files; statement runs use the ten-way membershi
 ```bash
 python3 paper/data/build_eval_jsons.py          # statement shards
 python3 paper/data/build_eval_jsons.py --check  # read-only byte-for-byte consistency check
-python3 paper/audit_extended_dataset.py    # read-only inventory and source breakdowns
 ```
 
 The builder preserves assigned IDs for existing identities and allocates
-new IDs above 390. The checked-in extended membership freezes those assignments:
+new IDs above 390. The checked-in statement membership freezes those assignments:
 a changed identity/path map is rejected for explicit review. Exports include the
 source path and SHA256 for every representation, and the manifest hashes each shard.
 

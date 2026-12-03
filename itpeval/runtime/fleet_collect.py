@@ -1,4 +1,3 @@
-"""Collect native extraction bundles and proof episodes for the training exporter."""
 from __future__ import annotations
 
 import json

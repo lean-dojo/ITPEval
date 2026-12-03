@@ -2,7 +2,7 @@
 
 ## Explore alternate proof branches
 
-`search_portfolio` explores continuations breadth first, each on a fork. In this Lean example, E tries `p ∨ q`, then the goals reached by `left` and `right`. The context contains `hq : q`. Run it with Lean and E installed. [Lean theorem](../../../itpeval/tests/fixtures/projects/lean4/portfolio/Disjunction.lean)
+`search_portfolio` explores continuations breadth first, each on a fork. In this Lean example, E tries `p ∨ q`, then the goals reached by `left` and `right`. The context contains `hq : q`. Run it with Lean and E installed. [Lean theorem](../../../itpeval/fixtures/projects/lean4/portfolio/Disjunction.lean)
 
 ```python
 from pathlib import Path

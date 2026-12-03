@@ -1,10 +1,3 @@
-"""A resumable record of one library port from a source prover to a target prover.
-
-The ledger lists every source declaration that has to exist in the target, in
-dependency order, with its status and the evidence an agent recorded for it.
-Agents read it to choose the next declaration and update it after each step,
-so a port can stop and resume across sessions.
-"""
 from __future__ import annotations
 
 import copy

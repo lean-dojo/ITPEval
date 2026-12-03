@@ -1,5 +1,3 @@
-"""Exercise the trusted HOL4 exporter on native pending branches."""
-
 import os
 import tempfile
 import unittest
@@ -14,7 +12,7 @@ from itpeval.backends.projects import build_task
 from itpeval.environments import prepare_project
 
 
-FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/projects/hol4/metis"
+FIXTURE = Path(__file__).resolve().parents[2] / "fixtures/projects/hol4/metis"
 
 
 class HOL4PathTests(unittest.TestCase):

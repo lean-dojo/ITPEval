@@ -1,4 +1,3 @@
-"""Linux job guardian, invoked as a separate interpreter by run_process."""
 import ctypes
 import os
 import json

@@ -1,5 +1,3 @@
-"""Collect native library extraction bundles without rerunning their provers."""
-
 from __future__ import annotations
 
 import json

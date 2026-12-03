@@ -1,5 +1,3 @@
-"""Exercise Agda Auto on open, source-bound goals using the installed frontend."""
-
 import json
 import os
 from pathlib import Path

@@ -1,4 +1,3 @@
-"""Build native file layouts for the legacy source and snippet interface."""
 from __future__ import annotations
 
 import re

@@ -47,7 +47,7 @@ The single-file interface stages the selected file in a temporary directory. If 
 ```bash
 # Run from the checkout and select the database's top-level file.
 itpeval eval --prover metamath \
-  --task-dir itpeval/tests/fixtures/projects/metamath/library --task-file client.mm
+  --task-dir itpeval/fixtures/projects/metamath/library --task-file client.mm
 ```
 
 Some native tools write build outputs in the directory you supply. Prepare a project for isolated attempts with repeatable imports. [Project configuration](environment-manifest.md)
@@ -80,7 +80,7 @@ entrypoint = "client.mm"
 
 ## Extract declarations and training records
 
-Metamath processes all three source files in this bundle. Check the coverage report for the units and fields recovered in your own run. [Example database](../../itpeval/tests/fixtures/projects/metamath/library/client.mm)
+Metamath processes all three source files in this bundle. Check the coverage report for the units and fields recovered in your own run. [Example database](../../itpeval/fixtures/projects/metamath/library/client.mm)
 
 ```python
 # Export the declarations and premise records, then check which files were covered.
@@ -150,7 +150,7 @@ From the repository root, the CLI can export the same example. Substitute your o
 
 ```bash
 # Point the exporter at the database root and its top-level file.
-itpeval dataset metamath --project itpeval/tests/fixtures/projects/metamath/library \
+itpeval dataset metamath --project itpeval/fixtures/projects/metamath/library \
   --entrypoint client.mm --output build/library-cli
 ```
 

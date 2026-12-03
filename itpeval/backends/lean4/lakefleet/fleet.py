@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Persistent Slurm compiler workers. One Lake process owns the build graph."""
 from contextlib import ExitStack
 import hashlib
 from functools import lru_cache

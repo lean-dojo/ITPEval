@@ -1,4 +1,3 @@
-"""Check rejected native edits without advancing the committed proof revision."""
 import json
 import os
 from pathlib import Path

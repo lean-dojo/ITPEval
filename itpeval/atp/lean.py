@@ -1,5 +1,3 @@
-"""Discover and solve ground Horn goals at a reviewed Lean tactic boundary."""
-
 from __future__ import annotations
 
 import hashlib

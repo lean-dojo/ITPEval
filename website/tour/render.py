@@ -1,4 +1,3 @@
-"""Render the homepage film from repository examples. See website/README.md."""
 import base64
 from io import BytesIO
 import json
@@ -27,7 +26,7 @@ def collect():
     scenes = []
     for key, profile in profiles.items():
         report = json.loads((ROOT / f"benchmarks/runtime/evidence/{key}/extraction.json").read_text())
-        source = ROOT / "itpeval/tests/fixtures/projects" / key / "library" / report["entrypoint"]
+        source = ROOT / "itpeval/fixtures/projects" / key / "library" / report["entrypoint"]
         first, last = profile["example_lines"]
         excerpt = "\n".join(source.read_text().splitlines()[first - 1:last]).strip()
         if profile["example_symbol"] not in excerpt:

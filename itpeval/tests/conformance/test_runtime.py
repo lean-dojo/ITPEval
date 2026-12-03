@@ -74,6 +74,25 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assemble(acl2, ":instructions (:skip-proofs :s)")
 
+    def test_proof_file_line_endings_preserve_candidate_bytes(self):
+        for prover in prover_ids():
+            task = curated_task(prover, "fixture")
+            region, = task.editable_regions
+            source = next(item.data for item in task.artifact.files if item.path == region.path)
+            for ending in ("\n", "\r\n"):
+                with self.subTest(prover=prover, ending=ending):
+                    candidate = task.allowed_edits[0] + ending
+                    artifact = assemble(task, candidate)
+                    actual = next(item.data for item in artifact.files if item.path == region.path)
+                    self.assertEqual(actual, source[:region.start] + candidate.encode() + source[region.end:])
+            for candidate in ("\n", task.allowed_edits[0] + "\nunauthorized_command\n"):
+                with self.assertRaises(ValueError):
+                    assemble(task, candidate)
+
+        task = replace(curated_task("lean4", "fixture"), allowed_edits=("rfl\n",), proof_atoms=("simp\n",))
+        for candidate in ("rfl\r\n", "simp\n", "simp <;> simp\n"):
+            self.assertTrue(assemble(task, candidate).artifact_id)
+
     def test_hol_tactic_tree_checks_each_leaf_against_the_reviewed_vocabulary(self):
         for prover, separator in (("hol4", ", "), ("hol-light", "; ")):
             with self.subTest(prover=prover):

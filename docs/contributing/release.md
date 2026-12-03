@@ -1,6 +1,6 @@
 # Reproduce a release
 
-Use the release checkout, a Python virtual environment and Linux x86-64. Install the pinned provers and set `ITPEVAL_PREFIX` to their directory. [Native installation](toolchains.md#reproduce-the-pinned-toolchains) · [Lean and Rocq instruments](execution/optional-interfaces.md#reproduce-the-optional-native-interfaces) · [Isabelle setup](isa-repl.md)
+Use the release checkout, a Python virtual environment and Linux x86-64. Install the pinned provers and set `ITPEVAL_PREFIX` to their directory. [Native installation](../runtime/toolchains.md#reproduce-the-pinned-toolchains) · [Lean and Rocq instruments](../runtime/execution/optional-interfaces.md#reproduce-the-optional-native-interfaces) · [Isabelle setup](../runtime/isa-repl.md)
 
 The checked-in qualification records describe earlier archives. Validate those receipts with `python -m scripts.check_release --historical benchmarks/runtime/qualification.jsonl`. A new release requires qualification against the exact wheel and source archive you intend to publish.
 
@@ -40,7 +40,7 @@ python -m scripts.check_release "$release_dir/native/qualification.jsonl" \
 
 Find the reports beside the archives in the checkout or CI artifacts. Each report identifies both archives by hash. The archives include the probes and fixtures.
 
-The gate checks archive hashes, native acceptance and rejection, named obligations, revision identity, finalization after deletion, reset and replay. It compares dataset rows, five evaluation routes and a trainer update. Additional native operations need evidence from their own fixtures. [Runtime measurements](measurements.md) · [Capability matrix](../reference/capabilities.md)
+The gate checks archive hashes, native acceptance and rejection, named obligations, revision identity, finalization after deletion, reset and replay. It compares dataset rows, five evaluation routes and a trainer update. Additional native operations need evidence from their own fixtures. [Runtime measurements](../runtime/measurements.md) · [Capability matrix](../reference/capabilities.md)
 
 GitHub Actions builds the archives once and downloads them for each prover shard. Scheduled, manual and tagged runs also check all ten shards together. [Conformance workflow](../../.github/workflows/conformance.yml)
 

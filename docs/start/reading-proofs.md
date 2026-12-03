@@ -33,7 +33,7 @@ A **lemma** is a proved result used to help establish another result. In the lib
 
 <figure class="proof-listing" data-listing="lean4" data-proof="Counts.next_index_zero" markdown="1">
 
-<figcaption markdown="span"><strong>Lean 4</strong> [Client.lean](../../itpeval/tests/fixtures/projects/lean4/library/Client.lean)</figcaption>
+<figcaption markdown="span"><strong>Lean 4</strong> [Client.lean](../../itpeval/fixtures/projects/lean4/library/Client.lean)</figcaption>
 
 ```lean4
 -- The helper already proves precisely the equality this client needs.
@@ -42,7 +42,7 @@ theorem first_successor : Counts.nextIndex 0 = 1 := Counts.next_index_zero
 
 </figure>
 
-The proof is the name `Counts.next_index_zero` to the right of `:=`. Lean looks up the lemma and checks that it already proves the required claim. Follow the name into `Counts.lean` to find the original `rfl` proof. [Read Counts.lean](../../itpeval/tests/fixtures/projects/lean4/library/Counts.lean)
+The proof is the name `Counts.next_index_zero` to the right of `:=`. Lean looks up the lemma and checks that it already proves the required claim. Follow the name into `Counts.lean` to find the original `rfl` proof. [Read Counts.lean](../../itpeval/fixtures/projects/lean4/library/Counts.lean)
 
 ## Where do I find the proof in ITPEval?
 

@@ -10,7 +10,7 @@ def load_statement_records(*, sources: list[str] | None = None) -> list[dict]:
     """Read the checksum-verified statement shards for all ten provers."""
     manifest = json.loads(EXTENDED_STMTS_MANIFEST.read_text(encoding="utf-8"))
     if manifest.get("schema_version") != "itpeval-extended-statements-v1":
-        raise ValueError("unsupported extended statement manifest")
+        raise ValueError("unsupported statement manifest")
     records = []
     for source, entry in manifest["datasets"].items():
         if sources and source not in sources:
@@ -79,7 +79,7 @@ def load_pairs(
         if corpus == "extended" and set(prover_map) != set(PROVERS):
             raise ValueError("statement item is not ten-way aligned")
         if corpus == "published" and set(prover_map) != {"lean4", "hol-light", "isabelle", "rocq"}:
-            raise ValueError("the published statement population requires its four original provers")
+            raise ValueError("the archived paper statement population requires its four provers")
         # For each theorem with n provers, emit all n * (n - 1) directed pairs
         for src_prover, src_rec in prover_map.items():
             for tgt_prover in prover_map:

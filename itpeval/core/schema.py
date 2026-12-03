@@ -1,4 +1,3 @@
-"""Emit the checked-in JSON schemas with python -m itpeval.core.schema."""
 import json
 
 from itpeval.alignment import Correspondence, SourceRef

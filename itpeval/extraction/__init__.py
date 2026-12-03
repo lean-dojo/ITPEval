@@ -1,5 +1,3 @@
-"""Extract native declaration data from a prepared project's immutable sources."""
-
 import fcntl
 import importlib
 import json
@@ -9,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from itpeval.corpus.storage import digest, encode, jsonl, object_id, project_file
+from itpeval.environments.toolchains import _workflow_problem
 from itpeval.extraction.protocol import Extraction
 from itpeval.retrieval import CorpusIndex
 
@@ -116,6 +115,9 @@ def extract_project(prepared, entrypoint: str, destination, *, timeout_s=180, co
             if context_storage == "compact":
                 report["context_storage"] = context_storage
             try:
+                problem = _workflow_problem(prover, prepared.prefix, timeout_s=timeout_s)
+                if problem:
+                    raise ValueError(problem)
                 module.extract(ctx, entry, **options)
             except (OSError, UnicodeError, ValueError, KeyError) as exc:
                 report.update(succeeded=ctx.notes["succeeded"], skipped=ctx.notes["skipped"],

@@ -1,4 +1,3 @@
-"""Reproduce the all-ten Linux reference measurements with isolated suite caches."""
 import argparse
 import json
 import os
@@ -28,7 +27,7 @@ def run_suite(prover, workload, prefix, cache, output):
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description="Reproduce the all-ten Linux reference measurements with isolated suite caches.")
     for key in ("prefix", "cache", "output"):
         cli.add_argument("--" + key, type=Path, required=True)
     cli.add_argument("--suite-workers", type=int, default=4)

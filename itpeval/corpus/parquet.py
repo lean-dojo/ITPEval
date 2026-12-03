@@ -1,4 +1,3 @@
-"""Export the version-one declaration and premise-selection views to Parquet."""
 from __future__ import annotations
 
 import argparse
@@ -66,7 +65,7 @@ def write_rows_parquet(source: Path, destination: Path, schema, *, batch_size: i
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Export the version-one declaration and premise-selection views to Parquet.")
     parser.add_argument("view", choices=("declarations", "premises"))
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)

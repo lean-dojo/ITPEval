@@ -1,5 +1,3 @@
-"""Measure Metamath bounded label search with native session forks."""
-
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -108,7 +106,7 @@ def measure(prepared, trials):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Measure Metamath bounded label search with native session forks.")
     for option in ("prefix", "cache", "output"):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--trials", type=int, default=5)

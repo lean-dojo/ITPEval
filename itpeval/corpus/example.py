@@ -1,5 +1,3 @@
-"""Export declarations and premise-selection tasks from a native project fixture."""
-
 import argparse
 from pathlib import Path
 
@@ -7,14 +5,14 @@ from itpeval.corpus.datasets import export_dataset as export
 from itpeval.environments import prepare_project
 from itpeval.extraction import ADAPTERS
 
-LIBRARY = Path(__file__).resolve().parents[1] / "tests/fixtures/projects"
+LIBRARY = Path(__file__).resolve().parents[1] / "fixtures/projects"
 ENTRY = {"lean4": "Client.lean", "rocq": "Client.v", "acl2": "events.lisp", "agda": "Client.agda",
          "metamath": "client.mm", "mizar": "sample.miz", "isabelle": "Sample.thy",
          "hol-light": "sample.ml", "pvs": "sample.pvs", "hol4": "sampleScript.sml"}
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Export declarations and premise-selection tasks from a native project fixture.")
     parser.add_argument("--prover", choices=sorted(ADAPTERS), required=True)
     parser.add_argument("--prefix", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)

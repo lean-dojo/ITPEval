@@ -1,4 +1,3 @@
-"""Build the pinned Lean instruments or export Pétanque from its matching Rocq switch."""
 import argparse
 import hashlib
 import json
@@ -77,7 +76,7 @@ def export_petanque(switch: Path, prefix: Path):
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description="Build the pinned Lean instruments or export Pétanque from its matching Rocq switch.")
     subparsers = cli.add_subparsers(dest="prover", required=True)
     rocq = subparsers.add_parser("rocq")
     rocq.add_argument("--opam-switch", type=Path, required=True, help="installed opam switch prefix")

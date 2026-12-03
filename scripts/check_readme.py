@@ -1,4 +1,3 @@
-"""Execute every runnable README block in one clean shell and disposable checkout."""
 import json
 import os
 import re

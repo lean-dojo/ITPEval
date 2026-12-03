@@ -1,4 +1,3 @@
-"""Inspect and replay ordered PVS proof commands in isolated native transactions."""
 from __future__ import annotations
 
 import json

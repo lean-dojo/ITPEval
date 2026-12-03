@@ -1,4 +1,3 @@
-"""Explicit reuse of completed native checks in a local experiment."""
 from __future__ import annotations
 
 import json

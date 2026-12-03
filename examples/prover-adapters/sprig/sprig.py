@@ -1,4 +1,3 @@
-"""Sprig: a small proof-producing propositional resolution prover."""
 from __future__ import annotations
 
 import argparse
@@ -65,7 +64,7 @@ def read_json(path: Path):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Sprig: a small proof-producing propositional resolution prover.")
     parser.add_argument("--version", action="version", version="Sprig 1 (propositional resolution)")
     commands = parser.add_subparsers(dest="command", required=True)
     search = commands.add_parser("prove", help="write a proof certificate as JSON to stdout")
