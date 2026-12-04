@@ -19,12 +19,16 @@ LAUNCHERS = {
 
 def _query(command, prefix: Path, *, timeout_s=45) -> str:
     env = {k: os.environ[k] for k in ("PATH", "HOME", "USER", "LANG") if k in os.environ}
-    env.update(ITPEVAL_PREFIX=str(prefix), LC_ALL="C")
+    env.update(ITPEVAL_PREFIX=str(prefix),
+               LC_ALL="en_US.UTF-8" if platform.system() == "Darwin" else "C.UTF-8")
     try:
-        result = subprocess.run(command, capture_output=True, text=True, env=env, check=True,
+        result = subprocess.run(command, capture_output=True, encoding="utf-8", env=env, check=True,
                                 stdin=subprocess.DEVNULL, timeout=timeout_s)
     except (OSError, subprocess.SubprocessError) as exc:
-        raise ValueError(f"unable to identify installed toolchain with {command[0]}") from exc
+        detail = str(exc)
+        if isinstance(exc, subprocess.CalledProcessError):
+            detail = (exc.stderr or exc.stdout or detail).strip()
+        raise ValueError(f"unable to identify installed toolchain with {command[0]}: {detail}") from exc
     return result.stdout.strip()
 
 
