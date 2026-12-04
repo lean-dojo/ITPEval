@@ -9,7 +9,7 @@ Files:
 
 Install strategy:
 - prefer a local `.deb` extraction of the Debian ACL2 package on Linux
-- wire an existing `ACL2_HOME` / `ITPEVAL_ACL2_HOME` if provided
+- link an existing installation from `ACL2_HOME` or `ITPEVAL_ACL2_HOME` if provided
 - fall back to downloading the Debian package into the local prefix
 
 Useful overrides:

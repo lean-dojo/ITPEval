@@ -39,6 +39,6 @@ if suggestion.outcome == "accepted":
     print(suggestion.verification.checker_outcome)
 ```
 
-Metamath can return a checked completion plan in `suggestion.evidence.plan`. Applying a `progress` suggestion commits the next assignment. The trial log keeps the verdict for the plan, and the session earns proof credit after its complete proof passes. For a saved checkpoint, set the search budget with `--max-trials`.
+Metamath can return a checked completion plan in `suggestion.evidence.plan`. Applying a `progress` suggestion commits the next assignment. The trial log keeps the verdict for the plan. The session counts as successful only after its complete proof passes verification. For a saved checkpoint, set the search budget with `--max-trials`.
 
 In PVS, call `driver.suggest_atp(proof_fragment=fragment)` with a reviewed ProofLite fragment when an interactive command sequence can finish the proof. The receipt records `same_locked_target` when the strategy independently proves the same formula and its obligations. Use `--proof-file PATH` to supply that fragment from the command line. For Agda, repeat `--hint NAME` to pass named lemma hints. [PVS proof walkthrough](../../runtime/hol-and-pvs-interaction.md#branch-and-restore-a-pvs-proof)

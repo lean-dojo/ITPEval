@@ -31,7 +31,7 @@ itpeval training-data native --collection build/lean-training build/metamath-tra
 
 Open `full_proofs.jsonl` and look at one row. What would your model see? Usually `prompt` is the declaration with a `<PROOF>` gap. For ACL2, HOL Light and PVS it’s the theorem name and native statement. In all ten provers, `completion` is the whole proof as the author wrote it. The table below lists the forms you can collect in JSONL or Parquet.
 
-`metadata` records the type, imports, context ID, checking status and completion kind. Read `[proof_start_byte, proof_end_byte)` from `proof_source_path` and check the file against `proof_source_sha256` to recover the answer. The declaration has its own file, hash and range. A source-hash holdout on either file excludes the row. Keep proof-derived metadata out of evaluation prompts.
+`metadata` records the type, imports, context ID, checking status and completion kind. Read `[proof_start_byte, proof_end_byte)` from `proof_source_path` and check the file against `proof_source_sha256` to recover the proof text. The declaration has its own file, hash and range. Excluding either file by source hash excludes the row. Keep proof-derived metadata out of evaluation prompts.
 
 | Prover | What the model generates | Evidence available alongside it |
 |---|---|---|
@@ -46,7 +46,7 @@ Open `full_proofs.jsonl` and look at one row. What would your model see? Usually
 | Mizar | An explicit `proof … end`, `by` or `from` justification | Checked article and references from the verifier's justification tree. |
 | PVS | An inline ProofLite block, a named block in a `.prl`, or the strategy from an unambiguous saved `.prf` | Fresh replay with external oracles disabled. The named formula and the theory's generated type-correctness conditions must close. |
 
-For the nine provers beyond Lean, decode `metadata.native_evidence_json` to read the fields in the last column. They are attached automatically. For example, the bundled Metamath theorem `pair-rule` has the prompt `pair-rule $p |- pair x y $= <PROOF> $.` and completion `( pair-dv ) ABC`. Its stack trace ends with `|- pair x y`. A library declaration can still supply source or retrieval data when its proof form has no supported boundary.
+For the nine provers beyond Lean, decode `metadata.native_evidence_json` to read the fields in the last column. They are attached automatically. For example, the bundled Metamath theorem `pair-rule` has the prompt `pair-rule $p |- pair x y $= <PROOF> $.` and completion `( pair-dv ) ABC`. Its stack trace ends with `|- pair x y`. A library declaration can still supply source or retrieval data when the extractor cannot identify its proof boundaries.
 
 With Fleet's `--infoview`, `metadata.infoview` lists observed tactics, their source spans, and Lean's goals before and after. Nested rewrites can have their own observations. The field is `null` if tracing was off and an empty list if the tracer recorded no goal changes inside the proof. Goal text includes local hypotheses when Lean reports them. [Collect on Slurm](../../runtime/slurm.md#collect-complete-lean-proofs)
 
@@ -83,7 +83,7 @@ Each `proof_steps` row includes the prior committed state, the attempted action,
 
 `atp_json` keeps the suggestion, proof revision, solver output, and any checker evidence for an applied action. A HOL episode can record a search for each closed subgoal. An unresolved final search goes in `unapplied_atp_json`, or in the episode file when there are no actions. [Search during a proof](../automated-proving/search-a-proof-state.md)
 
-Native candidate trials remain in the search receipt. For example, a Metamath row can record a checked completion plan while awarding credit only to the final executed proof. A Mizar row keeps rejected justifications alongside the accepted edit. [Search with native actions](../automated-proving/native-actions.md#search-with-native-actions)
+Native candidate trials remain in the search receipt. For example, a Metamath row can record a checked completion plan while assigning the reward only to the final executed proof. A Mizar row keeps rejected justifications alongside the accepted edit. [Search with native actions](../automated-proving/native-actions.md#search-with-native-actions)
 
 For a portfolio, call `replay_portfolio()` and write its winning episode as one JSONL record for `--native-episodes`. Keep the portfolio itself for unsuccessful branches. [Explore alternate proof branches](../automated-proving/branch-and-replay.md#explore-alternate-proof-branches)
 

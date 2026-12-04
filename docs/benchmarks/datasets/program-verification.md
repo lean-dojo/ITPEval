@@ -115,6 +115,6 @@ document proof-body removal and six compatibility-normalized statements:
 constructor renames in basic 22 and advanced 28/55/74; omission of unused,
 proof-only Float axioms in basic 25/63. The original Lean files are retained.
 
-**Files:** `data/verina/data/stmts/<prover>/<task-id>.<ext>`;
+**Files:** `paper/data/verina/data/stmts/<prover>/<task-id>.<ext>`;
 [descriptions](../../../paper/data/verina/data/descriptions) and
 [metadata](../../../paper/data/verina/data/metadata) retain the informal tasks and signatures.

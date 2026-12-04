@@ -74,9 +74,9 @@ Long Hundred Theorems and nTP4VC files often carry library definitions or standa
   protect all VCs from a selected Why3 source file/original C function against
   training leakage. Randomly splitting individual obligations would not reproduce
   that protocol.
-- **Original task and translation task differ.** A benchmark's proof-synthesis or
-  code-generation results do not directly measure cross-prover translation difficulty.
-  Model success rates from source-dataset papers do not measure translation performance on this dataset.
+- **Original task and translation task differ.** Source benchmarks measure proof
+  synthesis or code generation. Their reported success rates do not measure
+  cross-prover translation performance on this dataset.
 
 <span id="12-reproducing-the-local-counts"></span>
 <span id="reproducing-the-local-counts"></span>
@@ -87,7 +87,7 @@ The coverage tables use the following counting rules:
 
 1. Match canonical dataset-scoped identities, not the minimum of ten directory sizes.
 2. Restrict to the ten standard prover extensions; omit ACL2r and generated build files.
-3. Use Lean candidate identities as the frame, except nTP4VC, which uses its pinned
+3. Start from the Lean candidate IDs, except for nTP4VC, which uses its pinned
    600-item selection. Resolve the seven miniF2F identity aliases in Appendix B.
 4. Read the materialized nTP4VC statements, normalize leading `_` versus `X_`, and exclude unselected VCs.
 5. Preserve miniF2F splits, Hundred catalogue numbers and Thousand catalogue suffixes.
@@ -99,9 +99,9 @@ of every file under the statement directories.
 
 Local input metadata are the eight `paper/data/<dataset>/data/index.json` files,
 `paper/data/ntp4vc/data/test_set.lean.txt.lst`, and
-`paper/data/putnambench/data/upstream_problem_metadata.json`. Upstream-paper-only distributions
-(MATH levels; nTP4VC scenario/operation labels; VERINA code/specification sizes)
-are deliberately not reconstructed from proxies.
+`paper/data/putnambench/data/upstream_problem_metadata.json`. MATH difficulty levels,
+nTP4VC scenario and operation labels, and VERINA code/specification sizes come from
+the upstream papers and describe their original datasets.
 
 ### Primary references inspected
 

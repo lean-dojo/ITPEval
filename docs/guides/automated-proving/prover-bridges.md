@@ -19,7 +19,7 @@ Set `--timeout-s` for the supervised search deadline, `--solver-timeout-s` for t
 
 ## Search and replay in Lean
 
-A ready and permitted item is delivered, and delivery implies completion. Each Horn rule lists its premises. A fact has none. [Lean theorem](../../../itpeval/fixtures/projects/lean4/horn/Delivery.lean) · [Horn input](../../../itpeval/fixtures/projects/lean4/horn/horn.json)
+In this example, a ready and permitted item is delivered, and delivery implies completion. Each Horn rule lists its premises. A fact has none. [Lean theorem](../../../itpeval/fixtures/projects/lean4/horn/Delivery.lean) · [Horn input](../../../itpeval/fixtures/projects/lean4/horn/horn.json)
 
 ```bash
 # Run E and keep both the search receipt and the native proof attempt.
@@ -45,13 +45,13 @@ itpeval atp rocq-horn --demo --auto --solver e \
   --output build/rocq-horn.json --episodes-output build/rocq-horn-episodes.jsonl
 ```
 
-Use `--lock PATH --auto` for a reviewed proof slot with prebuilt imports. Discovery supports named local propositions and nondependent implication chains, and records skipped propositions. To supply a map, omit `--auto` to load `horn.json` or pass `--problem PATH`. A mismapped hypothesis can yield a solver theorem and a Rocq rejection. [Rocq theorem](../../../itpeval/fixtures/projects/rocq/horn/Delivery.v) · [Hypothesis map](../../../itpeval/fixtures/projects/rocq/horn/horn.json)
+Use `--lock PATH --auto` for a reviewed proof slot with prebuilt imports. Discovery supports named local propositions and nondependent implication chains, and records skipped propositions. To supply a map, omit `--auto` to load `horn.json` or pass `--problem PATH`. If a hypothesis is mapped incorrectly, the solver may report success while Rocq rejects the reconstructed proof. [Rocq theorem](../../../itpeval/fixtures/projects/rocq/horn/Delivery.v) · [Hypothesis map](../../../itpeval/fixtures/projects/rocq/horn/horn.json)
 
 ## Search Agda and PVS goals with E or Vampire
 
 Agda exports one typed hole with a named local `Set` type or flat application such as `Complete item`. Premises include local inhabitants and nondependent implications between supported types. The bridge records omitted bindings and reconstructs a term from the certificate's named premises. Apply the checked term at the same revision. [Agda native results](../../../benchmarks/runtime/agda-horn.json)
 
-PVS exports a focused sequent whose conclusion is a Boolean skolem, a fresh Boolean name introduced during the proof. It uses visible facts and implication chains between those names. A solver theorem lets the driver try the reviewed `(grind)` command. A remaining sibling yields `progress`. Acceptance requires a separate PVS check of the locked formula and its type-correctness conditions using the reviewed ProofLite fragment. [PVS guide](../../provers/pvs.md)
+PVS exports a focused sequent whose conclusion is a Boolean skolem, a fresh Boolean name introduced during the proof. It uses visible facts and implication chains between those names. A solver theorem lets the driver try the reviewed `(grind)` command. If other proof goals remain, the result is `progress`. Acceptance requires a separate PVS check of the locked formula and its type-correctness conditions using the reviewed ProofLite fragment. [PVS guide](../../provers/pvs.md)
 
 Agda defaults to Auto and PVS to reviewed native strategies. Pass `solver="e"` or `solver="vampire"` for external search and `executable=Path(...)` to select a build. Agda reconstruction needs a Vampire build that reports source clause labels, such as 5.1.0. `counter_satisfiable` applies to the exported Horn problem and selected premises.
 

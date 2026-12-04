@@ -57,7 +57,7 @@ The local pool has **674 identities**, with **657 ten-prover items** between 196
 
 The first numeric column is the paper's Table 2. The second joins our included IDs
 to the imported [problem metadata](../../../paper/data/putnambench/data/upstream_problem_metadata.json).
-These are **overlapping labels**, not disjoint bins.
+The labels can overlap, so a problem may appear in more than one row.
 
 | Upstream domain label | Paper: 640 problems | Local: 657 included problems |
 |---|---:|---:|
@@ -87,7 +87,7 @@ Of the 655 labelled items, 527 have one tag, 119 have two and nine have three, f
 | 6 | 54 | 52 | 106 |
 | **Total** | **329** | **328** | **657** |
 
-The 1960s contributed 87 problems, the 1970s 95, the 1980s 97, the 1990s 99, the 2000s 103, the 2010s 111 and 2020–2025 another 65. The paper describes roughly increasing difficulty within a session. Use contest positions as positions, with difficulty measured separately.
+The 1960s contributed 87 problems, the 1970s 95, the 1980s 97, the 1990s 99, the 2000s 103, the 2010s 111 and 2020–2025 another 65. The paper describes roughly increasing difficulty within a session. Difficulty comparisons require a separate measure beyond contest position.
 
 **Source provenance.** Lean, Isabelle and Rocq are the original benchmark
 languages. Published problem text and [canonical resolutions](../../../paper/corpus-extension/putnambench_canonical_resolutions.json)

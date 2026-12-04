@@ -20,5 +20,5 @@ The benchmark layer is separate from the prover adapters:
 - tasks provide the proof artifact or script to verify
 
 Each arithmetic task has the prover coverage listed in its task metadata. The
-ten-prover statement inventory is maintained separately under `data/` and
-`eval/subsets/`; the smoke tasks do not establish whole-corpus acceptance.
+ten-prover statement inventory is maintained separately under `paper/data/` and
+`paper/eval/subsets/`.

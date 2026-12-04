@@ -57,7 +57,7 @@ sbatch --nodes=2 --ntasks-per-node=30 --cpus-per-task=1 --time=00:30:00 \
   --wrap='itpeval fleet lean-build --trace'
 ```
 
-Use the same command from a Rocq project with `rocq-build`, or from a PVS project with `pvs-build`. Each command defaults to the current project directory. All accept `--project DIR`, `--trace` and optional positional native targets. `--nodes` selects how many allocated hosts to use. `--ntasks-per-node` limits concurrent tasks on each selected host. `--cpus-per-task` reserves CPUs for each task. With no resource flags, each builder uses all allocated hosts and fills the smallest selected host's CPU count with single-CPU tasks. The allocation must cover the requested shape. [Slurm task options](https://slurm.schedmd.com/srun.html#OPT_ntasks-per-node)
+Use the same command from a Rocq project with `rocq-build`, or from a PVS project with `pvs-build`. Each command defaults to the current project directory. All accept `--project DIR`, `--trace` and optional positional native targets. `--nodes` selects how many allocated hosts to use. `--ntasks-per-node` limits concurrent tasks on each selected host. `--cpus-per-task` reserves CPUs for each task. With no resource flags, each builder uses all allocated hosts and fills the smallest selected host's CPU count with single-CPU tasks. Your Slurm allocation must provide the requested resources. [Slurm task options](https://slurm.schedmd.com/srun.html#OPT_ntasks-per-node)
 
 | Command after `itpeval fleet` | Default project work | Unit that can run on another node |
 | --- | --- | --- |
@@ -158,7 +158,7 @@ For example, two Rocq modules can compile in order on the shared filesystem. Add
 
 The same mechanism can run a project’s standalone ACL2 book certifications, HOL4 theory builds, Agda module checks, Isabelle sessions, or independent HOL Light driver scripts. The plan author specifies the dependencies and each tool’s output ownership. The dedicated `lean-build` and `rocq-build` commands use the native project graphs automatically. The generic scheduler uses one Slurm step per unit, so group very short build commands into coarser targets. Concurrent steps reserve distinct CPUs and share the node memory granted to the allocation. [Slurm step memory](https://slurm.schedmd.com/srun.html#OPT_mem)
 
-For a batch of model-generated candidate proofs, use one `verify` unit per candidate. This invokes the same checker used locally, including each task's editable-region, target and assumption policy. Ten-prover runtime support describes which environments can check a candidate. The available benchmark proof items still depend on the corpus. [Task manifests](../reference/task-manifests.md)
+For a batch of model-generated candidate proofs, use one `verify` unit per candidate. This invokes the same checker used locally, including each task's editable-region, target and assumption policy. [Task manifests](../reference/task-manifests.md)
 
 ```json
 {
@@ -193,7 +193,7 @@ Metamath 0.198 verified all 48,443 proofs in the pinned `set.mm` database. Two w
 | ITPEval, 1 node × 1 CPU | 12.11 s | 12.06 s |
 | ITPEval, 2 nodes × 1 CPU | 7.90 s | 10.42 s |
 
-The trials ran in opposite orders in the same allocation. Stock ran `read set.mm` and `verify proof *` in a Slurm step. Fleet times include snapshot creation, label enumeration, step launch, native checks and coverage reporting. The two-node run improved on one-node Fleet in both trials. Its wall time fell on either side of stock across the two trials.
+The trials ran in opposite orders in the same allocation. Stock ran `read set.mm` and `verify proof *` in a Slurm step. Fleet times include snapshot creation, label enumeration, step launch, native checks and coverage reporting. The two-node run improved on one-node Fleet in both trials. It was faster than stock in the first trial and slower in the second.
 
 ## Scaling the same workload from one to four nodes
 

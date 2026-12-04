@@ -31,7 +31,7 @@ Topic descriptions summarize the local statements.
 
 `supinf` has eight indexed lemmas, a nine-prover statement alignment and a place in the proof export. Topics such as `galois` and `integral_comp_neg_Iic` use axiomatized developments.
 
-**Files:** `data/babel-formal/data/stmts/<prover>/<topic>.<ext>`.
+**Files:** `paper/data/babel-formal/data/stmts/<prover>/<topic>.<ext>`.
 Lean and Rocq are the primary source references for these statements.
 
 <span id="7-logipedia"></span>
@@ -68,7 +68,7 @@ Module names and declaration kinds come from the index. Descriptions summarize t
 
 The `nat` module accounts for 171 items. Keep the 72 axioms labelled as axioms in the statement dataset.
 
-The index has inline Dedukti, Matita, Coq, Lean and PVS statements and OpenTheory availability metadata. The indexed statements and module dependencies provide the source references for these statements.
+The index contains inline Dedukti, Matita, Coq, Lean and PVS statements, OpenTheory availability metadata, and module dependencies used as source references.
 
 **Files:** `paper/data/logipedia/data/stmts/<prover>/<module>/<entry>.<ext>`.
 The index uses dotted identities such as `fermat.congruent_exp_pred_SO`;

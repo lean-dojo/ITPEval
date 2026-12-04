@@ -2,7 +2,7 @@
 
 ## Library checks
 
-Each trial checks a multi-declaration project and a source mutation. PVS typechecks a parameterized importing theory, and the other provers run their designated artifact checks. Each process has a 300 CPU second and 128 GiB virtual address-space cap, plus the task’s wall deadline. [Library inputs](../../provers/index.md) · [Raw trials](../../../benchmarks/runtime/library-linux-x86_64.jsonl)
+Each trial checks a multi-declaration project and a source mutation. PVS typechecks a parameterized importing theory, and the other provers run their designated artifact checks. Each process is limited to 300 CPU seconds and 128 GiB of virtual address space, in addition to the task’s wall-time limit. [Library inputs](../../provers/index.md) · [Raw trials](../../../benchmarks/runtime/library-linux-x86_64.jsonl)
 
 <!-- table:library -->
 | Prover | First check (s) | Repeat (s) | Invalid (s) | Peak RSS (MiB) | 1 worker (jobs/s) | 2 workers (jobs/s) | Crashes / timeouts |

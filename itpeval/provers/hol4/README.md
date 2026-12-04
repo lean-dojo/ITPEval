@@ -1,10 +1,10 @@
 # HOL4 support for ITPEval
 
-This directory contains the best-effort HOL4 adapter used by `ITPEval`.
+This directory contains the HOL4 adapter for `ITPEval`.
 
 ## What it does
 
-- `install.sh` looks for an existing HOL4 installation or source tree and wires it into `ITPEVAL_PREFIX/hol4`.
+- `install.sh` looks for an existing HOL4 installation or source tree and links it into `ITPEVAL_PREFIX/hol4`.
 - `check.sh` tries to build the bundled `hello/` theory with `Holmake`.
 - `hello/` contains the smallest theory file I could use as a smoke test.
 

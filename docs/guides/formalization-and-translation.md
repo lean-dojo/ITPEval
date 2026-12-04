@@ -19,7 +19,7 @@ export ITPEVAL_MODEL=my-served-model
 itpeval formalize metamath --text "Every object is equal to itself."
 ```
 
-Open `statement.mm` in the current directory. A longer input such as `itpeval formalize metamath claim.txt` writes `claim.mm` beside the input. The core package can call the local server. Set `ITPEVAL_API_KEY` if your endpoint requires a bearer token. Use `--max-tokens` to fit its context window.
+Open `statement.mm` in the current directory. To read from a file, use `itpeval formalize metamath claim.txt`; this writes `claim.mm` beside the input. The core package can call the local server. Set `ITPEVAL_API_KEY` if your endpoint requires a bearer token. Use `--max-tokens` to fit its context window.
 
 **Using a hosted model directly.** Install the `evaluation` extra and set the provider key. With `ITPEVAL_BASE_URL` unset, the default model is `claude-sonnet-4-6` and its key is `ANTHROPIC_API_KEY`. The `--model` option selects another configured provider model.
 
@@ -48,7 +48,7 @@ A coding agent backed by a local model can follow the same port instructions thr
 For a library port, inspect the source dependencies with `itpeval port plan`. After choosing target statements and reusable lemmas, run `itpeval port prove` to give independent proofs to workers inside your allocation. [Distributed proof writing](../runtime/slurm.md#write-port-proofs-on-slurm) · [What counts as a checked proof?](../agents/proof-checks.md)
 
 
-For a project directory named `my-lean`, this creates `my-lean-ports/rocq/port.json`, `my-lean-ports/metamath/port.json` and a ledger for every other target. The agent works in those target directories and runs each native check, build and audit. Run the same command again to resume. Use `--target DIR` to choose the output parent. The launcher accepts any bundled prover as the source.
+For a project directory named `my-lean`, `itpeval port all` creates `my-lean-ports/rocq/port.json`, `my-lean-ports/metamath/port.json` and a ledger for every other target. The agent works in those target directories and runs each native check, build and audit. Run the same command again to resume. Use `--target DIR` to choose the output parent. The launcher accepts any bundled prover as the source.
 
 To generate and check all nine **statement drafts**, install their native tools once with `itpeval toolchains install all`. Configure your local server or hosted provider and add the file containing the named declaration.
 
@@ -84,7 +84,7 @@ Ask the model to express a formal statement's domain, assumptions, and conclusio
 
 ## Cross-prover translation
 
-Translate a complete proof by supplying both the claim and its proof in the target language. If the target claim is already reviewed, use a proof-completion task to fill its proof. [Fixed-target proof tasks](../reference/task-manifests.md)
+Full-proof translation produces both the theorem statement and its proof in the target language. If the target claim is already reviewed, use a proof-completion task to fill its proof. [Fixed-target proof tasks](../reference/task-manifests.md)
 
 From the checkout, use `--dry-run` to review a Lean-to-PVS task selection and preview its prompt locally.
 

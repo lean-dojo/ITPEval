@@ -68,7 +68,7 @@ A checkpoint stores tactics, goal paths and subgoal counts. Replay compares the 
 
 ## Read a PVS proof state
 
-`itpeval.backends.pvs.interaction.command_trace(task, commands, prepared=env)` calls `prover-init` and records one `prover-step` response per command. In the example, `(grind)` closes $orall n \in \mathbb{Z},\ \mathrm{twice}(n)=2n$. Final verification runs ProofLite in a fresh workspace and checks `twice_TCC1`. [PVS trace](../../benchmarks/runtime/evidence/pvs/native-interaction.json) · [PVS proof completion](../provers/pvs.md#proof-completion)
+`itpeval.backends.pvs.interaction.command_trace(task, commands, prepared=env)` calls `prover-init` and records one `prover-step` response per command. In the example, `(grind)` closes $\forall n \in \mathbb{Z},\ \mathrm{twice}(n)=2n$. Final verification runs ProofLite in a fresh workspace and checks `twice_TCC1`. [PVS trace](../../benchmarks/runtime/evidence/pvs/native-interaction.json) · [PVS proof completion](../provers/pvs.md#proof-completion)
 
 ## Branch and restore a PVS proof
 

@@ -32,7 +32,7 @@ In the imported theory `base`, `bump(x: int): int = x + 1` defines a function th
 
 **The proof.** In this file the ProofLite script for `step` is between `%|- step : PROOF` and `%|- QED`. Its command is `(grind)`. The later script in the full file proves a separate obligation for `twice`.
 
-By definition, `bump(x)` equals `x + 1`, and adding one makes any integer larger. The proof strategy discharges the goal using the definitions and arithmetic. Typechecking the statement alone precedes this proof run.
+By definition, `bump(x)` equals `x + 1`, and adding one makes any integer larger. The proof strategy discharges the goal using the definitions and arithmetic. Typechecking checks that the statement is well-formed; the proof run establishes it.
 
 <details markdown="1">
 <summary>What does twice_TCC1 require in this theory?</summary>

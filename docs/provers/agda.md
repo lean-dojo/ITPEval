@@ -111,7 +111,7 @@ print(target["name"], target["checking_status"])
 print(target["statement"])
 ```
 
-The checker status is `typechecked`. Agda typechecked first as a definition of type Nat. Here the extracted term is data.
+The checker status is `typechecked`. Agda typechecked `first` as a definition of type `Nat`. Here the extracted term is data.
 
 ## Proof completion
 

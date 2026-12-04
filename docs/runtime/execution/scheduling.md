@@ -4,7 +4,7 @@
 
 `run_jobs` takes an iterable of `Job(task, candidate, prepared)` and yields `(input_index, evidence)` as checks finish. Set overall `workers` and per-prover `prover_limits`. The scheduler rotates through eligible provers and environments and dispatches in input order within each environment. Its default queue holds four jobs per worker.
 
-`writer(index, evidence)` runs on the consuming thread in result order. Cancellation stops admission, asks running checks to end, and reports cancellation for queued jobs. After a crash, the next job launches a fresh checker.
+`writer(index, evidence)` runs on the consuming thread before each result is yielded. Cancellation stops new jobs from entering the queue, asks running checks to end, and reports cancellation for queued jobs. After a crash, the next job launches a fresh checker.
 
 For a fixed theorem, reuse the lock from `itpeval prepare`. Give the script one `candidate` per JSONL row.
 
