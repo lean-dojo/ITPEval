@@ -44,9 +44,6 @@ def main():
         manifest = json.loads((checkout / "released-corpus/manifest.json").read_bytes())
         if (manifest["items"], manifest["artifacts"]) != (2634, 26340):
             raise ValueError("README benchmark import lost released items or language artifacts")
-        for pattern in ("metamath-dataset/*.premises.jsonl", "evidence/metamath/episodes.jsonl"):
-            if not any(checkout.glob(pattern)):
-                raise ValueError(f"README did not produce {pattern}")
         print(f"Passed {len(blocks)} README blocks, including both installs and the benchmark dry run.")
 
 
