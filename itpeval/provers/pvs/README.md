@@ -1,10 +1,10 @@
 # PVS support for ITPEval
 
-This directory contains the best-effort PVS adapter used by `ITPEval`.
+This directory contains the PVS adapter for `ITPEval`.
 
 ## What it does
 
-- `install.sh` installs (or wires) PVS into `ITPEVAL_PREFIX/pvs`.
+- `install.sh` installs PVS or links an existing installation into `ITPEVAL_PREFIX/pvs`.
 - `check.sh` looks for `proveit` first, then falls back to a basic `pvs` runtime check.
 - `hello/` contains a tiny theory with a ProofLite script.
 

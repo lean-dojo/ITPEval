@@ -1,4 +1,0 @@
-"""
-ITPEval CLI package.
-"""
-

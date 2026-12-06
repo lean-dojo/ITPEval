@@ -1,127 +1,88 @@
-# ITPEval: Benchmarking Formal Translation Across Interactive Theorem Provers
+# <img src="website/theme/assets/proof-bridge-symbol.png" width="44" height="44" alt=""> ITPEval
 
-![ITPEval overview](images/overview.jpg)
+[Paper](https://arxiv.org/abs/2607.19407) · [Documentation](https://lean-dojo.github.io/ITPEval/) · [Citation](#citation)
 
-ITPEval is the first benchmark for evaluating formal statement translation across **ten theorem provers**: Lean 4, Rocq (Coq), Isabelle/HOL, HOL Light, ACL2, Agda, HOL4, Metamath,
-Mizar, and PVS. 
+ITPEval is the first benchmark for automated proof translation across four major interactive theorem provers. It provides a **ten-prover statement benchmark** and shared infrastructure for building and evaluating AI systems for formal reasoning, supporting Lean 4, Rocq (Coq), Isabelle/HOL, HOL Light, ACL2, Agda, HOL4, Metamath, Mizar, and PVS.
 
-The extended statement corpus contains **2,634 aligned items / 26,340 prover
-records from eight datasets**. Each included item has representations in all
-ten systems, yielding **90 directed pairs per item / 237,060 possible pairs**.
-An item can be a topic file with several lemmas, a catalogue entry, an axiom,
-a competition problem, or a program-verification condition. These are inventory
-counts, not counts of independent proved theorems or certified equivalences.
+ITPEval aims to make formal knowledge reusable across provers and support the training and evaluation of reasoning models. Its Python interfaces cover proof checking, library extraction, proof search, and model–prover interaction, with distributed execution on Slurm. [Quickstart](#quickstart) · [Features](docs/start/features.md)
 
+The dataset spans competition mathematics, classical theorems, mathematical libraries, and program verification. It includes **2,634 aligned statement items from eight datasets** across all ten provers (**26,340 statement records**), and **74 proof items** in Lean 4, Rocq, Isabelle/HOL, and HOL Light. [Dataset coverage](docs/benchmarks/datasets/index.md)
 
-## Dataset scope
+[![ITPEval overview. Statement translation spans ten provers. Full-proof translation and the English round trip cover the four paper provers. The target prover checks the translated file.](paper/images/overview.jpg)](paper/images/overview.jpg)
 
-| Dataset | Aligned statement items | Statement records |
-|---|---:|---:|
-| Babel-formal | 15 | 150 |
-| Hundred Theorems | 100 | 1,000 |
-| miniF2F | 455 | 4,550 |
-| PutnamBench | 657 | 6,570 |
-| nTP4VC | 597 | 5,970 |
-| Logipedia | 394 | 3,940 |
-| Thousand Theorems | 227 | 2,270 |
-| VERINA | 189 | 1,890 |
-| **Total** | **2,634** | **26,340** |
+## Quickstart
 
-All ten provers use the same statement corpus and translation interface.
-Proof data is a separate modality: the available export contains **74 items /
-296 records / 888 pairs** in Lean 4, Rocq, Isabelle/HOL, and HOL Light.
-There are 73 identities shared by the statement and proof components; Babel's
-`supinf` is outside the ten-way statement intersection. ACL2r is not counted as
-ordinary ACL2 and is not one of this release's adapters.
-
-See [the dataset description](docs/new_data_description.md) for exact membership,
-source provenance, identity aliases, exclusions, and validation boundaries.
-Native acceptance of a statement does not establish equivalence or proof completion.
-
-## Quick start
-
-Use a repository checkout and Python 3.10 or newer:
+From a repository checkout, install the Python package and the Metamath prover. See [platform setup](docs/runtime/toolchains.md) for system dependencies and other provers.
 
 ```bash
-pip install -e .
-cp eval/.env.example eval/.env
-# Set the API keys for the providers you use.
+python -m pip install -e .
+itpeval install metamath
 ```
 
-On Amazon Linux 2023, install the bootstrap dependencies and desired provers:
+Verify a proof candidate against the bundled Metamath task:
 
-```bash
-./itpeval/bin/bootstrap-system.sh
-./itpeval/bin/itpeval install lean4 rocq isabelle hol-light acl2 agda hol4 metamath mizar pvs
-./itpeval/bin/itpeval check --task hello lean4 rocq isabelle hol-light acl2 agda hol4 metamath mizar pvs
+```python
+from pathlib import Path
+
+from itpeval.backends.registry import curated_project, get_backend
+from itpeval.cli.lib import default_prefix
+from itpeval.environments import prepare_project
+from itpeval.verification import verify
+
+# Lock the sources and checker before submitting a proof.
+project = prepare_project("metamath", curated_project("metamath"),
+                          prefix=default_prefix(), cache=Path("cache"))
+task = get_backend("metamath").build_task(project)
+evidence = verify(task, "vx vy distinct", prepared=project)
+assert evidence.task_success is True, evidence.stderr
 ```
 
-On macOS use `bootstrap-macos.sh`. The supported automatic installation set is
-`lean4 rocq isabelle hol-light agda hol4 metamath pvs`; ACL2 requires an existing
-installation, and the Mizar adapter requires Linux/x86. See
-[the harness guide](itpeval/README.md) for platform details and version overrides.
+The result records the checker's verdict, task success, and diagnostics. [Project setup and verification](docs/guides/work-with-a-library.md) · [Python API](docs/reference/python.md)
 
-Preview one extended statement translation without API calls or prover execution:
+## Capabilities
+
+| Workflow | Description |
+|---|---|
+| [Formalization and translation](docs/guides/formalization-and-translation.md) | Generate formal statements from natural language, restate them in English, and translate between provers. |
+| [Library extraction](docs/guides/extract-and-build-a-dataset.md) | Extract declarations, dependencies, and available native proof traces. |
+| [Training data](docs/guides/training-data.md) | Export whole proofs, premise-selection data, proof steps, and repair examples. |
+| [Automated proof search](docs/guides/automated-proving.md) | Use E or Vampire on TPTP problems and supported prover goals, with verification of reconstructed proofs. |
+| [Proof agents and repair](docs/guides/verification-and-learning.md) | Run model–prover interaction loops, record attempts and feedback, and replay candidate proofs. |
+| [Library porting](docs/guides/formalization-and-translation.md#port-to-all-nine-targets) | Translate theorems and dependencies with Codex or Claude Code, retaining checks and progress records. |
+| [Distributed execution](docs/runtime/slurm.md) | Build libraries, verify proofs, and collect training data across CPU nodes on Slurm. |
+
+## Benchmark evaluation
+
+The [paper reproduction guide](paper/README.md) describes the experiment layout and reproduction commands. Import the released corpus with its original IDs and provenance:
 
 ```bash
-python3 -m eval.pipeline.translation.run \
-  --sources babel-formal --ids 1 \
+# Import the released data into a fresh directory.
+python -m itpeval.corpus.importers.itpeval . ./released-corpus
+```
+
+```bash
+# Preview one Lean-to-PVS translation prompt without a model call.
+python -m pip install -e '.[evaluation]'
+python -m eval.pipeline.translation.run --sources babel-formal --ids 1 \
   --src lean4 --tgt pvs --model gpt-5.5 --dry-run
 ```
 
-Remove `--dry-run` to generate and verify. Statement translation is the default;
-`--src` and `--tgt` accept any of the ten prover IDs through the same interface.
-Use `--mode proofs` for the available proof records:
+See the [benchmark evaluation quickstart](docs/benchmarks/translation.md#quick-start) for model configuration, checking, and batch evaluation.
 
-```bash
-python3 -m eval.pipeline.translation.run \
-  --mode proofs --sources babel-formal --ids 1 \
-  --src lean4 --tgt rocq --model gpt-5.5 --dry-run
+## Reference and licensing
+
+[Python API](docs/reference/python.md) · [Agent skills](docs/agents/index.md) · [Backend capabilities](docs/reference/capabilities.md) · [Local documentation preview](website/README.md#preview-a-change)
+
+The MIT license covers the original repository material. The dataset notices identify upstream licenses. [Repository license](LICENSE) · [Third-party notices](paper/data/third_party_licenses/README.md)
+
+## Citation
 ```
-
-For batch jobs, inspect the selection before submission:
-
-```bash
-python3 -m eval.pipeline.translation.batch_run submit \
-  --sources babel-formal --ids 1 --src lean4 --tgt agda \
-  --models gpt-5.5 --dry-run
+@inproceedings{
+wu2026itpeval,
+title={{ITPE}val: Benchmarking Formal Translation Across Interactive Theorem Provers},
+author={Jiayi Wu and Robert Joseph George and Anima Anandkumar},
+booktitle={The Fortieth Annual Conference on Neural Information Processing Systems Evaluations and Datasets Track},
+year={2026},
+url={https://arxiv.org/abs/2607.19407}
+}
 ```
-
-See [eval/README.md](eval/README.md) for collection, checkpointing, and filters.
-The existing BEq implementation supports **Lean 4 targets only** and is not yet
-connected to the statement shards. Native statement checking supports all ten
-provers; semantic equivalence requires a separate checker.
-
-## Data access and validation
-
-```python
-from eval.pipeline.translation.data import load_statement_records
-
-statements = load_statement_records()  # 26,340 records, checksum-verified shards
-lean_statements = [r for r in statements if r["prover"] == "lean4"]
-```
-
-```bash
-python3 data/build_eval_jsons.py --check
-python3 docs/audit_extended_dataset.py
-python3 -m unittest discover -s eval/pipeline/tests
-python3 -m unittest discover -s itpeval/tests
-```
-
-The build check compares exports with source bytes without writing. The inventory
-audit counts representations; neither command runs theorem provers. Unit tests
-use local fixtures and mocked verifier executables.
-
-## Repository layout
-
-- `data/`: benchmark sources, metadata, and deterministic export utilities.
-- `eval/data/extended/`: one JSON shard per dataset and a checksum manifest.
-- `eval/data/proofs.json`: available proof records.
-- `eval/data/stmts.json`: archived reference export used by the existing BEq runner.
-- `eval/subsets/`: statement membership and stable identity manifests.
-- `eval/pipeline/`: generation, native verification, cycle, and existing BEq code.
-- `itpeval/`: ten native adapters, shared runner, and smoke tasks.
-- `docs/`: detailed dataset scope and a standalone inventory audit.
-
-The root [LICENSE](LICENSE) covers original repository material. Third-party
-source notices are indexed in [data/third_party_licenses/README.md](data/third_party_licenses/README.md).

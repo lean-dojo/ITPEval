@@ -3,7 +3,7 @@
 This directory contains the Mizar adapter for `ITPEval`.
 
 Files:
-- `install.sh`: installs an official Linux bundle or wires an existing Mizar tree into `ITPEVAL_PREFIX/mizar`
+- `install.sh`: installs an official Linux bundle or links an existing Mizar tree into `ITPEVAL_PREFIX/mizar`
 - `check.sh`: checks one `.miz` article with `mizf` or `verifier`
 - `hello/`: minimal article layout using `text/` and `dict/`
 

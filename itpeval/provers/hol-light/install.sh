@@ -64,8 +64,8 @@ fi
 OPAMROOT="${HL_ROOT}/opamroot"
 export OPAMROOT
 
-if [[ ! -d "${OPAMROOT}" ]]; then
-  run "${opam_cmd}" init --bare --no-setup --disable-sandboxing -y
+if [[ ! -f "${OPAMROOT}/config" ]]; then
+  run "${opam_cmd}" init --bare --no-setup --disable-sandboxing -y default "${ITPEVAL_OPAM_REPO_URL:-https://opam.ocaml.org}"
 fi
 
 SWITCH_NAME="hol-light"
@@ -79,7 +79,11 @@ eval "$("${opam_cmd}" env --switch="${SWITCH_NAME}" --set-switch)"
 # 3. Install OCaml packages required by HOL Light
 # ---------------------------------------------------------------------------
 log "Installing OCaml deps for HOL Light (OCaml ${OCAML_VERSION}, camlp5 ${CAMLP5_VERSION})"
-if ! "${opam_cmd}" install -y --switch="${SWITCH_NAME}" "camlp5.${CAMLP5_VERSION}" zarith; then
+packages=("camlp5.${CAMLP5_VERSION}" zarith)
+if [[ -n "${ITPEVAL_OPAM_PACKAGES:-}" ]]; then
+  read -r -a packages <<< "${ITPEVAL_OPAM_PACKAGES}"
+fi
+if ! "${opam_cmd}" install -y --switch="${SWITCH_NAME}" "${packages[@]}"; then
   log "Available camlp5 versions:"
   "${opam_cmd}" show --switch="${SWITCH_NAME}" camlp5 --all-versions || true
   fail "Failed to install camlp5.${CAMLP5_VERSION}; override with ITPEVAL_CAMLP5_VERSION"
@@ -89,10 +93,12 @@ fi
 # 4. Clone / update HOL Light source
 # ---------------------------------------------------------------------------
 if [[ ! -d "${HOLLIGHT_DIR}/.git" ]]; then
-  run git clone --depth 1 --branch "${HOLLIGHT_REF}" "${HOLLIGHT_REPO}" "${HOLLIGHT_DIR}" \
-    || run git clone --depth 1 "${HOLLIGHT_REPO}" "${HOLLIGHT_DIR}"
-else
-  log "HOL Light source already present at ${HOLLIGHT_DIR}; skipping clone"
+  run git init "${HOLLIGHT_DIR}"
+  run git -C "${HOLLIGHT_DIR}" remote add origin "${HOLLIGHT_REPO}"
+fi
+if [[ "$(git -C "${HOLLIGHT_DIR}" rev-parse --verify HEAD 2>/dev/null || true)" != "${HOLLIGHT_REF}" ]]; then
+  run git -C "${HOLLIGHT_DIR}" fetch --depth 1 origin "${HOLLIGHT_REF}"
+  run git -C "${HOLLIGHT_DIR}" checkout --detach FETCH_HEAD
 fi
 
 # ---------------------------------------------------------------------------
@@ -127,9 +133,8 @@ PROOF_FILE_OCAML="\${PROOF_FILE_OCAML//\\\"/\\\\\\\"}"
 # hol.ml has installed the HOL Light syntax extension.
 {
   printf 'use_file_raise_failure := true;;\\n'; \
-  printf 'let ok = Toploop.use_file Format.std_formatter \"%s\";;\\n' "\${PROOF_FILE_OCAML}"; \
-  printf 'if not ok then exit 1;;\\n'; \
-  printf '#quit;;\\n'; \
+  printf 'exit (try if Toploop.use_file Format.std_formatter \"%s\" then 0 else 1 with exn -> prerr_endline (Printexc.to_string exn); 1);;\\n' "\${PROOF_FILE_OCAML}"; \
+  printf 'exit 1;;\\n'; \
 } | exec env OPAMROOT="${OPAMROOT}" \\
     "${opam_cmd}" exec --switch="${SWITCH_NAME}" -- \\
     "\${HOLLIGHT_DIR}/ocaml-hol" -I "\${HOLLIGHT_DIR}" -init "\${HOLLIGHT_DIR}/hol.ml"

@@ -49,11 +49,18 @@ TASK_FILE_REL="${TASK_FILE#"${TASK_DIR}/"}"
 
 itpeval_validate_statement_file "metamath" "${TASK_FILE}"
 
-log "+ ${METAMATH_BIN} read ${TASK_FILE_REL} verify proof * exit"
+# Metamath parses each argument as a command. Quote the path for its tokenizer.
+case "${TASK_FILE_REL}" in
+  *\"*\'*|*\'*\"*) fail "Metamath task path contains both quote characters: ${TASK_FILE_REL}" ;;
+  *\"*) read_command="read '${TASK_FILE_REL}'" ;;
+  *) read_command="read \"${TASK_FILE_REL}\"" ;;
+esac
+
+log "+ ${METAMATH_BIN} ${read_command} verify proof * exit"
 set +e
 METAMATH_OUTPUT="$(
   cd "${TASK_DIR}"
-  "${METAMATH_BIN}" "read ${TASK_FILE_REL}" "verify proof *" exit 2>&1
+  "${METAMATH_BIN}" "${read_command}" "verify proof *" exit 2>&1
 )"
 METAMATH_RC=$?
 set -e

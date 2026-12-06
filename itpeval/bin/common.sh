@@ -2,7 +2,6 @@
 set -euo pipefail
 
 itpeval_repo_root() {
-  # repo root is two levels up from this file: itpeval/bin/common.sh
   (cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 }
 
@@ -21,7 +20,14 @@ itpeval_prefix() {
     if [[ "${root}" == /efs/* ]]; then
       echo "/tmp/itpeval-toolchains"
     else
-      echo "${root}/_toolchains"
+      local installed="${XDG_DATA_HOME:-${HOME}/.local/share}/itpeval/toolchains"
+      if [[ -d "${installed}/current" ]]; then
+        (cd "${installed}/current" && pwd -P)
+      elif [[ -f "${root}/../pyproject.toml" ]]; then
+        echo "${root}/_toolchains"
+      else
+        echo "${installed}"
+      fi
     fi
   fi
 }
@@ -39,19 +45,24 @@ itpeval_realpath() {
 itpeval_validate_statement_file() {
   local prover="$1"
   local file_path="$2"
-  local repo_root
+  local repo_root module_path
 
   if [[ ! -f "${file_path}" ]]; then
     fail "missing statement source at ${file_path}"
   fi
+  [[ "${ITPEVAL_OPERATION:-legacy}" == legacy ]] || return 0
   if ! grep -Fq -- "Statement-only formalization of" "${file_path}" \
     && ! grep -Fqi -- ":itpeval-statement-checked" "${file_path}"; then
     return 0
   fi
 
   repo_root="$(itpeval_repo_root)"
-  PYTHONPATH="${repo_root}${PYTHONPATH:+:${PYTHONPATH}}" \
-    python3 -m itpeval.validation \
+  module_path="${repo_root}"
+  if [[ -f "${repo_root}/paper/eval/benchmark-lock.json" ]]; then
+    module_path="${repo_root}/paper:${repo_root}"
+  fi
+  PYTHONPATH="${module_path}${PYTHONPATH:+:${PYTHONPATH}}" \
+    "${ITPEVAL_PYTHON:-python3}" -m eval.pipeline.translation.validation \
       --prover "${prover}" \
       --file "${file_path}"
 }
@@ -64,7 +75,11 @@ itpeval_download_cache_dir() {
   if [[ -n "${ITPEVAL_DOWNLOAD_CACHE:-}" ]]; then
     echo "${ITPEVAL_DOWNLOAD_CACHE}"
   else
-    echo "$(itpeval_root)/.downloads"
+    if [[ -f "$(itpeval_root)/../pyproject.toml" ]]; then
+      echo "$(itpeval_root)/.downloads"
+    else
+      echo "${XDG_CACHE_HOME:-${HOME}/.cache}/itpeval/downloads"
+    fi
   fi
 }
 
@@ -148,7 +163,7 @@ verify_sha256() {
   local file_path="$1"
   local expected_sha="$2"
   local actual_sha
-  actual_sha="$(itpeval_sha256_file "${file_path}")"
+  actual_sha="$(itpeval_sha256_file "${file_path}")" || return
   if [[ "${actual_sha}" != "${expected_sha}" ]]; then
     fail "sha256 mismatch for ${file_path}: expected ${expected_sha}, got ${actual_sha}"
   fi
@@ -161,25 +176,37 @@ download_cached() {
   local cache_dir
   local cache_path
   local temp_path
+  local attempts=0
 
-  cache_dir="$(itpeval_download_cache_dir)"
-  ensure_dir "${cache_dir}"
-  cache_path="$(itpeval_download_cache_path "${url}" "${expected_sha}")"
+  cache_dir="$(itpeval_download_cache_dir)" || return
+  ensure_dir "${cache_dir}" || return
+  cache_path="$(itpeval_download_cache_path "${url}" "${expected_sha}")" || return
 
-  if [[ ! -f "${cache_path}" ]]; then
-    temp_path="$(mktemp "${cache_dir}/.download.XXXXXX")"
-    run curl -fsSL "${url}" -o "${temp_path}"
-    if [[ -n "${expected_sha}" ]]; then
-      verify_sha256 "${temp_path}" "${expected_sha}"
+  if [[ ! -f "${cache_path}" ]] || { [[ -n "${expected_sha}" ]] && ! verify_sha256 "${cache_path}" "${expected_sha}"; }; then
+    temp_path="$(mktemp "${cache_dir}/.download.XXXXXX")" || return
+    # Commands inside command substitutions cannot rely on errexit.
+    until run curl -fsSL "${url}" -o "${temp_path}"; do
+      attempts=$((attempts + 1))
+      if (( attempts == 3 )); then
+        unlink "${temp_path}" || return
+        fail "download failed after ${attempts} attempts: ${url}"
+        return 1
+      fi
+      sleep "${attempts}"
+    done
+    if [[ -n "${expected_sha}" ]] && ! verify_sha256 "${temp_path}" "${expected_sha}"; then
+      unlink "${temp_path}" || return
+      return 1
     fi
-    mv "${temp_path}" "${cache_path}"
-  elif [[ -n "${expected_sha}" ]]; then
-    verify_sha256 "${cache_path}" "${expected_sha}"
+    if ! mv "${temp_path}" "${cache_path}"; then
+      unlink "${temp_path}" || return
+      return 1
+    fi
   fi
 
   if [[ -n "${destination}" ]]; then
-    ensure_dir "$(dirname "${destination}")"
-    cp -f "${cache_path}" "${destination}"
+    ensure_dir "$(dirname "${destination}")" || return
+    cp -f "${cache_path}" "${destination}" || return
     echo "${destination}"
   else
     echo "${cache_path}"

@@ -236,7 +236,12 @@ class MetamathCheckTests(unittest.TestCase):
             task_file="selected.mm",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("read selected.mm verify proof * exit", result.stdout)
+        self.assertIn('read "selected.mm" verify proof * exit', result.stdout)
+
+    def test_selected_file_with_spaces_is_quoted_for_metamath(self) -> None:
+        result = self._run_check(files=("a proof.mm",), task_file="a proof.mm")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('read "a proof.mm" verify proof * exit', result.stdout)
 
     def test_parser_error_is_rejected_even_with_zero_exit(self) -> None:
         result = self._run_check(
@@ -376,6 +381,22 @@ class Acl2CheckTests(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("theorem event", result.stderr)
+
+    def test_early_marker_does_not_certify_a_later_declaration(self) -> None:
+        result = self._run_check(files={"hello.lsp": (
+            "(value-triple :itpeval-statement-checked)\n"
+            "(defun self_eq (n : nat) (equal n n))\n"
+        )})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must end with the ITPEval sentinel", result.stderr)
+
+    def test_reader_error_rejects_even_if_acl2_reaches_the_marker(self) -> None:
+        result = self._run_check(
+            files={"hello.lsp": "(defun f (x : nat) x)\n(value-triple :itpeval-statement-checked)\n:q\n"},
+            output="************ ABORTING from raw Lisp ***********\nACL2 !> :ITPEVAL-STATEMENT-CHECKED",
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("reported a rejected event", result.stderr)
 
     def test_statement_mode_allows_system_books_and_defun_sk(self) -> None:
         result = self._run_check(
