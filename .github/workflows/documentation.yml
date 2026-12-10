@@ -1,0 +1,49 @@
+name: Documentation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      publish_pages: ${{ steps.pages.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r website/requirements.txt
+      - run: python -m scripts.generate_api_reference --check
+      - run: python -m mkdocs build --strict
+      - run: python website/check.py
+      - uses: actions/upload-pages-artifact@v4
+        id: pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: website/dist
+      - uses: actions/upload-artifact@v4
+        if: steps.pages.outcome == 'skipped'
+        with:
+          name: documentation-site
+          path: website/dist
+
+  publish:
+    if: needs.build.outputs.publish_pages == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy documentation to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

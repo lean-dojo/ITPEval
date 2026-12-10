@@ -1,0 +1,210 @@
+name: ITPEval conformance
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 7 * * 1'
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -U setuptools wheel
+      - run: python -m pip install -e ".[parquet,training,isabelle,agent]"
+      - run: python -m unittest discover -s itpeval/tests
+      - run: python -m unittest discover -s paper/eval/pipeline/tests
+      - run: |
+          python -m scripts.check_release --historical benchmarks/runtime/qualification.jsonl
+          python -m scripts.generate_capabilities
+          git diff --exit-code -- docs/provers docs/reference/capabilities.md
+      - run: |
+          python -m scripts.check_distribution --dist-dir "$RUNNER_TEMP/dist"
+          python - <<'PY' > "$RUNNER_TEMP/dist/build-requirements.txt"
+          from importlib.metadata import version
+
+          for package in ("setuptools", "wheel"):
+              print(f"{package}=={version(package)}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: ${{ runner.temp }}/dist
+      - run: python -m eval.pipeline.translation.run --sources babel-formal --ids 1 --src lean4 --tgt pvs --model gpt-5.5 --dry-run
+
+  native-selection:
+    runs-on: ubuntu-24.04
+    outputs:
+      provers: ${{ steps.selection.outputs.provers }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: selection
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          from itpeval.backends.registry import prover_ids
+          ids = prover_ids()
+          event = os.environ["GITHUB_EVENT_NAME"]
+          base = os.environ["BASE"]
+          selected = set()
+          full_run = (event in {"schedule", "workflow_dispatch"}
+                      or os.environ["GITHUB_REF"].startswith("refs/tags/")
+                      or not base or set(base) == {"0"})
+          if not full_run:
+              # A force-push may leave the previous tip outside the checkout.
+              full_run = subprocess.run(["git", "cat-file", "-e", f"{base}^{{commit}}"],
+                                        stderr=subprocess.DEVNULL).returncode != 0
+          if full_run:
+              selected.update(ids)
+          else:
+              changed = subprocess.check_output(["git", "diff", "--name-only", "--no-renames", base, "HEAD"], text=True).splitlines()
+              for path in changed:
+                  if path.startswith("itpeval/provers/") and path.split("/")[2] in ids:
+                      selected.add(path.split("/")[2])
+                  elif path.startswith(("itpeval/", "scripts/", "paper/", "benchmarks/", "docs/", ".github/workflows/")) or path in {"pyproject.toml", "README.md", "MANIFEST.in"}:
+                      selected.update(ids)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("provers=" + json.dumps(sorted(selected)), file=out)
+          PY
+
+  native:
+    needs: [python, native-selection]
+    if: needs.native-selection.outputs.provers != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        prover: ${{ fromJSON(needs.native-selection.outputs.provers) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      ITPEVAL_PREFIX: ${{ github.workspace }}/itpeval/_toolchains
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libgmp-dev ocaml camlp5 ocaml-findlib libzarith-ocaml-dev rsync m4 unzip pkg-config sbcl polyml emacs-nox libpcre2-dev xdot libipc-system-simple-perl libstring-shellquote-perl elan
+      - if: contains(fromJSON('["agda", "hol4", "isabelle", "lean4", "pvs", "rocq"]'), matrix.prover)
+        run: |
+          source_dir="$RUNNER_TEMP/e-source"
+          solver_dir="$RUNNER_TEMP/e-bin"
+          git init --quiet "$source_dir"
+          git -C "$source_dir" fetch --depth 1 https://github.com/eprover/eprover.git 6b40ec873c0b9afdc768c19e0536992554780443
+          git -C "$source_dir" checkout --detach FETCH_HEAD
+          (cd "$source_dir" && ./configure && make -j2)
+          install -D -m 0755 "$source_dir/PROVER/eprover" "$solver_dir/eprover"
+          "$solver_dir/eprover" --version
+          printf '%s\n' "$solver_dir" >> "$GITHUB_PATH"
+      - env:
+          PROVER: ${{ matrix.prover }}
+        run: |
+          if ! python -m itpeval.environments.install --prefix "$ITPEVAL_PREFIX" --cache "$RUNNER_TEMP/downloads" "$PROVER"; then
+            log="$ITPEVAL_PREFIX/.itpeval/$PROVER.install.log"
+            if [[ -f "$log" ]]; then tail -100 "$log"; fi
+            exit 1
+          fi
+      - if: matrix.prover == 'isabelle'
+        run: |
+          # Stock proof observations use process_theories. Isa-REPL uses the baseline heap.
+          stock_prefix="$ITPEVAL_PREFIX/stock-isabelle"
+          if ! python -m itpeval.environments.install --profile stable --prefix "$stock_prefix" --cache "$RUNNER_TEMP/downloads" isabelle; then
+            log="$stock_prefix/.itpeval/isabelle.install.log"
+            if [[ -f "$log" ]]; then tail -100 "$log"; fi
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: ${{ runner.temp }}/dist
+      - run: |
+          requirement=$(python -m scripts.release_wheel_requirement "$RUNNER_TEMP"/dist/*.whl)
+          python -m pip install --no-deps "$requirement"
+      - if: matrix.prover == 'lean4'
+        uses: actions/checkout@v4
+        with:
+          repository: leanprover/Pantograph
+          ref: 0ee70917fb93a5421157119362ecde806a4d881b
+          path: integrations/Pantograph
+          persist-credentials: false
+      - if: matrix.prover == 'lean4'
+        uses: actions/checkout@v4
+        with:
+          repository: lean-dojo/LeanDojo-v2
+          ref: f3b01b180e7429ed5389c2409ed14ce9ede93987
+          path: integrations/LeanDojo-v2
+          persist-credentials: false
+      - if: matrix.prover == 'lean4'
+        run: python scripts/install_optional_runtime.py lean4 --prefix "$ITPEVAL_PREFIX" --pantograph integrations/Pantograph --leandojo integrations/LeanDojo-v2
+      - if: matrix.prover == 'rocq'
+        run: |
+          opam_bin="$ITPEVAL_PREFIX/rocq/bin/opam"
+          if [ ! -x "$opam_bin" ]; then opam_bin="$(command -v opam)"; fi
+          export OPAMROOT="$ITPEVAL_PREFIX/rocq/opamroot"
+          "$opam_bin" switch create itpeval-petanque ocaml-base-compiler.4.14.2 --jobs=2 -y
+          "$opam_bin" install --switch itpeval-petanque -y --jobs=2 rocq-runtime.9.1.1 coq-lsp.0.2.5+9.1
+          python scripts/install_optional_runtime.py rocq --prefix "$ITPEVAL_PREFIX" --opam-switch "$("$opam_bin" var --switch itpeval-petanque prefix)"
+      - if: matrix.prover == 'isabelle'
+        uses: actions/checkout@v4
+        with:
+          repository: xqyww123/Isa-REPL
+          ref: 141083616134af3629ef07137ffe07f098ab8ee2
+          path: integrations/isa_repl
+          persist-credentials: false
+      - if: matrix.prover == 'isabelle'
+        uses: actions/checkout@v4
+        with:
+          repository: xqyww123/auto_sledgehammer
+          ref: c226522e5744f7c3a06864789a475053c9dd93b6
+          path: integrations/auto_sledgehammer
+          persist-credentials: false
+      - if: matrix.prover == 'isabelle'
+        run: python -m pip install 'msgpack>=1,<2'
+      - if: matrix.prover == 'metamath'
+        run: |
+          python -m pip install 'torch==2.11.0' --index-url https://download.pytorch.org/whl/cpu
+          requirement=$(python -m scripts.release_wheel_requirement "$RUNNER_TEMP"/dist/*.whl --extras grpo)
+          python -m pip install "$requirement"
+          python -m scripts.check_readme
+      - if: matrix.prover == 'lean4'
+        run: python website/check.py --native-quickstart
+      - run: |
+          python -m pip install --requirement "$RUNNER_TEMP/dist/build-requirements.txt"
+          python -m scripts.check_distribution --from-dist "$RUNNER_TEMP/dist" --native-report "$RUNNER_TEMP/native/qualification.jsonl" --cache "$RUNNER_TEMP/prepared" --prover "${{ matrix.prover }}"
+          stock=()
+          if [[ '${{ matrix.prover }}' == isabelle ]]; then stock=(--isa-stock-prefix "$ITPEVAL_PREFIX/stock-isabelle"); fi
+          python -m scripts.qualify_native --distributions "$RUNNER_TEMP/dist" --prefix "$ITPEVAL_PREFIX" --cache "$RUNNER_TEMP/prepared" --output "$RUNNER_TEMP/native" --prover "${{ matrix.prover }}" --isa-integrations "$GITHUB_WORKSPACE/integrations" "${stock[@]}"
+          python -m scripts.check_release "$RUNNER_TEMP/native/qualification.jsonl" --prover "${{ matrix.prover }}" --distributions "$RUNNER_TEMP/dist"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.prover }}-evidence
+          path: ${{ runner.temp }}/native
+
+  release:
+    needs: native
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-evidence'
+          path: native-reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: ${{ runner.temp }}/dist
+      - run: python -m scripts.check_release native-reports/*/qualification.jsonl --distributions "$RUNNER_TEMP/dist"
